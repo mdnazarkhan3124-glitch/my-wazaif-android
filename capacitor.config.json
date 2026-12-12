@@ -1,0 +1,9 @@
+{
+  "appId": "com.mywazaif.app",
+  "appName": "My Wazaif – میرے وظائف",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "my-wazaif-android",
+  "version": "1.0.0",
+  "description": "My Wazaif – میرے وظائف Android App Wrapper",
+  "scripts": {
+    "cap:init": "npx cap add android",
+    "cap:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  }
+}
