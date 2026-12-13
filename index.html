@@ -1097,6 +1097,14 @@
       .badge-personal { background:#332B18; color:#F0D995; border-color:#6C5728; }
       .badge-authentic { background:#19372D; color:#C8E9D8; border-color:#315A47; }
       .reminder-banner { background:linear-gradient(135deg,#332B18,#242316); color:#F4E8C5; }
+      /* Keep inline progress-history rows and headings readable in dark mode. */
+      #historyContent h3 { color:#F0F5F2 !important; }
+      #historyContent [style*="background:#F7F5EE"] {
+        background:#1B2B23 !important; color:#F0F5F2 !important;
+        border:1px solid #34463D;
+      }
+      #historyContent [style*="background:#F7F5EE"] span { color:#C5D4CC !important; }
+      #historyContent [style*="background:var(--success-bg)"] { color:#F0F5F2; }
       .progress-bar-bg { background:#34463D; }
       .fav-btn.active { background:#3A211F; }
       .lang-select option { background:#17231E; color:#F0F5F2; }
