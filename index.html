@@ -1409,6 +1409,12 @@
               <span id="restoreJsonLbl"></span>
               <input type="file" id="restoreJsonInput" accept=".json,application/json" style="display:none;" />
             </label>
+            <div style="border-top:1px dashed var(--border);margin:6px 0;padding-top:10px;font-weight:700;color:var(--emerald-800);">صرف ذاتی وظائف کا بیک اپ</div>
+            <button type="button" id="backupPersonalBtn" class="btn-outline-sm" style="justify-content:center;padding:10px;">ذاتی وظائف کا بیک اپ محفوظ کریں</button>
+            <label class="btn-outline-sm" style="justify-content:center;padding:10px;cursor:pointer;">
+              ذاتی وظائف دوسرے فون سے بحال کریں (موجودہ وظائف محفوظ رہیں گے)
+              <input type="file" id="restorePersonalInput" accept=".json,application/json" style="display:none;" />
+            </label>
             <button type="button" id="exportTxtBtn" class="btn-outline-sm" style="justify-content:center;padding:10px;"></button>
           </div>
         </div>
@@ -3428,6 +3434,66 @@
       document.getElementById('backupJsonBtn').addEventListener('click', () => {
         downloadFile(`my-wazaif-backup-${getTodayKey()}.json`, JSON.stringify(state, null, 2), 'application/json');
         showToast(t().toastBackup);
+      });
+
+      // Personal-only backup. Import merges by ID/content and never replaces existing data.
+      function isPersonalWazifa(w) {
+        return !!w && (w.isCustom === true || w.category === 'personal_wazaif' || w.authenticity === 'personal');
+      }
+
+      document.getElementById('backupPersonalBtn').addEventListener('click', () => {
+        const personal = state.wazaif.filter(isPersonalWazifa);
+        const payload = {
+          app: 'My Wazaif',
+          backupType: 'personal-wazaif',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          wazaif: personal
+        };
+        downloadFile(`my-wazaif-personal-${getTodayKey()}.json`, JSON.stringify(payload, null, 2), 'application/json');
+        showToast('ذاتی وظائف کا بیک اپ تیار ہے');
+      });
+
+      document.getElementById('restorePersonalInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!parsed || parsed.backupType !== 'personal-wazaif' || !Array.isArray(parsed.wazaif)) {
+              throw new Error('Invalid personal backup');
+            }
+            const imported = parsed.wazaif.filter(w =>
+              isPersonalWazifa(w) &&
+              typeof w.arabic === 'string' && w.arabic.trim() &&
+              (typeof w.name === 'string' || (w.name && typeof w.name === 'object'))
+            );
+            if (!imported.length && parsed.wazaif.length) throw new Error('No valid entries');
+            const existingIds = new Set(state.wazaif.map(w => String(w.id)));
+            const existingContent = new Set(state.wazaif.filter(isPersonalWazifa).map(w =>
+              String(w.arabic).replace(/\s+/g, '').trim()
+            ));
+            let added = 0;
+            imported.forEach(w => {
+              const contentKey = String(w.arabic).replace(/\s+/g, '').trim();
+              if (existingIds.has(String(w.id)) || existingContent.has(contentKey)) return;
+              const copy = JSON.parse(JSON.stringify(w));
+              if (!copy.id || existingIds.has(String(copy.id))) copy.id = 'w_import_' + Date.now() + '_' + added;
+              state.wazaif.unshift(copy);
+              existingIds.add(String(copy.id));
+              existingContent.add(contentKey);
+              added++;
+            });
+            saveState();
+            renderAll();
+            showToast(added ? added + ' ذاتی وظائف بحال ہوگئے؛ موجودہ ڈیٹا محفوظ رہا' : 'کوئی نیا وظیفہ نہیں ملا؛ موجودہ ڈیٹا محفوظ رہا');
+          } catch (err) {
+            showToast('غلط یا نامکمل ذاتی بیک اپ فائل');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
       });
 
       document.getElementById('restoreJsonInput').addEventListener('change', (e) => {
