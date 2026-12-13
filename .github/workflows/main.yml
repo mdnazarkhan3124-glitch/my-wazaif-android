@@ -101,6 +101,40 @@ jobs:
       - name: Sync Android
         run: npx cap sync android
 
+
+      - name: Configure permanent APK signing
+        env:
+          SIGNING_KEY_BASE64: ${{ secrets.SIGNING_KEY_BASE64 }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+        run: |
+          test -n "$SIGNING_KEY_BASE64"
+          test -n "$SIGNING_KEY_ALIAS"
+          test -n "$SIGNING_STORE_PASSWORD"
+          echo "$SIGNING_KEY_BASE64" | base64 --decode > android/app/release-key.jks
+          test -s android/app/release-key.jks
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+          if "signingConfigs {" not in s:
+              s = s.replace("android {", """android {
+              signingConfigs {
+                  permanent {
+                      storeFile file("release-key.jks")
+                      storePassword System.getenv("SIGNING_STORE_PASSWORD")
+                      keyAlias System.getenv("SIGNING_KEY_ALIAS")
+                      keyPassword System.getenv("SIGNING_STORE_PASSWORD")
+                  }
+              }
+          """, 1)
+          if "debug { signingConfig signingConfigs.permanent }" not in s:
+              s = s.replace("buildTypes {", """buildTypes {
+                  debug { signingConfig signingConfigs.permanent }
+          """, 1)
+          p.write_text(s)
+          PY
+
       - name: Build APK
         run: |
           cd android
