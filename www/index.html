@@ -1076,6 +1076,10 @@
       .card-arabic { background:#101D17; border-color:#30443A; }
       .form-control,.search-input,.select-sm { background:#111D17; }
       .form-control:focus { background:#17251E; }
+      .rep-chip { background:#17231E; color:#F0F5F2; border-color:#34463D; }
+      .rep-chip.active { background:var(--emerald-800); color:#FFFFFF; border-color:var(--emerald-800); }
+      #fCustomReps { color:#F0F5F2; background:#111D17; caret-color:#F0F5F2; }
+      .rep-chip:focus-visible, #fCustomReps:focus-visible { outline:2px solid var(--gold-400); outline-offset:2px; }
       .empty-box { background:#17231E; color:var(--text-muted); }
       .tab-bar,.bar-fill-wrap,.day-cell { background:#26352D; }
       .day-cell.lv1 { background:#254B39; color:#E8F5ED; }
@@ -1213,17 +1217,7 @@
             <textarea id="fUrdu" class="form-control" rows="2"></textarea>
           </div>
 
-          <div class="form-group">
-            <label class="form-label" id="lblHindi" for="fHindi"></label>
-            <textarea id="fHindi" class="form-control" rows="2"></textarea>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" id="lblEnglish" for="fEnglish"></label>
-            <textarea id="fEnglish" class="form-control" rows="2"></textarea>
-          </div>
-
-          <div class="form-group">
+                    <div class="form-group">
             <label class="form-label" id="lblRef" for="fRef"></label>
             <input type="text" id="fRef" class="form-control" />
           </div>
@@ -1498,7 +1492,7 @@
           secEvening: 'شام کے اذکار',
           secSalah: 'نماز کے بعد کے اذکار',
           secSleep: 'سونے سے پہلے',
-          secCustom: 'دیگر خصوصی وظائف',
+          secCustom: 'ذاتی وظائف',
           secSaved: 'میرے محفوظ کردہ وظائف',
           showAll: 'سب دیکھیں',
           hide: 'مختصر',
@@ -1619,7 +1613,7 @@
           secEvening: 'أذكار المساء',
           secSalah: 'أذكار بعد الصلاة',
           secSleep: 'أذكار النوم',
-          secCustom: 'أذكار وأوراد خاصة',
+          secCustom: 'الأوراد الشخصية',
           secSaved: 'المفضلة والمحفوظة',
           showAll: 'عرض الكل',
           hide: 'إخفاء',
@@ -2339,10 +2333,8 @@
       }
 
       function getWazifaTranslation(w) {
-        const lang = state.settings.lang;
         if (!w.translations) return '';
-        if (lang === 'ar') return w.translations.ur || w.translations.en || '';
-        return w.translations[lang] || w.translations.ur || w.translations.en || w.translations.hi || '';
+        return w.translations.ur || '';
       }
 
       function getTodayLog(dateKey) {
@@ -2503,8 +2495,6 @@
         document.getElementById('fName').value = getWazifaName(w);
         document.getElementById('fArabic').value = w.arabic || '';
         document.getElementById('fUrdu').value = (w.translations && w.translations.ur) || '';
-        document.getElementById('fHindi').value = (w.translations && w.translations.hi) || '';
-        document.getElementById('fEnglish').value = (w.translations && w.translations.en) || '';
         document.getElementById('fRef').value = w.reference || '';
         document.getElementById('fCategory').value = w.category || 'personal_wazaif';
         document.getElementById('fTiming').value = w.timing || 'anytime';
@@ -2755,7 +2745,7 @@
             key: 'custom',
             title: tr.secCustom,
             icon: '📿',
-            items: state.wazaif.filter(w => w.isCustom),
+            items: state.wazaif.filter(w => w.isCustom || w.category === 'personal_wazaif' || w.authenticity === 'personal'),
             empty: tr.emptyCustom
           },
           {
@@ -2879,8 +2869,6 @@
         document.getElementById('lblName').textContent = tr.lblName;
         document.getElementById('lblArabic').textContent = tr.lblArabic;
         document.getElementById('lblUrdu').textContent = tr.lblUrdu;
-        document.getElementById('lblHindi').textContent = tr.lblHindi;
-        document.getElementById('lblEnglish').textContent = tr.lblEnglish;
         document.getElementById('lblRef').textContent = tr.lblRef;
         document.getElementById('lblReps').textContent = tr.lblReps;
         document.getElementById('customRepChip').textContent = tr.customRep;
@@ -3262,8 +3250,6 @@
             w.arabic = arabicVal;
             w.translations = {
               ur: document.getElementById('fUrdu').value.trim(),
-              hi: document.getElementById('fHindi').value.trim(),
-              en: document.getElementById('fEnglish').value.trim()
             };
             w.reference = refVal;
             w.targetCount = targetCount;
@@ -3281,17 +3267,13 @@
             id: 'w_custom_' + Date.now(),
             name: { ur: nameVal, ar: nameVal, hi: nameVal, en: nameVal },
             arabic: arabicVal,
-            translations: {
-              ur: document.getElementById('fUrdu').value.trim(),
-              hi: document.getElementById('fHindi').value.trim(),
-              en: document.getElementById('fEnglish').value.trim()
-            },
+            translations: { ur: document.getElementById('fUrdu').value.trim() },
             reference: refVal,
             targetCount,
             timing: timingVal,
             timingsExtra: [],
             customTime: timingVal === 'custom' ? document.getElementById('fCustomTime').value : '',
-            category: document.getElementById('fCategory').value,
+            category: 'personal_wazaif',
             notes: document.getElementById('fNotes').value.trim(),
             authenticity: 'personal',
             isFavorite: false,
