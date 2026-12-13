@@ -62,6 +62,39 @@ jobs:
               draw_icon(n).save(os.path.join(folder,'ic_launcher.png'))
           PY
           python3 /tmp/make_icon.py
+      - name: Create adaptive launcher icon resources
+        run: |
+          mkdir -p android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/values
+          cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'XML'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background"/>
+              <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+          </adaptive-icon>
+          XML
+          cat > android/app/src/main/res/values/ic_launcher_background.xml <<'XML'
+          <resources>
+              <color name="ic_launcher_background">#072548</color>
+          </resources>
+          XML
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          import os
+          base='android/app/src/main/res'
+          sizes={'mdpi':108,'hdpi':162,'xhdpi':216,'xxhdpi':324,'xxxhdpi':432}
+          for density,n in sizes.items():
+              im=Image.new('RGBA',(n,n),(0,0,0,0))
+              d=ImageDraw.Draw(im)
+              cx,cy=n*.50,n*.37
+              r=n*.16
+              d.ellipse((cx-r,cy-r,cx+r,cy+r),fill=(255,232,163,255))
+              d.ellipse((cx-r*.30,cy-r*1.12,cx+r*1.28,cy+r*.62),fill=(7,37,72,255))
+              y=n*.56
+              d.polygon([(n*.22,y),(n*.43,y+n*.035),(n*.50,y+n*.09),(n*.50,y+n*.75),(n*.40,y+n*.69),(n*.22,y+n*.66)],fill=(250,245,225,255),outline=(230,198,103,255))
+              d.polygon([(n*.78,y),(n*.57,y+n*.035),(n*.50,y+n*.09),(n*.50,y+n*.75),(n*.60,y+n*.69),(n*.78,y+n*.66)],fill=(250,245,225,255),outline=(230,198,103,255))
+              d.line((n*.50,y+n*.09,n*.50,y+n*.73),fill=(168,130,30,255),width=max(1,int(n*.018)))
+              im.save(os.path.join(base,'mipmap-'+density,'ic_launcher_foreground.png'))
+          PY
+
       - name: Sync Android
         run: npx cap sync android
 
