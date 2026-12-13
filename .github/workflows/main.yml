@@ -43,40 +43,49 @@ jobs:
           import os
           base='android/app/src/main/res'
           font_path='/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf'
-          def make(n):
-              im=Image.new('RGBA',(n,n),(0,0,0,0))
+          def artwork(n, transparent=False):
+              bg=(0,0,0,0) if transparent else (239,250,255,255)
+              im=Image.new('RGBA',(n,n),bg)
               d=ImageDraw.Draw(im)
-              pad=int(n*.055)
-              d.ellipse((pad,pad,n-pad,n-pad),fill=(8,28,125,255),outline=(255,255,255,255),width=max(2,int(n*.065)))
-              d.ellipse((pad+int(n*.035),pad+int(n*.035),n-pad-int(n*.035),n-pad-int(n*.035)),outline=(65,160,255,255),width=max(1,int(n*.012)))
-              white=(255,255,255,255)
-              cx=n*.50; cy=n*.205; r=n*.075
-              d.ellipse((cx-r,cy-r,cx+r,cy+r),fill=white)
-              d.ellipse((cx-r*.15,cy-r*1.12,cx+r*1.18,cy+r*.58),fill=(8,28,125,255))
-              d.rectangle((n*.385,n*.285,n*.615,n*.345),fill=white)
-              d.arc((n*.385,n*.235,n*.615,n*.39),180,360,fill=white,width=max(2,int(n*.025)))
-              for x in (n*.31,n*.69):
-                  d.rectangle((x-n*.018,n*.19,x+n*.018,n*.36),fill=white)
-                  d.polygon([(x-n*.028,n*.19),(x,n*.145),(x+n*.028,n*.19)],fill=white)
+              navy=(7,24,91,255); blue=(0,132,235,255); cyan=(54,211,255,255); green=(38,190,35,255); white=(255,255,255,255)
+              if not transparent:
+                  d.rounded_rectangle((2,2,n-3,n-3),radius=int(n*.22),fill=bg,outline=(37,177,255,255),width=max(2,int(n*.025)))
+                  d.rounded_rectangle((n*.045,n*.045,n*.955,n*.955),radius=int(n*.19),outline=(255,255,255,255),width=max(1,int(n*.012)))
+              # Open book, centered in upper third.
+              top=n*.17
+              d.polygon([(n*.14,top+n*.18),(n*.43,top+n*.20),(n*.50,top+n*.31),(n*.50,top+n*.47),(n*.40,top+n*.39),(n*.14,top+n*.36)],fill=white,outline=blue)
+              d.polygon([(n*.86,top+n*.18),(n*.57,top+n*.20),(n*.50,top+n*.31),(n*.50,top+n*.47),(n*.60,top+n*.39),(n*.86,top+n*.36)],fill=white,outline=blue)
+              for k in range(3):
+                  yy=top+n*(.25+k*.045)
+                  d.arc((n*.20,yy,n*.47,yy+n*.09),190,345,fill=blue,width=max(1,int(n*.012)))
+                  d.arc((n*.53,yy,n*.80,yy+n*.09),195,350,fill=blue,width=max(1,int(n*.012)))
+              # Fresh green leaf rising from the book.
+              d.ellipse((n*.48,top-n*.015,n*.69,top+n*.20),fill=green)
+              d.line((n*.53,top+n*.16,n*.65,top+n*.025),fill=white,width=max(1,int(n*.012)))
+              # Full Urdu app name, kept well within the icon safe area.
               try:
-                  font=ImageFont.truetype(font_path,max(8,int(n*.155)),layout_engine=ImageFont.Layout.RAQM)
-                  d.text((n*.50,n*.535),'میرے وظائف',font=font,fill=white,anchor='mm',direction='rtl',language='ur')
+                  font=ImageFont.truetype(font_path,max(8,int(n*.135)),layout_engine=ImageFont.Layout.RAQM)
+                  d.text((n*.50,n*.62),'میرے وظائف',font=font,fill=navy,anchor='mm',direction='rtl',language='ur',stroke_width=0)
               except Exception:
                   pass
-              y=n*.70
-              d.polygon([(n*.20,y),(n*.43,y+n*.035),(n*.50,y+n*.12),(n*.50,y+n*.29),(n*.40,y+n*.23),(n*.20,y+n*.20)],fill=white)
-              d.polygon([(n*.80,y),(n*.57,y+n*.035),(n*.50,y+n*.12),(n*.50,y+n*.29),(n*.60,y+n*.23),(n*.80,y+n*.20)],fill=white)
-              d.line((n*.50,y+n*.12,n*.50,y+n*.29),fill=(8,28,125,255),width=max(1,int(n*.012)))
+              # Blue/green flowing footer bands with safe margins.
+              d.polygon([(0,n*.82),(n*.22,n*.85),(n*.50,n*.77),(n*.77,n*.82),(n,n*.76),(n,n),(0,n)],fill=(0,105,218,255))
+              d.polygon([(0,n*.82),(n*.22,n*.85),(n*.50,n*.77),(n*.77,n*.82),(n,n*.76),(n,n*.83),(n*.77,n*.89),(n*.50,n*.84),(n*.22,n*.92),(0,n*.88)],fill=green)
+              d.line([(0,n*.88),(n*.22,n*.92),(n*.50,n*.84),(n*.77,n*.89),(n,n*.83)],fill=white,width=max(1,int(n*.012)))
               return im
-          standard={'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}
+          sizes={'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}
           adaptive={'mdpi':108,'hdpi':162,'xhdpi':216,'xxhdpi':324,'xxxhdpi':432}
-          for density,size in standard.items():
+          for density,size in sizes.items():
               folder=os.path.join(base,'mipmap-'+density)
               os.makedirs(folder,exist_ok=True)
-              make(size).save(os.path.join(folder,'ic_launcher.png'))
+              artwork(size).save(os.path.join(folder,'ic_launcher.png'))
           for density,size in adaptive.items():
               folder=os.path.join(base,'mipmap-'+density)
-              make(size).save(os.path.join(folder,'ic_launcher_foreground.png'))
+              # Android adaptive icon foreground safe zone: keep all artwork inside central 66%.
+              inner=artwork(int(size*.62),True)
+              canvas=Image.new('RGBA',(size,size),(0,0,0,0))
+              canvas.alpha_composite(inner,((size-inner.width)//2,(size-inner.height)//2))
+              canvas.save(os.path.join(folder,'ic_launcher_foreground.png'))
           PY
           python3 /tmp/make_icon.py
           cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'XML'
@@ -86,7 +95,7 @@ jobs:
           </adaptive-icon>
           XML
           cat > android/app/src/main/res/values/ic_launcher_background.xml <<'XML'
-          <resources><color name="ic_launcher_background">#081C7D</color></resources>
+          <resources><color name="ic_launcher_background">#EFFAFF</color></resources>
           XML
 
       - name: Sync Android
