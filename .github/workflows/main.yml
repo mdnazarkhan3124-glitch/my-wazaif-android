@@ -32,39 +32,53 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
-      - name: Create Mere Wazaif Android launcher icon
+      - name: Create final Mere Wazaif launcher icon
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-core
           python3 -m pip install --quiet pillow
-          mkdir -p android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-hdpi android/app/src/main/res/mipmap-xhdpi android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi
+          mkdir -p android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/values
           cat > /tmp/make_icon.py <<'PY'
-          from PIL import Image, ImageDraw
-          import os, math
+          from PIL import Image, ImageDraw, ImageFont
+          import os
           base='android/app/src/main/res'
-          sizes={'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}
-          def draw_icon(n):
-              im=Image.new('RGBA',(n,n),(7,37,72,255))
+          font_path='/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf'
+          def make(n):
+              im=Image.new('RGBA',(n,n),(0,0,0,0))
               d=ImageDraw.Draw(im)
-              m=int(n*.08)
-              d.rounded_rectangle((m,m,n-m,n-m),radius=int(n*.20),outline=(230,198,103,255),width=max(2,int(n*.035)))
-              # crescent
-              cx,cy=n*.50,n*.32; r=n*.17
-              d.ellipse((cx-r,cy-r,cx+r,cy+r),fill=(255,232,163,255))
-              d.ellipse((cx-r*.35,cy-r*1.12,cx+r*1.30,cy+r*.65),fill=(7,37,72,255))
-              # open book
-              y=n*.57
-              d.polygon([(n*.20,y),(n*.43,y+n*.04),(n*.50,y+n*.10),(n*.50,y+n*.82),(n*.40,y+n*.75),(n*.20,y+n*.72)],fill=(250,245,225,255),outline=(230,198,103,255))
-              d.polygon([(n*.80,y),(n*.57,y+n*.04),(n*.50,y+n*.10),(n*.50,y+n*.82),(n*.60,y+n*.75),(n*.80,y+n*.72)],fill=(250,245,225,255),outline=(230,198,103,255))
-              d.line((n*.50,y+n*.10,n*.50,y+n*.80),fill=(168,130,30,255),width=max(1,int(n*.018)))
+              pad=int(n*.055)
+              d.ellipse((pad,pad,n-pad,n-pad),fill=(8,28,125,255),outline=(255,255,255,255),width=max(2,int(n*.065)))
+              d.ellipse((pad+int(n*.035),pad+int(n*.035),n-pad-int(n*.035),n-pad-int(n*.035)),outline=(65,160,255,255),width=max(1,int(n*.012)))
+              white=(255,255,255,255)
+              cx=n*.50; cy=n*.205; r=n*.075
+              d.ellipse((cx-r,cy-r,cx+r,cy+r),fill=white)
+              d.ellipse((cx-r*.15,cy-r*1.12,cx+r*1.18,cy+r*.58),fill=(8,28,125,255))
+              d.rectangle((n*.385,n*.285,n*.615,n*.345),fill=white)
+              d.arc((n*.385,n*.235,n*.615,n*.39),180,360,fill=white,width=max(2,int(n*.025)))
+              for x in (n*.31,n*.69):
+                  d.rectangle((x-n*.018,n*.19,x+n*.018,n*.36),fill=white)
+                  d.polygon([(x-n*.028,n*.19),(x,n*.145),(x+n*.028,n*.19)],fill=white)
+              try:
+                  font=ImageFont.truetype(font_path,max(8,int(n*.155)),layout_engine=ImageFont.Layout.RAQM)
+                  d.text((n*.50,n*.535),'میرے وظائف',font=font,fill=white,anchor='mm',direction='rtl',language='ur')
+              except Exception:
+                  pass
+              y=n*.70
+              d.polygon([(n*.20,y),(n*.43,y+n*.035),(n*.50,y+n*.12),(n*.50,y+n*.29),(n*.40,y+n*.23),(n*.20,y+n*.20)],fill=white)
+              d.polygon([(n*.80,y),(n*.57,y+n*.035),(n*.50,y+n*.12),(n*.50,y+n*.29),(n*.60,y+n*.23),(n*.80,y+n*.20)],fill=white)
+              d.line((n*.50,y+n*.12,n*.50,y+n*.29),fill=(8,28,125,255),width=max(1,int(n*.012)))
               return im
-          for density,n in sizes.items():
+          standard={'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}
+          adaptive={'mdpi':108,'hdpi':162,'xhdpi':216,'xxhdpi':324,'xxxhdpi':432}
+          for density,size in standard.items():
               folder=os.path.join(base,'mipmap-'+density)
               os.makedirs(folder,exist_ok=True)
-              draw_icon(n).save(os.path.join(folder,'ic_launcher.png'))
+              make(size).save(os.path.join(folder,'ic_launcher.png'))
+          for density,size in adaptive.items():
+              folder=os.path.join(base,'mipmap-'+density)
+              make(size).save(os.path.join(folder,'ic_launcher_foreground.png'))
           PY
           python3 /tmp/make_icon.py
-      - name: Create adaptive launcher icon resources
-        run: |
-          mkdir -p android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/values
           cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'XML'
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
               <background android:drawable="@color/ic_launcher_background"/>
@@ -72,28 +86,8 @@ jobs:
           </adaptive-icon>
           XML
           cat > android/app/src/main/res/values/ic_launcher_background.xml <<'XML'
-          <resources>
-              <color name="ic_launcher_background">#072548</color>
-          </resources>
+          <resources><color name="ic_launcher_background">#081C7D</color></resources>
           XML
-          python3 - <<'PY'
-          from PIL import Image, ImageDraw
-          import os
-          base='android/app/src/main/res'
-          sizes={'mdpi':108,'hdpi':162,'xhdpi':216,'xxhdpi':324,'xxxhdpi':432}
-          for density,n in sizes.items():
-              im=Image.new('RGBA',(n,n),(0,0,0,0))
-              d=ImageDraw.Draw(im)
-              cx,cy=n*.50,n*.37
-              r=n*.16
-              d.ellipse((cx-r,cy-r,cx+r,cy+r),fill=(255,232,163,255))
-              d.ellipse((cx-r*.30,cy-r*1.12,cx+r*1.28,cy+r*.62),fill=(7,37,72,255))
-              y=n*.56
-              d.polygon([(n*.22,y),(n*.43,y+n*.035),(n*.50,y+n*.09),(n*.50,y+n*.75),(n*.40,y+n*.69),(n*.22,y+n*.66)],fill=(250,245,225,255),outline=(230,198,103,255))
-              d.polygon([(n*.78,y),(n*.57,y+n*.035),(n*.50,y+n*.09),(n*.50,y+n*.75),(n*.60,y+n*.69),(n*.78,y+n*.66)],fill=(250,245,225,255),outline=(230,198,103,255))
-              d.line((n*.50,y+n*.09,n*.50,y+n*.73),fill=(168,130,30,255),width=max(1,int(n*.018)))
-              im.save(os.path.join(base,'mipmap-'+density,'ic_launcher_foreground.png'))
-          PY
 
       - name: Sync Android
         run: npx cap sync android
