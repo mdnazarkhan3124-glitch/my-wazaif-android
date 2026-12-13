@@ -921,6 +921,13 @@
       background: var(--emerald-50);
     }
 
+    .nav-item { min-width: 0; padding: 6px 3px; font-size: 0.68rem; }
+    .nav-item span { display: block; max-width: 100%; white-space: nowrap; }
+    .nav-item.active { color: #FFFFFF; background: var(--emerald-800); }
+    @media (prefers-color-scheme: dark) {
+      .nav-item.active { color: #082018; background: var(--gold-400); }
+    }
+
     .nav-add-btn {
       background: linear-gradient(135deg, var(--emerald-800), var(--emerald-900));
       color: var(--gold-400);
@@ -1174,6 +1181,9 @@
       <!-- VIEW 1: HOME DASHBOARD -->
       <section id="view-home" class="view-pane active"></section>
 
+      <!-- PERSONAL WAZAIF -->
+      <section id="view-personal" class="view-pane"></section>
+
       <!-- VIEW 2: EXPLORE / SEARCH & CATEGORIES -->
       <section id="view-explore" class="view-pane">
         <div class="search-box">
@@ -1407,6 +1417,10 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         <span id="navExploreLbl"></span>
       </button>
+      <button class="nav-item" data-view="personal" id="navPersonal">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><path d="M8 7h8M8 11h8"/></svg>
+        <span id="navPersonalLbl"></span>
+      </button>
       <button class="nav-add-btn" data-view="add" id="navAdd" aria-label="Add Wazifa">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
       </button>
@@ -1485,6 +1499,7 @@
           repsToday: 'آج کی تسبیحات',
           navHome: 'ہوم',
           navExplore: 'تلاش',
+          navPersonal: 'ذاتی وظائف',
           navProgress: 'کارکردگی',
           navSettings: 'ترتیبات',
           secToday: 'آج کے وظائف',
@@ -1606,6 +1621,7 @@
           repsToday: 'تسبيحات اليوم',
           navHome: 'الرئيسية',
           navExplore: 'بحث',
+          navPersonal: 'الأوراد الشخصية',
           navProgress: 'التقدم',
           navSettings: 'الإعدادات',
           secToday: 'أذكار اليوم',
@@ -1727,6 +1743,7 @@
           repsToday: 'आज की तसबीहात',
           navHome: 'होम',
           navExplore: 'खोजें',
+          navPersonal: 'निजी वज़ाइफ़',
           navProgress: 'प्रगति',
           navSettings: 'सेटिंग्स',
           secToday: 'आज के वज़ाइफ़',
@@ -1848,6 +1865,7 @@
           repsToday: 'Reps Today',
           navHome: 'Home',
           navExplore: 'Explore',
+          navPersonal: 'Personal',
           navProgress: 'Progress',
           navSettings: 'Settings',
           secToday: "Today's Wazaif",
@@ -2693,6 +2711,7 @@
         // Nav Labels
         document.getElementById('navHomeLbl').textContent = tr.navHome;
         document.getElementById('navExploreLbl').textContent = tr.navExplore;
+        document.getElementById('navPersonalLbl').textContent = tr.navPersonal;
         document.getElementById('navProgressLbl').textContent = tr.navProgress;
         document.getElementById('navSettingsLbl').textContent = tr.navSettings;
       }
@@ -2788,6 +2807,29 @@
           }
           container.appendChild(block);
         });
+      }
+
+      // Render only user-created personal wazaif in their own navigation page
+      function renderPersonalWazaif() {
+        const tr = t();
+        const container = document.getElementById('view-personal');
+        const items = state.wazaif.filter(w => w.isCustom || w.category === 'personal_wazaif' || w.authenticity === 'personal');
+        container.innerHTML = '';
+        const block = document.createElement('div');
+        block.className = 'section-block';
+        const head = document.createElement('div');
+        head.className = 'section-head';
+        head.innerHTML = '<h2 class="section-title"><span>📿</span><span>' + escapeHtml(tr.secCustom) + '</span><span class="section-count">' + items.length + '</span></h2>';
+        block.appendChild(head);
+        const list = document.createElement('div');
+        list.className = 'wazifa-list';
+        if (!items.length) {
+          list.innerHTML = '<div class="empty-box">' + escapeHtml(tr.emptyCustom) + '</div>';
+        } else {
+          items.forEach(w => list.appendChild(buildWazifaCard(w)));
+        }
+        block.appendChild(list);
+        container.appendChild(block);
       }
 
       // Normalize Arabic text for forgiving search (strip harakat)
@@ -3049,6 +3091,7 @@
         document.getElementById('langSwitcher').value = state.settings.lang;
         renderHeader();
         if (currentView === 'home') renderHome();
+        else if (currentView === 'personal') renderPersonalWazaif();
         else if (currentView === 'explore') renderExplore();
         else if (currentView === 'add') renderFormLabels();
         else if (currentView === 'progress') renderProgress();
