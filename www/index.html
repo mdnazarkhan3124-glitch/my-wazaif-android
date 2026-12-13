@@ -1,16 +1,3394 @@
-{
-  "name": "my-wazaif-android",
-  "version": "1.0.0",
-  "description": "My Wazaif – میرے وظائف Android App Wrapper",
-  "scripts": {
-    "cap:init": "npx cap add android",
-    "cap:sync": "npx cap sync android"
-  },
-  "dependencies": {
-    "@capacitor/android": "^6.0.0",
-    "@capacitor/core": "^6.0.0"
-  },
-  "devDependencies": {
-    "@capacitor/cli": "^6.0.0"
-  }
-}
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>My Wazaif – میرے وظائف</title>
+  <style>
+    :root {
+      --emerald-950: #052018;
+      --emerald-900: #083024;
+      --emerald-800: #0C4232;
+      --emerald-700: #115742;
+      --emerald-600: #187358;
+      --emerald-100: #E6F2EE;
+      --emerald-50: #F2F8F6;
+      --gold-600: #A8821E;
+      --gold-500: #C8A035;
+      --gold-400: #DFBC5B;
+      --gold-100: #FBF4DF;
+      --ivory: #FAF8F2;
+      --surface: #FFFFFF;
+      --text-main: #132620;
+      --text-muted: #526861;
+      --border: #DFDCD2;
+      --danger: #B9382C;
+      --danger-bg: #FDECEB;
+      --success: #157347;
+      --success-bg: #E8F5EE;
+      --shadow-sm: 0 2px 8px rgba(8, 48, 36, 0.06);
+      --shadow-md: 0 8px 24px rgba(8, 48, 36, 0.10);
+      --shadow-lg: 0 16px 40px rgba(5, 32, 24, 0.18);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --arabic-size: 23px;
+      --font-ui: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif;
+      --font-arabic: "Amiri", "Traditional Arabic", "Scheherazade New", "Geeza Pro", "Noto Naskh Arabic", serif;
+      --font-latin: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    html[lang="en"], html[lang="hi"] {
+      --font-ui: "Segoe UI", "Noto Sans Devanagari", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    html[lang="ar"] {
+      --font-ui: "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #EAE6DC;
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 680px;
+      min-height: 100vh;
+      background: var(--ivory);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 40px rgba(5, 32, 24, 0.12);
+      overflow-x: hidden;
+    }
+
+    /* Islamic Geometric Pattern Background */
+    .islamic-pattern-bg {
+      background-color: var(--emerald-900);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23C8A035' stroke-opacity='0.14' stroke-width='1'%3E%3Cpath d='M32 4 L40 24 L60 32 L40 40 L32 60 L24 40 L4 32 L24 24 Z'/%3E%3Crect x='14' y='14' width='36' height='36' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* Top Header */
+    .app-header {
+      color: #FFFFFF;
+      padding: 16px 18px 22px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+      position: relative;
+      box-shadow: var(--shadow-md);
+      z-index: 10;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-emblem {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(200,160,53,0.28), rgba(200,160,53,0.08));
+      border: 1px solid rgba(223, 188, 91, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.3;
+      color: #FFFFFF;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--gold-400);
+      margin: 0;
+      opacity: 0.95;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-select {
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      border: 1px solid rgba(223, 188, 91, 0.45);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      font-family: var(--font-latin);
+      cursor: pointer;
+      outline: none;
+    }
+    .lang-select option {
+      background: var(--emerald-900);
+      color: #FFFFFF;
+    }
+
+    .icon-btn {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #FFFFFF;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .icon-btn:hover { background: rgba(255,255,255,0.2); }
+    .icon-btn:active { transform: scale(0.94); }
+
+    /* Hero Progress Card in Header */
+    .hero-summary {
+      margin-top: 16px;
+      background: rgba(5, 32, 24, 0.55);
+      border: 1px solid rgba(223, 188, 91, 0.35);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      backdrop-filter: blur(6px);
+    }
+
+    .hero-stats {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hero-date {
+      font-size: 0.78rem;
+      color: var(--gold-400);
+      margin-bottom: 4px;
+    }
+
+    .hero-headline {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin: 0 0 8px 0;
+    }
+
+    .hero-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hero-pill {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      color: #EAF5F1;
+      font-family: var(--font-latin);
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-latin);
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--gold-400);
+    }
+
+    /* Main Content Area */
+    .main-content {
+      flex: 1;
+      padding: 16px 14px 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Reminder Banner (In-App Notification Fallback) */
+    .reminder-banner {
+      background: linear-gradient(135deg, var(--gold-100), #FFFDF7);
+      border: 1px solid var(--gold-400);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .reminder-banner.hidden { display: none; }
+
+    /* Section Header */
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--emerald-900);
+      margin: 0;
+    }
+
+    .section-count {
+      background: var(--emerald-100);
+      color: var(--emerald-800);
+      font-family: var(--font-latin);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .section-toggle-btn {
+      background: transparent;
+      border: none;
+      color: var(--emerald-700);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-family: inherit;
+    }
+    .section-toggle-btn:hover { background: var(--emerald-100); }
+
+    /* Wazifa Card */
+    .wazifa-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wazifa-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .wazifa-card.completed {
+      border-color: #84C5A2;
+      background: linear-gradient(to bottom, #FFFFFF, #F5FBF7);
+    }
+
+    .wazifa-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      inset-inline-start: 0;
+      width: 4px;
+      background: var(--gold-500);
+    }
+    .wazifa-card.completed::before {
+      background: var(--success);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-title-group {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--emerald-900);
+      margin: 0 0 4px 0;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .badge-authentic {
+      background: var(--emerald-100);
+      color: var(--emerald-800);
+      border: 1px solid #C2DFD5;
+    }
+
+    .badge-personal {
+      background: var(--gold-100);
+      color: #7D5E10;
+      border: 1px solid #EBD594;
+    }
+
+    .badge-timing {
+      background: #F3F2EE;
+      color: var(--text-muted);
+    }
+
+    .badge-done {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .fav-btn {
+      background: transparent;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #B4B0A4;
+      flex-shrink: 0;
+    }
+    .fav-btn.active {
+      color: #D43F3A;
+      background: #FDECEB;
+    }
+
+    .card-arabic {
+      font-family: var(--font-arabic);
+      font-size: var(--arabic-size);
+      line-height: 2.05;
+      color: #09261D;
+      direction: rtl;
+      text-align: right;
+      margin: 10px 0 6px;
+      padding: 10px 12px;
+      background: #FAF9F4;
+      border-radius: var(--radius-sm);
+      border: 1px solid #EFECE2;
+      cursor: pointer;
+    }
+
+    .card-translation {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin: 0 0 8px 0;
+      line-height: 1.6;
+    }
+
+    .card-ref {
+      font-size: 0.76rem;
+      color: var(--emerald-700);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #E7E3D8;
+    }
+
+    .progress-mini {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .progress-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-family: var(--font-latin);
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .progress-bar-bg {
+      height: 7px;
+      background: #EAE7DD;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--emerald-700), var(--gold-500));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-tap {
+      background: var(--emerald-800);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn-tap:hover { background: var(--emerald-700); }
+    .btn-tap:active { transform: scale(0.95); }
+
+    .btn-outline-sm {
+      background: #FFFFFF;
+      color: var(--emerald-800);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-outline-sm:hover { background: var(--emerald-50); border-color: var(--emerald-700); }
+
+    /* Empty State */
+    .empty-box {
+      background: rgba(255,255,255,0.7);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    /* Search & Filter Controls */
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 42px 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--text-main);
+      outline: none;
+      box-shadow: var(--shadow-sm);
+    }
+    html[dir="ltr"] .search-input {
+      padding: 12px 14px 12px 42px;
+    }
+    .search-input:focus { border-color: var(--emerald-700); }
+
+    .search-icon {
+      position: absolute;
+      inset-inline-start: 14px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .pill-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 2px 8px;
+      scrollbar-width: none;
+    }
+    .pill-scroll::-webkit-scrollbar { display: none; }
+
+    .filter-pill {
+      white-space: nowrap;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .filter-pill.active {
+      background: var(--emerald-800);
+      color: #FFFFFF;
+      border-color: var(--emerald-800);
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .select-sm {
+      flex: 1;
+      min-width: 140px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.85rem;
+      color: var(--text-main);
+    }
+
+    /* Forms */
+    .form-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--emerald-900);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #FCFBF8;
+      font-size: 0.92rem;
+      font-family: inherit;
+      color: var(--text-main);
+      outline: none;
+    }
+    .form-control:focus {
+      border-color: var(--emerald-700);
+      background: #FFFFFF;
+    }
+
+    .form-control.arabic-input {
+      font-family: var(--font-arabic);
+      font-size: 1.25rem;
+      direction: rtl;
+      text-align: right;
+      line-height: 1.9;
+    }
+
+    .rep-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .rep-chip {
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #FAF8F2;
+      font-family: var(--font-latin);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+    .rep-chip.active {
+      background: var(--emerald-800);
+      color: #FFFFFF;
+      border-color: var(--emerald-800);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--emerald-800), var(--emerald-900));
+      color: #FFFFFF;
+      border: 1px solid var(--gold-500);
+      border-radius: var(--radius-md);
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #F1C2BD;
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    /* Progress & History View */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-num {
+      font-family: var(--font-latin);
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--emerald-800);
+      line-height: 1.2;
+    }
+
+    .stat-lbl {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .tab-bar {
+      display: flex;
+      background: #E7E3D8;
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 8px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tab-btn.active {
+      background: #FFFFFF;
+      color: var(--emerald-900);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      height: 150px;
+      padding: 14px 8px 4px;
+    }
+
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .bar-fill-wrap {
+      width: 100%;
+      max-width: 28px;
+      height: 100px;
+      background: #F0EDE3;
+      border-radius: 8px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      width: 100%;
+      background: linear-gradient(to top, var(--emerald-800), var(--gold-500));
+      border-radius: 8px;
+      transition: height 0.3s ease;
+    }
+
+    .bar-lbl {
+      font-size: 0.7rem;
+      font-family: var(--font-latin);
+      color: var(--text-muted);
+    }
+
+    .month-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .day-cell {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      background: #F0EDE3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-latin);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+    }
+    .day-cell.lv1 { background: #D3E8DF; color: var(--emerald-900); }
+    .day-cell.lv2 { background: #7AB89E; color: #FFFFFF; }
+    .day-cell.lv3 { background: var(--emerald-800); color: var(--gold-400); border-color: var(--gold-500); }
+    .day-cell.today { outline: 2px solid var(--gold-500); }
+
+    /* Settings & Toggle Switch */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #EFECE2;
+    }
+    .setting-row:last-child { border-bottom: none; }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #CCC8BC;
+      transition: .25s;
+      border-radius: 999px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .25s;
+      border-radius: 50%;
+    }
+    input:checked + .slider { background-color: var(--emerald-700); }
+    input:checked + .slider:before { transform: translateX(20px); }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 680px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 6px 6px 10px;
+      z-index: 30;
+      box-shadow: 0 -4px 20px rgba(8, 48, 36, 0.08);
+    }
+
+    .nav-item {
+      background: transparent;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 12px;
+      font-family: inherit;
+      flex: 1;
+    }
+    .nav-item.active {
+      color: var(--emerald-800);
+      background: var(--emerald-50);
+    }
+
+    .nav-add-btn {
+      background: linear-gradient(135deg, var(--emerald-800), var(--emerald-900));
+      color: var(--gold-400);
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      border: 2px solid var(--gold-500);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: -18px;
+      box-shadow: var(--shadow-md);
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 25, 19, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--ivory);
+      border-radius: 24px;
+      border: 1px solid var(--gold-400);
+      box-shadow: var(--shadow-lg);
+      padding: 20px;
+      position: relative;
+    }
+
+    /* Counter Modal Specific */
+    .counter-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 0;
+    }
+
+    .tasbeeh-ring-btn {
+      width: 176px;
+      height: 176px;
+      border-radius: 50%;
+      border: none;
+      background: radial-gradient(circle at 30% 30%, var(--emerald-700), var(--emerald-950));
+      color: #FFFFFF;
+      box-shadow: 0 12px 30px rgba(8, 48, 36, 0.28), inset 0 0 0 4px rgba(200, 160, 53, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+      user-select: none;
+    }
+    .tasbeeh-ring-btn:active { transform: scale(0.95); }
+    .tasbeeh-ring-btn.done {
+      background: radial-gradient(circle at 30% 30%, #1B8754, #0B462B);
+      box-shadow: 0 12px 30px rgba(21, 115, 71, 0.35), inset 0 0 0 4px var(--gold-400);
+    }
+
+    .tasbeeh-count-num {
+      font-family: var(--font-latin);
+      font-size: 2.8rem;
+      font-weight: 800;
+      line-height: 1;
+      color: #FFFFFF;
+    }
+
+    .tasbeeh-target-lbl {
+      font-family: var(--font-latin);
+      font-size: 0.9rem;
+      color: var(--gold-400);
+      margin-top: 4px;
+    }
+
+    .counter-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: var(--emerald-950);
+      color: #FFFFFF;
+      border: 1px solid var(--gold-500);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+      max-width: 90%;
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .view-pane { display: none; flex-direction: column; gap: 16px; }
+    .view-pane.active { display: flex; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header islamic-pattern-bg">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-emblem" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#E6C667" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+              <path d="M19 3v4M21 5h-4"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title" id="appTitle">My Wazaif – میرے وظائف</h1>
+            <p class="brand-sub" id="appSubtitle">ذکرِ الٰہی اور مسنون دعائیں</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <select id="langSwitcher" class="lang-select" aria-label="Language">
+            <option value="ur">اردو</option>
+            <option value="ar">العربية</option>
+            <option value="hi">हिन्दी</option>
+            <option value="en">English</option>
+          </select>
+          <button class="icon-btn" id="headerReminderBtn" title="Reminders" aria-label="Reminders">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+              <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Hero Daily Progress Card -->
+      <div class="hero-summary">
+        <div class="hero-stats">
+          <div class="hero-date" id="heroDateDisplay"></div>
+          <div class="hero-headline" id="heroGreeting"></div>
+          <div class="hero-pills">
+            <span class="hero-pill" id="heroCompletedPill">0 / 0</span>
+            <span class="hero-pill" id="heroRepsPill">0</span>
+          </div>
+        </div>
+        <div class="ring-wrap">
+          <svg width="72" height="72" viewBox="0 0 72 72">
+            <circle cx="36" cy="36" r="30" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="6"/>
+            <circle id="heroRingProgress" cx="36" cy="36" r="30" fill="none" stroke="#DFBC5B" stroke-width="6"
+              stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="188.5"
+              transform="rotate(-90 36 36)"/>
+          </svg>
+          <div class="ring-center" id="heroPctText">0%</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Active In-App Reminder Banner -->
+      <div id="inAppReminderBanner" class="reminder-banner hidden">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:1.3rem;">🕌</span>
+          <div>
+            <div id="reminderBannerTitle" style="font-weight:700;font-size:0.9rem;color:var(--emerald-900);"></div>
+            <div id="reminderBannerBody" style="font-size:0.8rem;color:var(--text-muted);"></div>
+          </div>
+        </div>
+        <button id="dismissReminderBtn" class="btn-outline-sm">✕</button>
+      </div>
+
+      <!-- VIEW 1: HOME DASHBOARD -->
+      <section id="view-home" class="view-pane active"></section>
+
+      <!-- VIEW 2: EXPLORE / SEARCH & CATEGORIES -->
+      <section id="view-explore" class="view-pane">
+        <div class="search-box">
+          <span class="search-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </span>
+          <input type="text" id="searchInput" class="search-input" placeholder="" />
+        </div>
+
+        <div class="pill-scroll" id="categoryPills"></div>
+
+        <div class="filter-row">
+          <select id="timingFilter" class="select-sm"></select>
+          <button id="favFilterBtn" class="filter-pill"></button>
+        </div>
+
+        <div id="exploreResults" class="wazifa-list"></div>
+      </section>
+
+      <!-- VIEW 3: ADD / EDIT WAZIFA -->
+      <section id="view-add" class="view-pane">
+        <form id="wazifaForm" class="form-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <h2 id="formHeading" style="margin:0;font-size:1.1rem;color:var(--emerald-900);"></h2>
+            <button type="button" id="cancelEditBtn" class="btn-outline-sm hidden"></button>
+          </div>
+          <input type="hidden" id="editWazifaId" value="" />
+
+          <div class="form-group">
+            <label class="form-label" id="lblName" for="fName"></label>
+            <input type="text" id="fName" class="form-control" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" id="lblArabic" for="fArabic"></label>
+            <textarea id="fArabic" class="form-control arabic-input" rows="3" required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" id="lblUrdu" for="fUrdu"></label>
+            <textarea id="fUrdu" class="form-control" rows="2"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" id="lblHindi" for="fHindi"></label>
+            <textarea id="fHindi" class="form-control" rows="2"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" id="lblEnglish" for="fEnglish"></label>
+            <textarea id="fEnglish" class="form-control" rows="2"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" id="lblRef" for="fRef"></label>
+            <input type="text" id="fRef" class="form-control" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" id="lblReps"></label>
+            <div class="rep-chips" id="repChips">
+              <button type="button" class="rep-chip" data-rep="1">1</button>
+              <button type="button" class="rep-chip" data-rep="3">3</button>
+              <button type="button" class="rep-chip" data-rep="7">7</button>
+              <button type="button" class="rep-chip active" data-rep="33">33</button>
+              <button type="button" class="rep-chip" data-rep="100">100</button>
+              <button type="button" class="rep-chip" data-rep="custom" id="customRepChip"></button>
+            </div>
+            <input type="number" id="fCustomReps" class="form-control hidden" min="1" max="100000" value="33" style="margin-top:6px;" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" id="lblCategory" for="fCategory"></label>
+            <select id="fCategory" class="form-control"></select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" id="lblTiming" for="fTiming"></label>
+            <select id="fTiming" class="form-control"></select>
+          </div>
+
+          <div class="form-group hidden" id="customTimeGroup">
+            <label class="form-label" id="lblCustomTime" for="fCustomTime"></label>
+            <input type="time" id="fCustomTime" class="form-control" value="08:00" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" id="lblWazifaReminder"></label>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <label class="switch">
+                <input type="checkbox" id="fReminderEnabled" />
+                <span class="slider"></span>
+              </label>
+              <input type="time" id="fReminderTime" class="form-control" value="06:00" style="max-width:150px;" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" id="lblNotes" for="fNotes"></label>
+            <textarea id="fNotes" class="form-control" rows="2"></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary" id="saveWazifaBtn"></button>
+        </form>
+      </section>
+
+      <!-- VIEW 4: PROGRESS & HISTORY -->
+      <section id="view-progress" class="view-pane">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-num" id="progTodayPct">0%</div>
+            <div class="stat-lbl" id="lblProgTodayPct"></div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="progTotalReps">0</div>
+            <div class="stat-lbl" id="lblProgTotalReps"></div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="progDonePending">0 / 0</div>
+            <div class="stat-lbl" id="lblProgDonePending"></div>
+          </div>
+        </div>
+
+        <div class="tab-bar">
+          <button class="tab-btn active" data-htab="daily" id="htabDaily"></button>
+          <button class="tab-btn" data-htab="weekly" id="htabWeekly"></button>
+          <button class="tab-btn" data-htab="monthly" id="htabMonthly"></button>
+        </div>
+
+        <div id="historyContent" class="form-card"></div>
+      </section>
+
+      <!-- VIEW 5: REMINDERS, BACKUP & SETTINGS -->
+      <section id="view-settings" class="view-pane">
+        <!-- Reminders Card -->
+        <div class="form-card">
+          <h2 id="setRemindersTitle" style="margin:0;font-size:1.05rem;color:var(--emerald-900);"></h2>
+
+          <div class="setting-row">
+            <div>
+              <div style="font-weight:700;font-size:0.9rem;" id="lblGlobalReminders"></div>
+              <div style="font-size:0.78rem;color:var(--text-muted);" id="lblGlobalRemindersSub"></div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="sRemindersEnabled" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div style="font-weight:700;font-size:0.88rem;" id="lblMorningRem"></div>
+            <input type="time" id="sMorningTime" class="form-control" style="max-width:135px;" />
+          </div>
+
+          <div class="setting-row">
+            <div style="font-weight:700;font-size:0.88rem;" id="lblEveningRem"></div>
+            <input type="time" id="sEveningTime" class="form-control" style="max-width:135px;" />
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div style="font-weight:700;font-size:0.88rem;" id="lblQuietHours"></div>
+              <div style="font-size:0.76rem;color:var(--text-muted);" id="lblQuietHoursSub"></div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="sQuietEnabled" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <div style="flex:1;min-width:120px;">
+              <label style="font-size:0.76rem;color:var(--text-muted);" id="lblQuietStart"></label>
+              <input type="time" id="sQuietStart" class="form-control" />
+            </div>
+            <div style="flex:1;min-width:120px;">
+              <label style="font-size:0.76rem;color:var(--text-muted);" id="lblQuietEnd"></label>
+              <input type="time" id="sQuietEnd" class="form-control" />
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+            <button type="button" id="requestNotifPermBtn" class="btn-outline-sm" style="flex:1;justify-content:center;"></button>
+            <button type="button" id="testReminderBtn" class="btn-outline-sm" style="flex:1;justify-content:center;"></button>
+          </div>
+        </div>
+
+        <!-- Display & Audio Card -->
+        <div class="form-card">
+          <h2 id="setDisplayTitle" style="margin:0;font-size:1.05rem;color:var(--emerald-900);"></h2>
+
+          <div class="setting-row">
+            <div style="font-weight:700;font-size:0.88rem;" id="lblArabicFontSize"></div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <input type="range" id="sFontSize" min="18" max="34" step="1" />
+              <span id="sFontSizeVal" style="font-family:var(--font-latin);font-size:0.85rem;font-weight:700;">23px</span>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div style="font-weight:700;font-size:0.88rem;" id="lblSoundFeedback"></div>
+            <label class="switch">
+              <input type="checkbox" id="sSoundEnabled" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div style="font-weight:700;font-size:0.88rem;" id="lblHapticFeedback"></div>
+            <label class="switch">
+              <input type="checkbox" id="sHapticsEnabled" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Backup, Restore & Export Card -->
+        <div class="form-card">
+          <h2 id="setDataTitle" style="margin:0;font-size:1.05rem;color:var(--emerald-900);"></h2>
+          <p id="setDataSub" style="margin:0;font-size:0.8rem;color:var(--text-muted);"></p>
+
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button type="button" id="backupJsonBtn" class="btn-primary"></button>
+            <label class="btn-outline-sm" style="justify-content:center;padding:10px;cursor:pointer;">
+              <span id="restoreJsonLbl"></span>
+              <input type="file" id="restoreJsonInput" accept=".json,application/json" style="display:none;" />
+            </label>
+            <button type="button" id="exportTxtBtn" class="btn-outline-sm" style="justify-content:center;padding:10px;"></button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-view="home" id="navHome">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span id="navHomeLbl"></span>
+      </button>
+      <button class="nav-item" data-view="explore" id="navExplore">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span id="navExploreLbl"></span>
+      </button>
+      <button class="nav-add-btn" data-view="add" id="navAdd" aria-label="Add Wazifa">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button class="nav-item" data-view="progress" id="navProgress">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        <span id="navProgressLbl"></span>
+      </button>
+      <button class="nav-item" data-view="settings" id="navSettings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span id="navSettingsLbl"></span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Digital Counter & Detail Modal -->
+  <div id="counterModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+        <div id="cmBadges" class="badge-row"></div>
+        <button id="cmCloseBtn" class="btn-outline-sm">✕</button>
+      </div>
+      <h2 id="cmTitle" style="margin:0 0 8px 0;font-size:1.15rem;color:var(--emerald-900);"></h2>
+      <div id="cmArabic" class="card-arabic"></div>
+      <p id="cmTranslation" class="card-translation"></p>
+      <div id="cmRef" class="card-ref"></div>
+      <div id="cmNotes" style="font-size:0.8rem;color:var(--text-muted);background:#F4F1E8;padding:8px 10px;border-radius:8px;margin-bottom:10px;" class="hidden"></div>
+
+      <div class="counter-stage">
+        <button id="cmPlusBtn" class="tasbeeh-ring-btn">
+          <span class="tasbeeh-count-num" id="cmCountNum">0</span>
+          <span class="tasbeeh-target-lbl" id="cmTargetLbl">/ 33</span>
+        </button>
+
+        <div id="cmRemainingText" style="font-size:0.86rem;font-weight:700;color:var(--emerald-800);"></div>
+
+        <div class="counter-controls">
+          <button id="cmMinusBtn" class="btn-outline-sm">−1</button>
+          <button id="cmResetBtn" class="btn-outline-sm"></button>
+          <button id="cmFavBtn" class="btn-outline-sm"></button>
+        </div>
+
+        <div class="counter-controls" style="border-top:1px solid #EAE7DD;padding-top:10px;margin-top:4px;">
+          <button id="cmEditBtn" class="btn-outline-sm"></button>
+          <button id="cmDeleteBtn" class="btn-danger"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-Page Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet" style="max-width:380px;">
+      <h3 id="confirmTitle" style="margin:0 0 8px 0;color:var(--emerald-900);"></h3>
+      <p id="confirmBody" style="margin:0 0 16px 0;font-size:0.9rem;color:var(--text-muted);"></p>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button id="confirmCancelBtn" class="btn-outline-sm"></button>
+        <button id="confirmOkBtn" class="btn-danger"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'my_wazaif_app_v1';
+
+      // 4-Language Translations
+      const I18N = {
+        ur: {
+          title: 'My Wazaif – میرے وظائف',
+          subtitle: 'ذکرِ الٰہی، مسنون دعائیں اور تسبیحات',
+          greeting: 'آج کی روحانی پیش رفت',
+          completedOf: 'مکمل',
+          repsToday: 'آج کی تسبیحات',
+          navHome: 'ہوم',
+          navExplore: 'تلاش',
+          navProgress: 'کارکردگی',
+          navSettings: 'ترتیبات',
+          secToday: 'آج کے وظائف',
+          secMorning: 'صبح کے اذکار',
+          secEvening: 'شام کے اذکار',
+          secSalah: 'نماز کے بعد کے اذکار',
+          secSleep: 'سونے سے پہلے',
+          secCustom: 'دیگر خصوصی وظائف',
+          secSaved: 'میرے محفوظ کردہ وظائف',
+          showAll: 'سب دیکھیں',
+          hide: 'مختصر',
+          searchPlaceholder: 'دعا کا نام یا عربی متن تلاش کریں...',
+          allCategories: 'تمام اقسام',
+          allTimings: 'تمام اوقات',
+          favOnly: 'صرف پسندیدہ',
+          tapCount: '+1 گنتی',
+          openCounter: 'کاؤنٹر',
+          completedBadge: 'مکمل',
+          authenticBadge: 'مستند (قرآن / حدیث)',
+          personalBadge: 'ذاتی وظیفہ',
+          noRefNote: 'حوالہ درج نہیں (ذاتی اندراج)',
+          remaining: 'باقی',
+          doneMsg: 'ماشاءاللہ! وظیفہ مکمل ہو گیا',
+          reset: 'ری سیٹ',
+          edit: 'ترمیم',
+          del: 'حذف',
+          addFav: 'پسندیدہ',
+          remFav: 'پسندیدہ ختم',
+          formAddTitle: 'نیا وظیفہ / دعا شامل کریں',
+          formEditTitle: 'وظیفہ میں ترمیم کریں',
+          cancel: 'منسوخ',
+          lblName: 'دعا / وظیفہ کا نام *',
+          lblArabic: 'عربی متن *',
+          lblUrdu: 'اردو ترجمہ',
+          lblHindi: 'ہندی ترجمہ',
+          lblEnglish: 'انگریزی ترجمہ',
+          lblRef: 'حوالہ (قرآن سورت/آیت یا حدیث کتاب و نمبر)',
+          lblReps: 'تعداد (مرتبہ)',
+          customRep: 'اپنی تعداد',
+          lblCategory: 'زمرہ (Category)',
+          lblTiming: 'وقت منتخب کریں',
+          lblCustomTime: 'مخصوص وقت',
+          lblWazifaReminder: 'اس وظیفہ کے لیے یاد دہانی',
+          lblNotes: 'اضافی نوٹس / فضیلت',
+          saveBtn: 'وظیفہ محفوظ کریں',
+          updateBtn: 'تبدیلیاں محفوظ کریں',
+          emptySection: 'اس حصے میں ابھی کوئی وظیفہ نہیں ہے۔',
+          emptyCustom: 'آپ نے ابھی کوئی ذاتی وظیفہ شامل نہیں کیا۔ نیچے + بٹن سے نیا وظیفہ شامل کریں۔',
+          emptySaved: 'پسندیدہ وظائف یہاں نظر آئیں گے۔ دل کے بٹن پر کلک کر کے محفوظ کریں۔',
+          emptySearch: 'کوئی نتیجہ نہیں ملا۔',
+          progTodayPct: 'آج کی تکمیل',
+          progTotalReps: 'کل تسبیحات',
+          progDonePending: 'مکمل / باقی',
+          htabDaily: 'روزانہ',
+          htabWeekly: 'ہفتہ وار',
+          htabMonthly: 'ماہانہ (30 دن)',
+          setRemindersTitle: 'یاد دہانیاں اور خاموش اوقات',
+          lblGlobalReminders: 'روزانہ یاد دہانیاں',
+          lblGlobalRemindersSub: 'صبح و شام اور مخصوص اوقات پر اطلاع',
+          lblMorningRem: 'صبح کے اذکار کا وقت',
+          lblEveningRem: 'شام کے اذکار کا وقت',
+          lblQuietHours: 'خاموش اوقات (Quiet Hours)',
+          lblQuietHoursSub: 'ان اوقات میں کوئی اطلاع پریشان نہیں کرے گی',
+          lblQuietStart: 'شروع',
+          lblQuietEnd: 'اختتام',
+          reqNotifBtn: 'براؤزر نوٹیفکیشن کی اجازت',
+          testRemBtn: 'یاد دہانی ٹیسٹ کریں',
+          setDisplayTitle: 'ظاہری شکل اور آواز',
+          lblArabicFontSize: 'عربی خط کا سائز',
+          lblSoundFeedback: 'کلک آواز',
+          lblHapticFeedback: 'وائبریشن',
+          setDataTitle: 'ڈیٹا بیک اپ اور ایکسپورٹ',
+          setDataSub: 'تمام ڈیٹا آپ کے فون/براؤزر میں آف لائن محفوظ رہتا ہے۔',
+          backupJsonBtn: 'مکمل بیک اپ ڈاؤن لوڈ کریں (JSON)',
+          restoreJsonLbl: 'بیک اپ بحال کریں (Restore JSON)',
+          exportTxtBtn: 'محفوظ شدہ وظائف ایکسپورٹ کریں (TXT)',
+          confirmResetTitle: 'کاؤنٹر ری سیٹ کریں؟',
+          confirmResetBody: 'کیا آپ اس وظیفے کی آج کی گنتی صفر کرنا چاہتے ہیں؟',
+          confirmDeleteTitle: 'وظیفہ حذف کریں؟',
+          confirmDeleteBody: 'کیا آپ واقعی اس وظیفے کو حذف کرنا چاہتے ہیں؟',
+          ok: 'جی ہاں',
+          toastSaved: 'وظیفہ محفوظ ہو گیا',
+          toastUpdated: 'تبدیلیاں محفوظ ہو گئیں',
+          toastDeleted: 'وظیفہ حذف کر دیا گیا',
+          toastBackup: 'بیک اپ فائل ڈاؤن لوڈ ہو گئی',
+          toastRestored: 'ڈیٹا کامیابی سے بحال ہو گیا',
+          toastRestoreErr: 'غلط بیک اپ فائل',
+          toastQuietBlocked: 'ابھی خاموش اوقات جاری ہیں — اطلاع روک دی گئی',
+          toastRemTest: 'ذکر کا وقت ہو گیا ہے: صبح و شام کے اذکار پڑھیں',
+          toastNotifGranted: 'نوٹیفکیشن کی اجازت مل گئی',
+          toastNotifDenied: 'نوٹیفکیشن کی اجازت نہیں ملی، ایپ کے اندر اطلاع دکھائی جائے گی',
+          categories: {
+            all: 'سب',
+            quranic_duas: 'قرآنی دعائیں',
+            masnoon_duas: 'مسنون دعائیں',
+            morning_evening: 'صبح و شام کے اذکار',
+            istighfar: 'استغفار',
+            durood_sharif: 'درود شریف',
+            tasbeehat: 'تسبیحات',
+            protection_duas: 'حفاظت کی دعائیں',
+            personal_wazaif: 'ذاتی وظائف'
+          },
+          timings: {
+            morning: 'صبح',
+            evening: 'شام',
+            after_fajr: 'فجر کے بعد',
+            after_maghrib: 'مغرب کے بعد',
+            after_salah: 'ہر نماز کے بعد',
+            before_sleeping: 'سونے سے پہلے',
+            anytime: 'کسی بھی وقت',
+            custom: 'مخصوص وقت'
+          }
+        },
+        ar: {
+          title: 'My Wazaif – وظائفي وأذكاري',
+          subtitle: 'أذكار المسلم والأدعية المأثورة',
+          greeting: 'إنجازك الروحي اليوم',
+          completedOf: 'مكتمل',
+          repsToday: 'تسبيحات اليوم',
+          navHome: 'الرئيسية',
+          navExplore: 'بحث',
+          navProgress: 'التقدم',
+          navSettings: 'الإعدادات',
+          secToday: 'أذكار اليوم',
+          secMorning: 'أذكار الصباح',
+          secEvening: 'أذكار المساء',
+          secSalah: 'أذكار بعد الصلاة',
+          secSleep: 'أذكار النوم',
+          secCustom: 'أذكار وأوراد خاصة',
+          secSaved: 'المفضلة والمحفوظة',
+          showAll: 'عرض الكل',
+          hide: 'إخفاء',
+          searchPlaceholder: 'ابحث باسم الدعاء أو النص العربي...',
+          allCategories: 'كل التصنيفات',
+          allTimings: 'كل الأوقات',
+          favOnly: 'المفضلة فقط',
+          tapCount: '+1 تسبيح',
+          openCounter: 'العداد',
+          completedBadge: 'مكتمل',
+          authenticBadge: 'صحيح (قرآن / سنة)',
+          personalBadge: 'وِرد شخصي',
+          noRefNote: 'لم يُذكر مرجع (إدخال شخصي)',
+          remaining: 'المتبقي',
+          doneMsg: 'ما شاء الله! تم إكمال الذكر',
+          reset: 'تصفير',
+          edit: 'تعديل',
+          del: 'حذف',
+          addFav: 'مفضلة',
+          remFav: 'إزالة',
+          formAddTitle: 'إضافة ذكر أو دعاء جديد',
+          formEditTitle: 'تعديل الذكر',
+          cancel: 'إلغاء',
+          lblName: 'اسم الدعاء / الذكر *',
+          lblArabic: 'النص العربي *',
+          lblUrdu: 'الترجمة الأردية',
+          lblHindi: 'الترجمة الهندية',
+          lblEnglish: 'الترجمة الإنجليزية',
+          lblRef: 'المرجع (السورة والآية أو كتاب الحديث ورقمه)',
+          lblReps: 'عدد التكرار',
+          customRep: 'مخصص',
+          lblCategory: 'التصنيف',
+          lblTiming: 'الوقت',
+          lblCustomTime: 'وقت مخصص',
+          lblWazifaReminder: 'تذكير لهذا الذكر',
+          lblNotes: 'ملاحظات إضافية',
+          saveBtn: 'حفظ الذكر',
+          updateBtn: 'حفظ التعديلات',
+          emptySection: 'لا توجد أذكار في هذا القسم حالياً.',
+          emptyCustom: 'لم تضف أي أذكار شخصية بعد. اضغط على + لإضافة ذكر.',
+          emptySaved: 'الأذكار المفضلة ستظهر هنا.',
+          emptySearch: 'لا توجد نتائج مطابقة.',
+          progTodayPct: 'إنجاز اليوم',
+          progTotalReps: 'مجموع التسبيحات',
+          progDonePending: 'مكتمل / متبقي',
+          htabDaily: 'يومي',
+          htabWeekly: 'أسبوعي',
+          htabMonthly: 'شهري (30 يوم)',
+          setRemindersTitle: 'التنبيهات وساعات الهدوء',
+          lblGlobalReminders: 'التنبيهات اليومية',
+          lblGlobalRemindersSub: 'تذكير بأذكار الصباح والمساء والأوقات المحددة',
+          lblMorningRem: 'وقت أذكار الصباح',
+          lblEveningRem: 'وقت أذكار المساء',
+          lblQuietHours: 'ساعات الهدوء',
+          lblQuietHoursSub: 'عدم الإزعاج خلال هذه الساعات',
+          lblQuietStart: 'من',
+          lblQuietEnd: 'إلى',
+          reqNotifBtn: 'تفعيل إشعارات المتصفح',
+          testRemBtn: 'تجربة التنبيه',
+          setDisplayTitle: 'العرض والصوت',
+          lblArabicFontSize: 'حجم الخط العربي',
+          lblSoundFeedback: 'صوت التسبيح',
+          lblHapticFeedback: 'الاهتزاز',
+          setDataTitle: 'النسخ الاحتياطي والتصدير',
+          setDataSub: 'يتم حفظ جميع البيانات محلياً بدون إنترنت.',
+          backupJsonBtn: 'تنزيل نسخة احتياطية (JSON)',
+          restoreJsonLbl: 'استعادة نسخة احتياطية (JSON)',
+          exportTxtBtn: 'تصدير الأذكار (TXT)',
+          confirmResetTitle: 'تصفير العداد؟',
+          confirmResetBody: 'هل تريد تصفير عداد هذا الذكر لليوم؟',
+          confirmDeleteTitle: 'حذف الذكر؟',
+          confirmDeleteBody: 'هل أنت متأكد من حذف هذا الذكر؟',
+          ok: 'نعم',
+          toastSaved: 'تم حفظ الذكر',
+          toastUpdated: 'تم تحديث الذكر',
+          toastDeleted: 'تم حذف الذكر',
+          toastBackup: 'تم تنزيل النسخة الاحتياطية',
+          toastRestored: 'تمت استعادة البيانات بنجاح',
+          toastRestoreErr: 'ملف غير صالح',
+          toastQuietBlocked: 'ساعات الهدوء مفعّلة حالياً — تم كتم التنبيه',
+          toastRemTest: 'حان وقت الذكر: حافظ على أذكارك اليومية',
+          toastNotifGranted: 'تم تفعيل الإشعارات',
+          toastNotifDenied: 'الإشعارات محظورة، سيظهر التنبيه داخل التطبيق',
+          categories: {
+            all: 'الكل',
+            quranic_duas: 'أدعية قرآنية',
+            masnoon_duas: 'أدعية مسنونة',
+            morning_evening: 'أذكار الصباح والمساء',
+            istighfar: 'الاستغفار',
+            durood_sharif: 'الصلاة على النبي ﷺ',
+            tasbeehat: 'التسبيحات',
+            protection_duas: 'أدعية التحصين',
+            personal_wazaif: 'أوراد شخصية'
+          },
+          timings: {
+            morning: 'الصباح',
+            evening: 'المساء',
+            after_fajr: 'بعد الفجر',
+            after_maghrib: 'بعد المغرب',
+            after_salah: 'بعد كل صلاة',
+            before_sleeping: 'قبل النوم',
+            anytime: 'في أي وقت',
+            custom: 'وقت مخصص'
+          }
+        },
+        hi: {
+          title: 'My Wazaif – मेरे वज़ाइफ़',
+          subtitle: 'मसनून दुआएं और रोज़ाना अज़कार',
+          greeting: 'आज की रूहानी प्रगति',
+          completedOf: 'पूर्ण',
+          repsToday: 'आज की तसबीहात',
+          navHome: 'होम',
+          navExplore: 'खोजें',
+          navProgress: 'प्रगति',
+          navSettings: 'सेटिंग्स',
+          secToday: 'आज के वज़ाइफ़',
+          secMorning: 'सुबह के अज़कार',
+          secEvening: 'शाम के अज़कार',
+          secSalah: 'नमाज़ के बाद',
+          secSleep: 'सोने से पहले',
+          secCustom: 'निजी वज़ाइफ़',
+          secSaved: 'मेरे पसंदीदा वज़ाइफ़',
+          showAll: 'सभी देखें',
+          hide: 'छोटा करें',
+          searchPlaceholder: 'दुआ का नाम या अरबी टेक्स्ट खोजें...',
+          allCategories: 'सभी श्रेणियां',
+          allTimings: 'सभी समय',
+          favOnly: 'केवल पसंदीदा',
+          tapCount: '+1 गिनें',
+          openCounter: 'काउंटर',
+          completedBadge: 'पूर्ण',
+          authenticBadge: 'प्रामाणिक (क़ुरआन / हदीस)',
+          personalBadge: 'निजी वज़ीफ़ा',
+          noRefNote: 'कोई संदर्भ दर्ज नहीं (निजी प्रविष्टि)',
+          remaining: 'शेष',
+          doneMsg: 'माशाअल्लाह! वज़ीफ़ा पूरा हो गया',
+          reset: 'रीसेट',
+          edit: 'संपादित करें',
+          del: 'हटाएं',
+          addFav: 'पसंदीदा',
+          remFav: 'हटाएं',
+          formAddTitle: 'नया वज़ीफ़ा / दुआ जोड़ें',
+          formEditTitle: 'वज़ीफ़ा संपादित करें',
+          cancel: 'रद्द करें',
+          lblName: 'दुआ / वज़ीफ़ा का नाम *',
+          lblArabic: 'अरबी टेक्स्ट *',
+          lblUrdu: 'उर्दू अनुवाद',
+          lblHindi: 'हिन्दी अनुवाद',
+          lblEnglish: 'अंग्रेज़ी अनुवाद',
+          lblRef: 'संदर्भ (क़ुरआन सूरा/आयत या हदीस किताब व नंबर)',
+          lblReps: 'दोहराव की संख्या',
+          customRep: 'कस्टम',
+          lblCategory: 'श्रेणी',
+          lblTiming: 'समय चुनें',
+          lblCustomTime: 'कस्टम समय',
+          lblWazifaReminder: 'इस वज़ीफ़े के लिए रिमाइंडर',
+          lblNotes: 'अतिरिक्त नोट्स',
+          saveBtn: 'वज़ीफ़ा सहेजें',
+          updateBtn: 'बदलाव सहेजें',
+          emptySection: 'इस अनुभाग में अभी कोई वज़ीफ़ा नहीं है।',
+          emptyCustom: 'आपने अभी कोई निजी वज़ीफ़ा नहीं जोड़ा है। + बटन से जोड़ें।',
+          emptySaved: 'पसंदीदा वज़ाइफ़ यहां दिखाई देंगे।',
+          emptySearch: 'कोई परिणाम नहीं मिला।',
+          progTodayPct: 'आज की पूर्णता',
+          progTotalReps: 'कुल तसबीहात',
+          progDonePending: 'पूर्ण / शेष',
+          htabDaily: 'दैनिक',
+          htabWeekly: 'साप्ताहिक',
+          htabMonthly: 'मासिक (30 दिन)',
+          setRemindersTitle: 'रिमाइंडर और शांत घंटे',
+          lblGlobalReminders: 'दैनिक रिमाइंडर',
+          lblGlobalRemindersSub: 'सुबह, शाम और तय समय पर सूचना',
+          lblMorningRem: 'सुबह के अज़कार का समय',
+          lblEveningRem: 'शाम के अज़कार का समय',
+          lblQuietHours: 'शांत घंटे (Quiet Hours)',
+          lblQuietHoursSub: 'इन घंटों में कोई अलर्ट परेशान नहीं करेगा',
+          lblQuietStart: 'शुरू',
+          lblQuietEnd: 'समाप्त',
+          reqNotifBtn: 'नोटिफिकेशन अनुमति दें',
+          testRemBtn: 'रिमाइंडर टेस्ट करें',
+          setDisplayTitle: 'डिस्प्ले और आवाज़',
+          lblArabicFontSize: 'अरबी फ़ॉन्ट आकार',
+          lblSoundFeedback: 'क्लिक ध्वनि',
+          lblHapticFeedback: 'वाइब्रेशन',
+          setDataTitle: 'बैकअप और एक्सपोर्ट',
+          setDataSub: 'सारा डेटा आपके डिवाइस पर ऑफ़लाइन सुरक्षित रहता है।',
+          backupJsonBtn: 'बैकअप डाउनलोड करें (JSON)',
+          restoreJsonLbl: 'बैकअप रीस्टोर करें (JSON)',
+          exportTxtBtn: 'वज़ाइफ़ एक्सपोर्ट करें (TXT)',
+          confirmResetTitle: 'काउंटर रीसेट करें?',
+          confirmResetBody: 'क्या आप आज की गिनती शून्य करना चाहते हैं?',
+          confirmDeleteTitle: 'वज़ीफ़ा हटाएं?',
+          confirmDeleteBody: 'क्या आप वाकई इस वज़ीफ़े को हटाना चाहते हैं?',
+          ok: 'हां',
+          toastSaved: 'वज़ीफ़ा सहेजा गया',
+          toastUpdated: 'वज़ीफ़ा अपडेट किया गया',
+          toastDeleted: 'वज़ीफ़ा हटाया गया',
+          toastBackup: 'बैकअप फ़ाइल डाउनलोड हो गई',
+          toastRestored: 'डेटा सफलतापूर्वक रीस्टोर हुआ',
+          toastRestoreErr: 'अमान्य बैकअप फ़ाइल',
+          toastQuietBlocked: 'शांत घंटे सक्रिय हैं — अलर्ट रोका गया',
+          toastRemTest: 'ज़िक्र का समय: अपने दैनिक अज़कार पढ़ें',
+          toastNotifGranted: 'नोटिफिकेशन अनुमति मिल गई',
+          toastNotifDenied: 'अनुमति नहीं मिली, ऐप में बैनर दिखाया जाएगा',
+          categories: {
+            all: 'सभी',
+            quranic_duas: 'क़ुरआनी दुआएं',
+            masnoon_duas: 'मसनून दुआएं',
+            morning_evening: 'सुबह व शाम के अज़कार',
+            istighfar: 'इस्तिग़फ़ार',
+            durood_sharif: 'दुरूद शरीफ़',
+            tasbeehat: 'तसबीहात',
+            protection_duas: 'हिफ़ाज़त की दुआएं',
+            personal_wazaif: 'निजी वज़ाइफ़'
+          },
+          timings: {
+            morning: 'सुबह',
+            evening: 'शाम',
+            after_fajr: 'फज्र के बाद',
+            after_maghrib: 'मग़रिब के बाद',
+            after_salah: 'हर नमाज़ के बाद',
+            before_sleeping: 'सोने से पहले',
+            anytime: 'किसी भी समय',
+            custom: 'कस्टम समय'
+          }
+        },
+        en: {
+          title: 'My Wazaif – میرے وظائف',
+          subtitle: 'Authentic Adhkar, Masnoon Duas & Tasbeeh',
+          greeting: "Today's Spiritual Progress",
+          completedOf: 'completed',
+          repsToday: 'Reps Today',
+          navHome: 'Home',
+          navExplore: 'Explore',
+          navProgress: 'Progress',
+          navSettings: 'Settings',
+          secToday: "Today's Wazaif",
+          secMorning: 'Morning Adhkar',
+          secEvening: 'Evening Adhkar',
+          secSalah: 'After Salah',
+          secSleep: 'Before Sleeping',
+          secCustom: 'Custom Wazaif',
+          secSaved: 'My Saved Wazaif',
+          showAll: 'Show all',
+          hide: 'Collapse',
+          searchPlaceholder: 'Search by dua name or Arabic text...',
+          allCategories: 'All Categories',
+          allTimings: 'All Timings',
+          favOnly: 'Favorites Only',
+          tapCount: '+1 Count',
+          openCounter: 'Counter',
+          completedBadge: 'Completed',
+          authenticBadge: 'Authentic (Quran / Hadith)',
+          personalBadge: 'Personal Wazifa',
+          noRefNote: 'No reference entered (Personal entry)',
+          remaining: 'remaining',
+          doneMsg: 'MashaAllah! Wazifa completed for today',
+          reset: 'Reset',
+          edit: 'Edit',
+          del: 'Delete',
+          addFav: 'Favorite',
+          remFav: 'Saved',
+          formAddTitle: 'Add New Wazifa / Dua',
+          formEditTitle: 'Edit Wazifa',
+          cancel: 'Cancel',
+          lblName: 'Dua / Wazifa Name *',
+          lblArabic: 'Arabic Text *',
+          lblUrdu: 'Urdu Translation',
+          lblHindi: 'Hindi Translation',
+          lblEnglish: 'English Translation',
+          lblRef: 'Reference (Quran Surah/Ayah or Hadith book & number)',
+          lblReps: 'Number of Repetitions',
+          customRep: 'Custom',
+          lblCategory: 'Category',
+          lblTiming: 'Select Timing',
+          lblCustomTime: 'Custom Time',
+          lblWazifaReminder: 'Reminder for this Wazifa',
+          lblNotes: 'Additional Notes / Virtues',
+          saveBtn: 'Save Wazifa',
+          updateBtn: 'Save Changes',
+          emptySection: 'No wazaif in this section yet.',
+          emptyCustom: 'No custom wazaif added yet. Tap + below to add your own.',
+          emptySaved: 'Your favorited wazaif will appear here.',
+          emptySearch: 'No matching wazaif found.',
+          progTodayPct: "Today's Completion",
+          progTotalReps: 'Total Repetitions',
+          progDonePending: 'Done / Pending',
+          htabDaily: 'Daily',
+          htabWeekly: 'Weekly',
+          htabMonthly: 'Monthly (30 Days)',
+          setRemindersTitle: 'Reminders & Quiet Hours',
+          lblGlobalReminders: 'Daily Notifications',
+          lblGlobalRemindersSub: 'Morning, evening & custom wazifa alerts',
+          lblMorningRem: 'Morning Adhkar Time',
+          lblEveningRem: 'Evening Adhkar Time',
+          lblQuietHours: 'Quiet Hours (Do Not Disturb)',
+          lblQuietHoursSub: 'No reminders will disturb you during these hours',
+          lblQuietStart: 'Start',
+          lblQuietEnd: 'End',
+          reqNotifBtn: 'Enable Browser Notifications',
+          testRemBtn: 'Test Reminder',
+          setDisplayTitle: 'Display & Audio',
+          lblArabicFontSize: 'Arabic Font Size',
+          lblSoundFeedback: 'Click Sound',
+          lblHapticFeedback: 'Vibration',
+          setDataTitle: 'Backup, Restore & Export',
+          setDataSub: 'All data is stored offline in your browser.',
+          backupJsonBtn: 'Download Full Backup (JSON)',
+          restoreJsonLbl: 'Restore Backup (JSON)',
+          exportTxtBtn: 'Export Saved Wazaif (TXT)',
+          confirmResetTitle: 'Reset Counter?',
+          confirmResetBody: "Reset today's count for this wazifa to 0?",
+          confirmDeleteTitle: 'Delete Wazifa?',
+          confirmDeleteBody: 'Are you sure you want to delete this wazifa?',
+          ok: 'Confirm',
+          toastSaved: 'Wazifa saved',
+          toastUpdated: 'Changes saved',
+          toastDeleted: 'Wazifa deleted',
+          toastBackup: 'Backup file downloaded',
+          toastRestored: 'Data restored successfully',
+          toastRestoreErr: 'Invalid backup file',
+          toastQuietBlocked: 'Quiet Hours active — notification suppressed',
+          toastRemTest: 'Time for Dhikr: Remember your daily Adhkar',
+          toastNotifGranted: 'Browser notifications enabled',
+          toastNotifDenied: 'Notifications blocked; in-app alerts will be shown',
+          categories: {
+            all: 'All',
+            quranic_duas: 'Quranic Duas',
+            masnoon_duas: 'Masnoon Duas',
+            morning_evening: 'Morning & Evening Adhkar',
+            istighfar: 'Istighfar',
+            durood_sharif: 'Durood Sharif',
+            tasbeehat: 'Tasbeehat',
+            protection_duas: 'Protection Duas',
+            personal_wazaif: 'Personal Wazaif'
+          },
+          timings: {
+            morning: 'Morning',
+            evening: 'Evening',
+            after_fajr: 'After Fajr',
+            after_maghrib: 'After Maghrib',
+            after_salah: 'After Every Salah',
+            before_sleeping: 'Before Sleeping',
+            anytime: 'Anytime',
+            custom: 'Custom Time'
+          }
+        }
+      };
+
+      // 11 Verified Authentic Built-in Wazaif & Duas
+      const STARTER_WAZAIF = [
+        {
+          id: 'w_ayatul_kursi',
+          name: {
+            ur: 'آیت الکرسی',
+            ar: 'آية الكرسي',
+            hi: 'आयतुल कुर्सी',
+            en: 'Ayat al-Kursi'
+          },
+          arabic: 'اللَّهُ لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ',
+          translations: {
+            ur: 'اللہ کے سوا کوئی معبود نہیں، وہ زندہ اور سب کا تھامنے والا ہے، نہ اسے اونگھ آتی ہے نہ نیند، آسمانوں اور زمین کی ہر چیز اسی کی ہے۔',
+            hi: 'अल्लाह के सिवा कोई माबूद नहीं, वह ज़िंदा और सबको थामने वाला है, न उसे ऊँघ आती है और न नींद।',
+            en: 'Allah - there is no deity except Him, the Ever-Living, the Self-Sustaining. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and on the earth.'
+          },
+          reference: 'Surah Al-Baqarah 2:255 | Sahih al-Bukhari 2311 | an-Nasa\'i al-Kubra 9848',
+          targetCount: 1,
+          timing: 'after_salah',
+          timingsExtra: ['morning', 'evening', 'before_sleeping'],
+          category: 'quranic_duas',
+          notes: 'Recited after every obligatory prayer, morning, evening, and before sleeping for protection.',
+          authenticity: 'authentic',
+          isFavorite: true,
+          isCustom: false,
+          reminderEnabled: false,
+          reminderTime: '06:00'
+        },
+        {
+          id: 'w_three_quls',
+          name: {
+            ur: 'معوذات (تین قل)',
+            ar: 'المعوذات (الإخلاص والفلق والناس)',
+            hi: 'तीन क़ुल (मुअव्विज़ात)',
+            en: 'Three Quls (Al-Ikhlas, Al-Falaq, An-Nas)'
+          },
+          arabic: 'قُلْ هُوَ اللَّهُ أَحَدٌ • اللَّهُ الصَّمَدُ • لَمْ يَلِدْ وَلَمْ يُولَدْ • وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ\nقُلْ أَعُوذُ بِرَبِّ الْفَلَقِ • مِن شَرِّ مَا خَلَقَ...\nقُلْ أَعُوذُ بِرَبِّ النَّاسِ • مَلِكِ النَّاسِ...',
+          translations: {
+            ur: 'کہہ دیجیے: وہ اللہ ایک ہے، اللہ بے نیاز ہے۔ میں پناہ مانگتا ہوں صبح کے رب کی اور لوگوں کے رب کی ہر شر سے۔',
+            hi: 'कह दीजिए: वह अल्लाह एक है। मैं सुबह के रब और लोगों के रब की पनाह मांगता हूं।',
+            en: 'Say: He is Allah, the One; Allah, the Eternal Refuge. I seek refuge with the Lord of daybreak and the Lord of mankind from all evil.'
+          },
+          reference: 'Surah 112, 113, 114 | Sunan Abi Dawud 5082 | Jami\' at-Tirmidhi 3575 | Sahih al-Bukhari 5017',
+          targetCount: 3,
+          timing: 'morning',
+          timingsExtra: ['evening', 'before_sleeping'],
+          category: 'protection_duas',
+          notes: 'Recite 3 times each in the morning and evening for complete protection.',
+          authenticity: 'authentic',
+          isFavorite: true,
+          isCustom: false,
+          reminderEnabled: false,
+          reminderTime: '06:00'
+        },
+        {
+          id: 'w_sayyid_istighfar',
+          name: {
+            ur: 'سید الاستغفار',
+            ar: 'سيد الاستغفار',
+            hi: 'सय्यिदुल इस्तिग़फ़ार',
+            en: 'Sayyid al-Istighfar'
+          },
+          arabic: 'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',
+          translations: {
+            ur: 'اے اللہ! تو میرا رب ہے، تیرے سوا کوئی معبود نہیں، تو نے مجھے پیدا کیا اور میں تیرا بندہ ہوں۔ میں اپنی استطاعت کے مطابق تیرے عہد اور وعدے پر قائم ہوں، پس مجھے بخش دے۔',
+            hi: 'ऐ अल्लाह! तू मेरा रब है, तेरे सिवा कोई माबूद नहीं, तूने मुझे पैदा किया और मैं तेरा बंदा हूं। मुझे माफ़ फ़रमा दे।',
+            en: 'O Allah, You are my Lord, there is none worthy of worship except You. You created me and I am Your servant. I acknowledge Your blessings and confess my sins, so forgive me.'
+          },
+          reference: 'Sahih al-Bukhari 6306',
+          targetCount: 1,
+          timing: 'morning',
+          timingsExtra: ['evening'],
+          category: 'istighfar',
+          notes: 'The master supplication for seeking forgiveness; recite with conviction morning and evening.',
+          authenticity: 'authentic',
+          isFavorite: true,
+          isCustom: false,
+          reminderEnabled: false,
+          reminderTime: '06:00'
+        },
+        {
+          id: 'w_morning_asbahna',
+          name: {
+            ur: 'صبح کی دعا (اَللّٰهُمَّ بِكَ أَصْبَحْنَا)',
+            ar: 'دعاء الصباح (اللهم بك أصبحنا)',
+            hi: 'सुबह की दुआ (अल्लाहुम्मा बिका असबहना)',
+            en: 'Morning Remembrance (Allahumma bika asbahna)'
+          },
+          arabic: 'اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ',
+          translations: {
+            ur: 'اے اللہ! تیری ہی قدرت سے ہم نے صبح کی اور تیری ہی قدرت سے شام کی، تیرے ہی حکم سے ہم جیتے ہیں اور مرتے ہیں اور تیری ہی طرف اٹھ کر جانا ہے۔',
+            hi: 'ऐ अल्लाह! तेरी ही मदद से हमने सुबह की और शाम की, तेरे ही हुक्म से हम जीते और मरते हैं।',
+            en: 'O Allah, by You we enter the morning, by You we enter the evening, by You we live, by You we die, and to You is the resurrection.'
+          },
+          reference: 'Sunan Abi Dawud 5068 | Jami\' at-Tirmidhi 3391',
+          targetCount: 1,
+          timing: 'morning',
+          timingsExtra: ['after_fajr'],
+          category: 'morning_evening',
+          notes: '',
+          authenticity: 'authentic',
+          isFavorite: false,
+          isCustom: false,
+          reminderEnabled: false,
+          reminderTime: '05:45'
+        },
+        {
+          id: 'w_bismillah_protection',
+          name: {
+            ur: 'ہر نقصان سے حفاظت کی دعا',
+            ar: 'دعاء الحفظ (بسم الله الذي لا يضر)',
+            hi: 'हर नुक़सान से हिफ़ाज़त की दुआ',
+            en: 'Protection from Harm (Bismillahilladhi)'
+          },
+          arabic: 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ',
+          translations: {
+            ur: 'اللہ کے نام کے ساتھ جس کے نام کی برکت سے زمین و آسمان کی کوئی چیز نقصان نہیں پہنچا سکتی، اور وہ خوب سننے والا اور جاننے والا ہے۔',
+            hi: 'अल्लाह के नाम से जिसके नाम के साथ ज़मीन व आसमान की कोई चीज़ नुक़सान नहीं पहुंचा सकती।',
+            en: 'In the name of Allah, with whose name nothing on earth or in heaven can cause harm, and He is the All-Hearing, the All-Knowing.'
+          },
+          reference: 'Sunan Abi Dawud 5088 | Jami\' at-Tirmidhi 3388',
+          targetCount: 3,
+          timing: 'evening',
+          timingsExtra: ['morning'],
+          category: 'protection_duas',
+          notes: 'Recite 3 times in the morning and 3 times in the evening.',
+          authenticity: 'authentic',
+          isFavorite: false,
+          isCustom: false,
+          reminderEnabled: false,
+          reminderTime: '17:30'
+        },
+        {
+          id: 'w_subhanallah_bihamdihi',
+          name: {
+            ur: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',
+            ar: 'سبحان الله وبحمده',
+            hi: 'सुब्हानल्लाहि व बिहम्दिहि',
+            en: 'SubhanAllahi wa Bihamdihi'
+          },
+          arabic: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',
+          translations: {
+            ur: 'اللہ پاک ہے اور تمام تعریفیں اسی کے لیے ہیں۔',
+            hi: 'अल्लाह पाक है और सारी तारीफ़ें उसी के लिए हैं।',
+            en: 'Glory be to Allah and praise Him.'
+          },
+          reference: 'Sahih Muslim 2692',
+          targetCount: 100,
+          timing: 'evening',
+          timingsExtra: ['morning'],
+          category: 'tasbeehat',
+          notes: 'Whoever recites this 100 times morning and evening, none will come on the Day of Resurrection with anything better except one who said the same or more.',
+          authenticity: 'authentic',
+          isFavorite: false,
+          isCustom: false,
+          reminderEnabled: false,
+          reminderTime: '17:30'
+        },
+        {
+          id: 'w_tasbih_fatimah',
+          name: {
+            ur: 'تسبیحِ فاطمہ (سُبْحَانَ اللَّهِ، الْحَمْدُ لِلَّهِ، اللَّهُ أَكْبَرُ)',
+            ar: 'التسبيح بعد الصلاة (سبحان الله، الحمد لله، الله أكبر)',
+            hi: 'तसबीह-ए-फ़ातिमा',
+            en: 'Tasbih Fatimah (33x Each)'
+          },
+          arabic: 'سُبْحَانَ اللَّهِ (٣٣) • الْحَمْدُ لِلَّهِ (٣٣) • اللَّهُ أَكْبَرُ (٣٤)',
+          translations: {
+            ur: 'اللہ پاک ہے (33 بار)، سب تعریفیں اللہ کے لیے ہیں (33 بار)، اللہ سب سے بڑا ہے (34 بار)۔',
+            hi: 'सुब्हानल्लाह (33), अल्हम्दुलिल्लाह (33), अल्लाहु अकबर (34)।',
+            en: 'Glory be to Allah (33), Praise be to Allah (33), Allah is the Greatest (34).'
+          },
+          reference: 'Sahih al-Bukhari 843 | Sahih Muslim 597',
+          targetCount: 33,
+          timing: 'after_salah',
+          timingsExtra: ['before_sleeping'],
+          category: 'tasbeehat',
+          notes: 'Recited after obligatory prayers and before sleeping.',
+          authenticity: 'authentic',
+          isFavorite: true,
+          isCustom: false,
+          reminderEnabled: false,
+          reminderTime: '13:00'
+        },
+        {
+          id: 'w_istighfar_salah',
+          name: {
+            ur: 'نماز کے بعد استغفار',
+            ar: 'الاستغفار بعد السلام من الصلاة',
+            hi: 'नमाज़ के बाद इस्तिग़फ़ार',
+            en: 'Istighfar After Salah'
+          },
+          arabic: 'أَسْتَغْفِرُ اللَّهَ (ثَلَاثًا) اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ',
+          translations: {
+            ur: 'میں اللہ سے بخشش مانگتا ہوں (3 بار)۔ اے اللہ! تو سلامتی والا ہے اور سلامتی تیری ہی طرف سے ہے، تو بابرکت ہے اے عظمت و بزرگی والے۔',
+            hi: 'मैं अल्लाह से माफ़ी मांगता हूं (3 बार)। ऐ अल्लाह! तू सलामती वाला है और सलामती तुझ ही से है।',
+            en: 'I seek forgiveness from Allah (3 times). O Allah, You are Peace and from You comes peace; Blessed are You, O Possessor of Glory and Honor.'
+          },
+          reference: 'Sahih Muslim 591',
+          targetCount: 3,
+          timing: 'after_salah',
+          timingsExtra: [],
+          category: 'istighfar',
+          notes: '',
+          authenticity: 'authentic',
+          isFavorite: false,
+          isCustom: false,
+          reminderEnabled: false,
+          reminderTime: '13:00'
+        },
+        {
+          id: 'w_durood_ibrahim',
+          name: {
+            ur: 'درودِ ابراہیمی',
+            ar: 'الصلاة الإبراهيمية',
+            hi: 'दुरूद-ए-इब्राहीमी',
+            en: 'Durood-e-Ibrahimi'
+          },
+          arabic: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ، وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ، وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ، وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ، وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ',
+          translations: {
+            ur: 'اے اللہ! محمد ﷺ اور آلِ محمد پر رحمت نازل فرما جیسے تو نے ابراہیم اور آلِ ابراہیم پر رحمت نازل فرمائی، اور برکت نازل فرما۔ بے شک تو تعریف والا اور بزرگی والا ہے۔',
+            hi: 'ऐ अल्लाह! मुहम्मद ﷺ और आले मुहम्मद पर रहमत और बरकत नाज़िल फ़रमा जैसे तूने इब्राहीम पर फ़रमाई।',
+            en: 'O Allah, send prayers and blessings upon Muhammad and the family of Muhammad, as You sent prayers and blessings upon Ibrahim and the family of Ibrahim. Indeed, You are Praiseworthy, Glorious.'
+          },
+          reference: 'Sahih al-Bukhari 3370',
+          targetCount: 7,
+          timing: 'after_salah',
+          timingsExtra: ['anytime'],
+          category: 'durood_sharif',
+          notes: '',
+          authenticity: 'authentic',
+          isFavorite: false,
+          isCustom: false,
+          reminderEnabled: false,
+          reminderTime: '18:00'
+        },
+        {
+          id: 'w_sleep_dua',
+          name: {
+            ur: 'سونے کی مسنون دعا',
+            ar: 'دعاء النوم',
+            hi: 'सोने की मसनून दुआ',
+            en: 'Dua Before Sleeping'
+          },
+          arabic: 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا',
+          translations: {
+            ur: 'اے اللہ! تیرے ہی نام کے ساتھ میں مرتا ہوں (سوتا ہوں) اور زندہ ہوتا ہوں (جاگتا ہوں)۔',
+            hi: 'ऐ अल्लाह! तेरे ही नाम के साथ मैं मरता (सोता) हूं और ज़िंदा होता (जागता) हूं।',
+            en: 'In Your name, O Allah, I die and I live.'
+          },
+          reference: 'Sahih al-Bukhari 6324',
+          targetCount: 1,
+          timing: 'before_sleeping',
+          timingsExtra: [],
+          category: 'masnoon_duas',
+          notes: '',
+          authenticity: 'authentic',
+          isFavorite: false,
+          isCustom: false,
+          reminderEnabled: false,
+          reminderTime: '22:00'
+        },
+        {
+          id: 'w_rabbana_atina',
+          name: {
+            ur: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً',
+            ar: 'ربنا آتنا في الدنيا حسنة',
+            hi: 'रब्बना आतिना फ़िद-दुनिया हसनतन',
+            en: 'Rabbana Atina fid-Dunya Hasanah'
+          },
+          arabic: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
+          translations: {
+            ur: 'اے ہمارے رب! ہمیں دنیا میں بھی بھلائی عطا فرما اور آخرت میں بھی بھلائی عطا فرما اور ہمیں آگ کے عذاب سے بچا۔',
+            hi: 'ऐ हमारे रब! हमें दुनिया और आख़िरत दोनों में भलाई अता फ़रमा और आग के अज़ाब से बचा।',
+            en: 'Our Lord, give us in this world that which is good and in the Hereafter that which is good and protect us from the punishment of the Fire.'
+          },
+          reference: 'Surah Al-Baqarah 2:201',
+          targetCount: 1,
+          timing: 'after_salah',
+          timingsExtra: ['anytime'],
+          category: 'quranic_duas',
+          notes: '',
+          authenticity: 'authentic',
+          isFavorite: false,
+          isCustom: false,
+          reminderEnabled: false,
+          reminderTime: '13:00'
+        }
+      ];
+
+      function getTodayKey() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function defaultState() {
+        return {
+          settings: {
+            lang: 'ur',
+            fontSize: 23,
+            soundEnabled: true,
+            hapticsEnabled: true,
+            remindersEnabled: true,
+            morningTime: '05:30',
+            eveningTime: '17:30',
+            quietHoursEnabled: true,
+            quietStart: '22:30',
+            quietEnd: '04:30'
+          },
+          wazaif: JSON.parse(JSON.stringify(STARTER_WAZAIF)),
+          dailyLogs: {},
+          lastNotified: {}
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const def = defaultState();
+          return {
+            settings: Object.assign({}, def.settings, parsed.settings || {}),
+            wazaif: Array.isArray(parsed.wazaif) && parsed.wazaif.length ? parsed.wazaif : def.wazaif,
+            dailyLogs: parsed.dailyLogs && typeof parsed.dailyLogs === 'object' ? parsed.dailyLogs : {},
+            lastNotified: parsed.lastNotified && typeof parsed.lastNotified === 'object' ? parsed.lastNotified : {}
+          };
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+      let currentView = 'home';
+      let currentCategoryFilter = 'all';
+      let currentFavFilter = false;
+      let currentHistoryTab = 'daily';
+      let activeModalId = null;
+      let expandedSections = {
+        today: true,
+        morning: true,
+        evening: true,
+        salah: true,
+        sleep: true,
+        custom: true,
+        saved: true
+      };
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage quota errors safely
+        }
+      }
+
+      function t() {
+        return I18N[state.settings.lang] || I18N.ur;
+      }
+
+      function getWazifaName(w) {
+        if (typeof w.name === 'string') return w.name;
+        const lang = state.settings.lang;
+        return w.name[lang] || w.name.ur || w.name.en || w.name.ar || '';
+      }
+
+      function getWazifaTranslation(w) {
+        const lang = state.settings.lang;
+        if (!w.translations) return '';
+        if (lang === 'ar') return w.translations.ur || w.translations.en || '';
+        return w.translations[lang] || w.translations.ur || w.translations.en || w.translations.hi || '';
+      }
+
+      function getTodayLog(dateKey) {
+        const k = dateKey || getTodayKey();
+        if (!state.dailyLogs[k]) {
+          state.dailyLogs[k] = { counts: {}, completedIds: [] };
+        }
+        return state.dailyLogs[k];
+      }
+
+      function getCountFor(id, dateKey) {
+        const log = getTodayLog(dateKey);
+        return log.counts[id] || 0;
+      }
+
+      function isCompletedFor(w, dateKey) {
+        return getCountFor(w.id, dateKey) >= (w.targetCount || 1);
+      }
+
+      // Audio Click Feedback (Web Audio API - zero external files)
+      let audioCtx = null;
+      function playTapSound(isDone) {
+        if (!state.settings.soundEnabled) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = isDone ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(isDone ? 660 : 520, audioCtx.currentTime);
+          if (isDone) {
+            osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.14);
+          }
+          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (isDone ? 0.22 : 0.07));
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + (isDone ? 0.23 : 0.08));
+        } catch (e) {}
+      }
+
+      function triggerHaptic(isDone) {
+        if (!state.settings.hapticsEnabled) return;
+        try {
+          if (navigator.vibrate) {
+            navigator.vibrate(isDone ? [30, 40, 50] : 18);
+          }
+        } catch (e) {}
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function openConfirm(title, body, onConfirm) {
+        const modal = document.getElementById('confirmModal');
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmBody').textContent = body;
+        document.getElementById('confirmCancelBtn').textContent = t().cancel;
+        document.getElementById('confirmOkBtn').textContent = t().ok;
+        modal.classList.add('open');
+
+        const okBtn = document.getElementById('confirmOkBtn');
+        const cancelBtn = document.getElementById('confirmCancelBtn');
+        const cleanup = () => {
+          modal.classList.remove('open');
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+        };
+        cancelBtn.onclick = cleanup;
+        okBtn.onclick = () => {
+          cleanup();
+          onConfirm();
+        };
+      }
+
+      function incrementWazifa(id, delta) {
+        const w = state.wazaif.find(x => x.id === id);
+        if (!w) return;
+        const today = getTodayKey();
+        const log = getTodayLog(today);
+        const prev = log.counts[id] || 0;
+        const next = Math.max(0, prev + delta);
+        log.counts[id] = next;
+
+        const target = w.targetCount || 1;
+        const wasDone = prev >= target;
+        const isNowDone = next >= target;
+
+        if (isNowDone && !log.completedIds.includes(id)) {
+          log.completedIds.push(id);
+        } else if (!isNowDone) {
+          log.completedIds = log.completedIds.filter(x => x !== id);
+        }
+
+        saveState();
+        const justCompleted = !wasDone && isNowDone && delta > 0;
+        playTapSound(justCompleted);
+        triggerHaptic(justCompleted);
+        if (justCompleted) {
+          showToast(t().doneMsg);
+        }
+        renderAll();
+        if (activeModalId === id) {
+          renderCounterModal(id);
+        }
+      }
+
+      function resetWazifa(id) {
+        openConfirm(t().confirmResetTitle, t().confirmResetBody, () => {
+          const today = getTodayKey();
+          const log = getTodayLog(today);
+          log.counts[id] = 0;
+          log.completedIds = log.completedIds.filter(x => x !== id);
+          saveState();
+          renderAll();
+          if (activeModalId === id) renderCounterModal(id);
+        });
+      }
+
+      function toggleFavorite(id) {
+        const w = state.wazaif.find(x => x.id === id);
+        if (!w) return;
+        w.isFavorite = !w.isFavorite;
+        saveState();
+        renderAll();
+        if (activeModalId === id) renderCounterModal(id);
+      }
+
+      function deleteWazifa(id) {
+        openConfirm(t().confirmDeleteTitle, t().confirmDeleteBody, () => {
+          state.wazaif = state.wazaif.filter(x => x.id !== id);
+          saveState();
+          closeCounterModal();
+          showToast(t().toastDeleted);
+          renderAll();
+        });
+      }
+
+      function startEditWazifa(id) {
+        const w = state.wazaif.find(x => x.id === id);
+        if (!w) return;
+        closeCounterModal();
+        switchView('add');
+
+        document.getElementById('editWazifaId').value = w.id;
+        document.getElementById('formHeading').textContent = t().formEditTitle;
+        document.getElementById('saveWazifaBtn').textContent = t().updateBtn;
+        document.getElementById('cancelEditBtn').classList.remove('hidden');
+
+        document.getElementById('fName').value = getWazifaName(w);
+        document.getElementById('fArabic').value = w.arabic || '';
+        document.getElementById('fUrdu').value = (w.translations && w.translations.ur) || '';
+        document.getElementById('fHindi').value = (w.translations && w.translations.hi) || '';
+        document.getElementById('fEnglish').value = (w.translations && w.translations.en) || '';
+        document.getElementById('fRef').value = w.reference || '';
+        document.getElementById('fCategory').value = w.category || 'personal_wazaif';
+        document.getElementById('fTiming').value = w.timing || 'anytime';
+        document.getElementById('fCustomTime').value = w.customTime || '08:00';
+        document.getElementById('customTimeGroup').classList.toggle('hidden', w.timing !== 'custom');
+        document.getElementById('fReminderEnabled').checked = !!w.reminderEnabled;
+        document.getElementById('fReminderTime').value = w.reminderTime || '06:00';
+        document.getElementById('fNotes').value = w.notes || '';
+
+        const target = w.targetCount || 33;
+        const presetReps = [1, 3, 7, 33, 100];
+        const chips = document.querySelectorAll('#repChips .rep-chip');
+        chips.forEach(c => c.classList.remove('active'));
+        if (presetReps.includes(target)) {
+          const match = document.querySelector(`#repChips .rep-chip[data-rep="${target}"]`);
+          if (match) match.classList.add('active');
+          document.getElementById('fCustomReps').classList.add('hidden');
+          document.getElementById('fCustomReps').value = target;
+        } else {
+          document.getElementById('customRepChip').classList.add('active');
+          document.getElementById('fCustomReps').classList.remove('hidden');
+          document.getElementById('fCustomReps').value = target;
+        }
+      }
+
+      function resetAddForm() {
+        document.getElementById('wazifaForm').reset();
+        document.getElementById('editWazifaId').value = '';
+        document.getElementById('formHeading').textContent = t().formAddTitle;
+        document.getElementById('saveWazifaBtn').textContent = t().saveBtn;
+        document.getElementById('cancelEditBtn').classList.add('hidden');
+        document.getElementById('customTimeGroup').classList.add('hidden');
+        document.getElementById('fCustomReps').classList.add('hidden');
+        document.getElementById('fCustomReps').value = 33;
+        document.querySelectorAll('#repChips .rep-chip').forEach(c => c.classList.remove('active'));
+        const defChip = document.querySelector('#repChips .rep-chip[data-rep="33"]');
+        if (defChip) defChip.classList.add('active');
+      }
+
+      function buildWazifaCard(w) {
+        const tr = t();
+        const count = getCountFor(w.id);
+        const target = w.targetCount || 1;
+        const done = count >= target;
+        const pct = Math.min(100, Math.round((count / target) * 100));
+        const rem = Math.max(0, target - count);
+        const timingLbl = tr.timings[w.timing] || w.timing;
+        const trans = getWazifaTranslation(w);
+
+        const card = document.createElement('div');
+        card.className = `wazifa-card${done ? ' completed' : ''}`;
+
+        const authBadge = w.authenticity === 'authentic'
+          ? `<span class="badge badge-authentic">✓ ${tr.authenticBadge}</span>`
+          : `<span class="badge badge-personal">★ ${tr.personalBadge}</span>`;
+
+        const refDisplay = w.reference
+          ? `📖 ${escapeHtml(w.reference)}`
+          : `📝 ${tr.noRefNote}`;
+
+        card.innerHTML = `
+          <div class="card-top">
+            <div class="card-title-group" data-open="${w.id}">
+              <h3 class="card-title">${escapeHtml(getWazifaName(w))}</h3>
+              <div class="badge-row">
+                ${authBadge}
+                <span class="badge badge-timing">${escapeHtml(timingLbl)}${w.timing === 'custom' && w.customTime ? ' (' + escapeHtml(w.customTime) + ')' : ''}</span>
+                ${done ? `<span class="badge badge-done">✔ ${tr.completedBadge}</span>` : ''}
+              </div>
+            </div>
+            <button class="fav-btn ${w.isFavorite ? 'active' : ''}" data-fav="${w.id}" aria-label="Favorite">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="${w.isFavorite ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+              </svg>
+            </button>
+          </div>
+          <div class="card-arabic" data-open="${w.id}">${escapeHtml(w.arabic)}</div>
+          ${trans ? `<p class="card-translation">${escapeHtml(trans)}</p>` : ''}
+          <div class="card-ref">${refDisplay}</div>
+          <div class="card-footer">
+            <div class="progress-mini">
+              <div class="progress-text">
+                <span>${count} / ${target}</span>
+                <span>${rem} ${tr.remaining}</span>
+              </div>
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill" style="width:${pct}%"></div>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="btn-outline-sm" data-open="${w.id}">${tr.openCounter}</button>
+              <button class="btn-tap" data-plus="${w.id}">${tr.tapCount}</button>
+            </div>
+          </div>
+        `;
+        return card;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function openCounterModal(id) {
+        activeModalId = id;
+        renderCounterModal(id);
+        document.getElementById('counterModal').classList.add('open');
+      }
+
+      function closeCounterModal() {
+        activeModalId = null;
+        document.getElementById('counterModal').classList.remove('open');
+      }
+
+      function renderCounterModal(id) {
+        const w = state.wazaif.find(x => x.id === id);
+        if (!w) return;
+        const tr = t();
+        const count = getCountFor(w.id);
+        const target = w.targetCount || 1;
+        const done = count >= target;
+        const rem = Math.max(0, target - count);
+
+        document.getElementById('cmTitle').textContent = getWazifaName(w);
+        document.getElementById('cmArabic').textContent = w.arabic;
+        document.getElementById('cmTranslation').textContent = getWazifaTranslation(w);
+        document.getElementById('cmRef').textContent = w.reference ? `📖 ${w.reference}` : `📝 ${tr.noRefNote}`;
+
+        const notesEl = document.getElementById('cmNotes');
+        if (w.notes) {
+          notesEl.textContent = w.notes;
+          notesEl.classList.remove('hidden');
+        } else {
+          notesEl.classList.add('hidden');
+        }
+
+        const badgesEl = document.getElementById('cmBadges');
+        badgesEl.innerHTML = `
+          <span class="badge ${w.authenticity === 'authentic' ? 'badge-authentic' : 'badge-personal'}">
+            ${w.authenticity === 'authentic' ? '✓ ' + tr.authenticBadge : '★ ' + tr.personalBadge}
+          </span>
+          <span class="badge badge-timing">${escapeHtml(tr.timings[w.timing] || w.timing)}</span>
+          ${done ? `<span class="badge badge-done">✔ ${tr.completedBadge}</span>` : ''}
+        `;
+
+        document.getElementById('cmCountNum').textContent = count;
+        document.getElementById('cmTargetLbl').textContent = `/ ${target}`;
+        document.getElementById('cmPlusBtn').classList.toggle('done', done);
+        document.getElementById('cmRemainingText').textContent = done
+          ? `✔ ${tr.doneMsg}`
+          : `${rem} ${tr.remaining}`;
+
+        document.getElementById('cmResetBtn').textContent = tr.reset;
+        document.getElementById('cmFavBtn').textContent = w.isFavorite ? `♥ ${tr.remFav}` : `♡ ${tr.addFav}`;
+        document.getElementById('cmEditBtn').textContent = `✎ ${tr.edit}`;
+        document.getElementById('cmDeleteBtn').textContent = `🗑 ${tr.del}`;
+      }
+
+      // Render Hero Header
+      function renderHeader() {
+        const tr = t();
+        const lang = state.settings.lang;
+        document.documentElement.lang = lang;
+        document.documentElement.dir = (lang === 'ur' || lang === 'ar') ? 'rtl' : 'ltr';
+        document.documentElement.style.setProperty('--arabic-size', `${state.settings.fontSize}px`);
+
+        document.getElementById('appTitle').textContent = tr.title;
+        document.getElementById('appSubtitle').textContent = tr.subtitle;
+        document.getElementById('heroGreeting').textContent = tr.greeting;
+
+        try {
+          const localeMap = { ur: 'ur-PK', ar: 'ar-SA', hi: 'hi-IN', en: 'en-US' };
+          document.getElementById('heroDateDisplay').textContent = new Date().toLocaleDateString(localeMap[lang] || 'en-US', {
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+          });
+        } catch (e) {
+          document.getElementById('heroDateDisplay').textContent = getTodayKey();
+        }
+
+        const total = state.wazaif.length;
+        const doneCount = state.wazaif.filter(w => isCompletedFor(w)).length;
+        const todayLog = getTodayLog();
+        const totalRepsToday = Object.values(todayLog.counts).reduce((a, b) => a + (b || 0), 0);
+        const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+
+        document.getElementById('heroCompletedPill').textContent = `${doneCount} / ${total} ${tr.completedOf}`;
+        document.getElementById('heroRepsPill').textContent = `${totalRepsToday} ${tr.repsToday}`;
+        document.getElementById('heroPctText').textContent = `${pct}%`;
+
+        const circ = 188.5;
+        document.getElementById('heroRingProgress').setAttribute('stroke-dashoffset', String(circ - (circ * pct) / 100));
+
+        // Nav Labels
+        document.getElementById('navHomeLbl').textContent = tr.navHome;
+        document.getElementById('navExploreLbl').textContent = tr.navExplore;
+        document.getElementById('navProgressLbl').textContent = tr.navProgress;
+        document.getElementById('navSettingsLbl').textContent = tr.navSettings;
+      }
+
+      // Render Home Dashboard (7 exact sections)
+      function renderHome() {
+        const tr = t();
+        const container = document.getElementById('view-home');
+        container.innerHTML = '';
+
+        const hasTiming = (w, tKey) => w.timing === tKey || (Array.isArray(w.timingsExtra) && w.timingsExtra.includes(tKey));
+
+        const sections = [
+          {
+            key: 'today',
+            title: tr.secToday,
+            icon: '✨',
+            items: state.wazaif,
+            empty: tr.emptySection
+          },
+          {
+            key: 'morning',
+            title: tr.secMorning,
+            icon: '🌅',
+            items: state.wazaif.filter(w => hasTiming(w, 'morning') || hasTiming(w, 'after_fajr')),
+            empty: tr.emptySection
+          },
+          {
+            key: 'evening',
+            title: tr.secEvening,
+            icon: '🌇',
+            items: state.wazaif.filter(w => hasTiming(w, 'evening') || hasTiming(w, 'after_maghrib')),
+            empty: tr.emptySection
+          },
+          {
+            key: 'salah',
+            title: tr.secSalah,
+            icon: '🕌',
+            items: state.wazaif.filter(w => hasTiming(w, 'after_salah')),
+            empty: tr.emptySection
+          },
+          {
+            key: 'sleep',
+            title: tr.secSleep,
+            icon: '🌙',
+            items: state.wazaif.filter(w => hasTiming(w, 'before_sleeping')),
+            empty: tr.emptySection
+          },
+          {
+            key: 'custom',
+            title: tr.secCustom,
+            icon: '📿',
+            items: state.wazaif.filter(w => w.isCustom),
+            empty: tr.emptyCustom
+          },
+          {
+            key: 'saved',
+            title: tr.secSaved,
+            icon: '❤️',
+            items: state.wazaif.filter(w => w.isFavorite),
+            empty: tr.emptySaved
+          }
+        ];
+
+        sections.forEach(sec => {
+          const block = document.createElement('div');
+          block.className = 'section-block';
+          const isExpanded = expandedSections[sec.key] !== false;
+
+          const head = document.createElement('div');
+          head.className = 'section-head';
+          head.innerHTML = `
+            <h2 class="section-title">
+              <span>${sec.icon}</span>
+              <span>${escapeHtml(sec.title)}</span>
+              <span class="section-count">${sec.items.length}</span>
+            </h2>
+            <button class="section-toggle-btn" data-toggle-sec="${sec.key}">
+              ${isExpanded ? tr.hide : tr.showAll}
+            </button>
+          `;
+          block.appendChild(head);
+
+          if (isExpanded) {
+            const list = document.createElement('div');
+            list.className = 'wazifa-list';
+            if (sec.items.length === 0) {
+              list.innerHTML = `<div class="empty-box">${escapeHtml(sec.empty)}</div>`;
+            } else {
+              sec.items.forEach(w => list.appendChild(buildWazifaCard(w)));
+            }
+            block.appendChild(list);
+          }
+          container.appendChild(block);
+        });
+      }
+
+      // Normalize Arabic text for forgiving search (strip harakat)
+      function normalizeArabic(s) {
+        return String(s || '')
+          .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+          .toLowerCase();
+      }
+
+      // Render Explore View
+      function renderExplore() {
+        const tr = t();
+        document.getElementById('searchInput').placeholder = tr.searchPlaceholder;
+        const favBtn = document.getElementById('favFilterBtn');
+        favBtn.textContent = `♥ ${tr.favOnly}`;
+        favBtn.classList.toggle('active', currentFavFilter);
+
+        // Category pills
+        const catPills = document.getElementById('categoryPills');
+        catPills.innerHTML = '';
+        Object.keys(tr.categories).forEach(catKey => {
+          const btn = document.createElement('button');
+          btn.className = `filter-pill${currentCategoryFilter === catKey ? ' active' : ''}`;
+          btn.textContent = tr.categories[catKey];
+          btn.onclick = () => {
+            currentCategoryFilter = catKey;
+            renderExplore();
+          };
+          catPills.appendChild(btn);
+        });
+
+        // Timing filter
+        const timingSelect = document.getElementById('timingFilter');
+        const prevTiming = timingSelect.value || 'all';
+        timingSelect.innerHTML = `<option value="all">${tr.allTimings}</option>`;
+        Object.keys(tr.timings).forEach(tk => {
+          const opt = document.createElement('option');
+          opt.value = tk;
+          opt.textContent = tr.timings[tk];
+          timingSelect.appendChild(opt);
+        });
+        timingSelect.value = prevTiming;
+
+        // Filter items
+        const q = normalizeArabic(document.getElementById('searchInput').value.trim());
+        const tFilter = timingSelect.value;
+
+        const filtered = state.wazaif.filter(w => {
+          if (currentCategoryFilter !== 'all' && w.category !== currentCategoryFilter) return false;
+          if (tFilter !== 'all' && w.timing !== tFilter && !(w.timingsExtra || []).includes(tFilter)) return false;
+          if (currentFavFilter && !w.isFavorite) return false;
+          if (q) {
+            const nameAll = typeof w.name === 'string'
+              ? w.name
+              : Object.values(w.name).join(' ');
+            const hay = normalizeArabic(nameAll + ' ' + w.arabic + ' ' + (w.reference || ''));
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const res = document.getElementById('exploreResults');
+        res.innerHTML = '';
+        if (filtered.length === 0) {
+          res.innerHTML = `<div class="empty-box">${escapeHtml(tr.emptySearch)}</div>`;
+        } else {
+          filtered.forEach(w => res.appendChild(buildWazifaCard(w)));
+        }
+      }
+
+      // Render Add/Edit Form Labels & Dropdowns
+      function renderFormLabels() {
+        const tr = t();
+        const isEditing = !!document.getElementById('editWazifaId').value;
+        document.getElementById('formHeading').textContent = isEditing ? tr.formEditTitle : tr.formAddTitle;
+        document.getElementById('saveWazifaBtn').textContent = isEditing ? tr.updateBtn : tr.saveBtn;
+        document.getElementById('cancelEditBtn').textContent = tr.cancel;
+
+        document.getElementById('lblName').textContent = tr.lblName;
+        document.getElementById('lblArabic').textContent = tr.lblArabic;
+        document.getElementById('lblUrdu').textContent = tr.lblUrdu;
+        document.getElementById('lblHindi').textContent = tr.lblHindi;
+        document.getElementById('lblEnglish').textContent = tr.lblEnglish;
+        document.getElementById('lblRef').textContent = tr.lblRef;
+        document.getElementById('lblReps').textContent = tr.lblReps;
+        document.getElementById('customRepChip').textContent = tr.customRep;
+        document.getElementById('lblCategory').textContent = tr.lblCategory;
+        document.getElementById('lblTiming').textContent = tr.lblTiming;
+        document.getElementById('lblCustomTime').textContent = tr.lblCustomTime;
+        document.getElementById('lblWazifaReminder').textContent = tr.lblWazifaReminder;
+        document.getElementById('lblNotes').textContent = tr.lblNotes;
+
+        const catSel = document.getElementById('fCategory');
+        const prevCat = catSel.value || 'personal_wazaif';
+        catSel.innerHTML = '';
+        Object.keys(tr.categories).filter(k => k !== 'all').forEach(k => {
+          const opt = document.createElement('option');
+          opt.value = k;
+          opt.textContent = tr.categories[k];
+          catSel.appendChild(opt);
+        });
+        catSel.value = prevCat;
+
+        const timSel = document.getElementById('fTiming');
+        const prevTim = timSel.value || 'morning';
+        timSel.innerHTML = '';
+        Object.keys(tr.timings).forEach(k => {
+          const opt = document.createElement('option');
+          opt.value = k;
+          opt.textContent = tr.timings[k];
+          timSel.appendChild(opt);
+        });
+        timSel.value = prevTim;
+      }
+
+      // Render Progress & History View
+      function renderProgress() {
+        const tr = t();
+        const total = state.wazaif.length;
+        const doneList = state.wazaif.filter(w => isCompletedFor(w));
+        const pendingList = state.wazaif.filter(w => !isCompletedFor(w));
+        const pct = total > 0 ? Math.round((doneList.length / total) * 100) : 0;
+
+        let allTimeReps = 0;
+        Object.values(state.dailyLogs).forEach(day => {
+          if (day && day.counts) {
+            Object.values(day.counts).forEach(c => { allTimeReps += (c || 0); });
+          }
+        });
+
+        document.getElementById('progTodayPct').textContent = `${pct}%`;
+        document.getElementById('progTotalReps').textContent = String(allTimeReps);
+        document.getElementById('progDonePending').textContent = `${doneList.length} / ${pendingList.length}`;
+
+        document.getElementById('lblProgTodayPct').textContent = tr.progTodayPct;
+        document.getElementById('lblProgTotalReps').textContent = tr.progTotalReps;
+        document.getElementById('lblProgDonePending').textContent = tr.progDonePending;
+
+        document.getElementById('htabDaily').textContent = tr.htabDaily;
+        document.getElementById('htabWeekly').textContent = tr.htabWeekly;
+        document.getElementById('htabMonthly').textContent = tr.htabMonthly;
+
+        const box = document.getElementById('historyContent');
+        if (currentHistoryTab === 'daily') {
+          let html = `<h3 style="margin:0 0 8px 0;font-size:0.95rem;color:var(--emerald-900);">✔ ${tr.completedBadge} (${doneList.length})</h3>`;
+          if (doneList.length === 0) {
+            html += `<p style="font-size:0.84rem;color:var(--text-muted);margin:0 0 12px 0;">—</p>`;
+          } else {
+            html += `<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px;">`;
+            doneList.forEach(w => {
+              html += `<div style="display:flex;justify-content:space-between;padding:8px 10px;background:var(--success-bg);border-radius:10px;font-size:0.86rem;">
+                <span>${escapeHtml(getWazifaName(w))}</span>
+                <strong style="font-family:var(--font-latin);">${getCountFor(w.id)} / ${w.targetCount}</strong>
+              </div>`;
+            });
+            html += `</div>`;
+          }
+
+          html += `<h3 style="margin:0 0 8px 0;font-size:0.95rem;color:var(--emerald-900);">⏳ ${tr.remaining} (${pendingList.length})</h3>`;
+          if (pendingList.length === 0) {
+            html += `<p style="font-size:0.84rem;color:var(--success);margin:0;">${tr.doneMsg}</p>`;
+          } else {
+            html += `<div style="display:flex;flex-direction:column;gap:6px;">`;
+            pendingList.forEach(w => {
+              html += `<div style="display:flex;justify-content:space-between;padding:8px 10px;background:#F7F5EE;border-radius:10px;font-size:0.86rem;">
+                <span>${escapeHtml(getWazifaName(w))}</span>
+                <span style="font-family:var(--font-latin);color:var(--text-muted);">${getCountFor(w.id)} / ${w.targetCount}</span>
+              </div>`;
+            });
+            html += `</div>`;
+          }
+          box.innerHTML = html;
+        } else if (currentHistoryTab === 'weekly') {
+          const days = [];
+          for (let i = 6; i >= 0; i--) {
+            const d = new Date();
+            d.setDate(d.getDate() - i);
+            const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            const log = state.dailyLogs[k];
+            const reps = log && log.counts ? Object.values(log.counts).reduce((a, b) => a + (b || 0), 0) : 0;
+            const lbl = `${d.getMonth() + 1}/${d.getDate()}`;
+            days.push({ k, reps, lbl });
+          }
+          const maxReps = Math.max(10, ...days.map(x => x.reps));
+          let barsHtml = `<div class="bar-chart">`;
+          days.forEach(d => {
+            const h = Math.round((d.reps / maxReps) * 100);
+            barsHtml += `
+              <div class="bar-col">
+                <span style="font-size:0.68rem;font-family:var(--font-latin);font-weight:700;color:var(--emerald-800);">${d.reps}</span>
+                <div class="bar-fill-wrap"><div class="bar-fill" style="height:${h}%"></div></div>
+                <span class="bar-lbl">${d.lbl}</span>
+              </div>
+            `;
+          });
+          barsHtml += `</div>`;
+          box.innerHTML = barsHtml;
+        } else {
+          // Monthly 30 days grid
+          const todayKey = getTodayKey();
+          let gridHtml = `<div class="month-grid">`;
+          for (let i = 29; i >= 0; i--) {
+            const d = new Date();
+            d.setDate(d.getDate() - i);
+            const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            const log = state.dailyLogs[k];
+            const reps = log && log.counts ? Object.values(log.counts).reduce((a, b) => a + (b || 0), 0) : 0;
+            let lv = '';
+            if (reps > 0 && reps < 20) lv = 'lv1';
+            else if (reps >= 20 && reps < 80) lv = 'lv2';
+            else if (reps >= 80) lv = 'lv3';
+            gridHtml += `<div class="day-cell ${lv} ${k === todayKey ? 'today' : ''}" title="${k}: ${reps}">
+              <span>${d.getDate()}</span>
+            </div>`;
+          }
+          gridHtml += `</div>`;
+          box.innerHTML = gridHtml;
+        }
+      }
+
+      // Render Settings View
+      function renderSettings() {
+        const tr = t();
+        const s = state.settings;
+        document.getElementById('setRemindersTitle').textContent = tr.setRemindersTitle;
+        document.getElementById('lblGlobalReminders').textContent = tr.lblGlobalReminders;
+        document.getElementById('lblGlobalRemindersSub').textContent = tr.lblGlobalRemindersSub;
+        document.getElementById('lblMorningRem').textContent = tr.lblMorningRem;
+        document.getElementById('lblEveningRem').textContent = tr.lblEveningRem;
+        document.getElementById('lblQuietHours').textContent = tr.lblQuietHours;
+        document.getElementById('lblQuietHoursSub').textContent = tr.lblQuietHoursSub;
+        document.getElementById('lblQuietStart').textContent = tr.lblQuietStart;
+        document.getElementById('lblQuietEnd').textContent = tr.lblQuietEnd;
+        document.getElementById('requestNotifPermBtn').textContent = tr.reqNotifBtn;
+        document.getElementById('testReminderBtn').textContent = tr.testRemBtn;
+
+        document.getElementById('setDisplayTitle').textContent = tr.setDisplayTitle;
+        document.getElementById('lblArabicFontSize').textContent = tr.lblArabicFontSize;
+        document.getElementById('lblSoundFeedback').textContent = tr.lblSoundFeedback;
+        document.getElementById('lblHapticFeedback').textContent = tr.lblHapticFeedback;
+
+        document.getElementById('setDataTitle').textContent = tr.setDataTitle;
+        document.getElementById('setDataSub').textContent = tr.setDataSub;
+        document.getElementById('backupJsonBtn').textContent = tr.backupJsonBtn;
+        document.getElementById('restoreJsonLbl').textContent = tr.restoreJsonLbl;
+        document.getElementById('exportTxtBtn').textContent = tr.exportTxtBtn;
+
+        document.getElementById('sRemindersEnabled').checked = !!s.remindersEnabled;
+        document.getElementById('sMorningTime').value = s.morningTime || '05:30';
+        document.getElementById('sEveningTime').value = s.eveningTime || '17:30';
+        document.getElementById('sQuietEnabled').checked = !!s.quietHoursEnabled;
+        document.getElementById('sQuietStart').value = s.quietStart || '22:30';
+        document.getElementById('sQuietEnd').value = s.quietEnd || '04:30';
+        document.getElementById('sFontSize').value = s.fontSize || 23;
+        document.getElementById('sFontSizeVal').textContent = `${s.fontSize || 23}px`;
+        document.getElementById('sSoundEnabled').checked = !!s.soundEnabled;
+        document.getElementById('sHapticsEnabled').checked = !!s.hapticsEnabled;
+      }
+
+      function renderAll() {
+        document.getElementById('langSwitcher').value = state.settings.lang;
+        renderHeader();
+        if (currentView === 'home') renderHome();
+        else if (currentView === 'explore') renderExplore();
+        else if (currentView === 'add') renderFormLabels();
+        else if (currentView === 'progress') renderProgress();
+        else if (currentView === 'settings') renderSettings();
+      }
+
+      function switchView(viewName) {
+        currentView = viewName;
+        document.querySelectorAll('.view-pane').forEach(p => p.classList.remove('active'));
+        document.getElementById(`view-${viewName}`).classList.add('active');
+
+        document.querySelectorAll('.nav-item').forEach(n => {
+          n.classList.toggle('active', n.dataset.view === viewName);
+        });
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Quiet Hours Checker (handles overnight spans like 22:30 -> 04:30)
+      function isInsideQuietHours(nowHHMM) {
+        const s = state.settings;
+        if (!s.quietHoursEnabled) return false;
+        const start = s.quietStart || '22:30';
+        const end = s.quietEnd || '04:30';
+        if (start <= end) {
+          return nowHHMM >= start && nowHHMM <= end;
+        }
+        return nowHHMM >= start || nowHHMM <= end;
+      }
+
+      function dispatchReminder(title, body) {
+        const banner = document.getElementById('inAppReminderBanner');
+        document.getElementById('reminderBannerTitle').textContent = title;
+        document.getElementById('reminderBannerBody').textContent = body;
+        banner.classList.remove('hidden');
+
+        try {
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification(title, { body });
+          }
+        } catch (e) {}
+      }
+
+      function checkScheduledReminders() {
+        const s = state.settings;
+        if (!s.remindersEnabled) return;
+        const now = new Date();
+        const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        if (isInsideQuietHours(hhmm)) return;
+
+        const today = getTodayKey();
+        const tr = t();
+
+        if (s.morningTime === hhmm && !state.lastNotified[`${today}_morning`]) {
+          state.lastNotified[`${today}_morning`] = true;
+          saveState();
+          dispatchReminder(tr.secMorning, tr.toastRemTest);
+        }
+        if (s.eveningTime === hhmm && !state.lastNotified[`${today}_evening`]) {
+          state.lastNotified[`${today}_evening`] = true;
+          saveState();
+          dispatchReminder(tr.secEvening, tr.toastRemTest);
+        }
+        state.wazaif.forEach(w => {
+          if (w.reminderEnabled && w.reminderTime === hhmm && !state.lastNotified[`${today}_${w.id}`]) {
+            state.lastNotified[`${today}_${w.id}`] = true;
+            saveState();
+            dispatchReminder(getWazifaName(w), tr.toastRemTest);
+          }
+        });
+      }
+
+      // Event Delegation for Dynamic Wazifa Cards & Home Sections
+      document.addEventListener('click', (e) => {
+        const plusEl = e.target.closest('[data-plus]');
+        if (plusEl) {
+          incrementWazifa(plusEl.dataset.plus, 1);
+          return;
+        }
+        const favEl = e.target.closest('[data-fav]');
+        if (favEl) {
+          toggleFavorite(favEl.dataset.fav);
+          return;
+        }
+        const openEl = e.target.closest('[data-open]');
+        if (openEl) {
+          openCounterModal(openEl.dataset.open);
+          return;
+        }
+        const secToggle = e.target.closest('[data-toggle-sec]');
+        if (secToggle) {
+          const k = secToggle.dataset.toggleSec;
+          expandedSections[k] = expandedSections[k] === false;
+          renderHome();
+        }
+      });
+
+      // Bottom Nav & Header Actions
+      document.querySelectorAll('.nav-item, .nav-add-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.view === 'add') {
+            resetAddForm();
+          }
+          switchView(btn.dataset.view);
+        });
+      });
+
+      document.getElementById('headerReminderBtn').addEventListener('click', () => switchView('settings'));
+      document.getElementById('dismissReminderBtn').addEventListener('click', () => {
+        document.getElementById('inAppReminderBanner').classList.add('hidden');
+      });
+
+      document.getElementById('langSwitcher').addEventListener('change', (e) => {
+        state.settings.lang = e.target.value;
+        saveState();
+        renderAll();
+      });
+
+      // Explore listeners
+      document.getElementById('searchInput').addEventListener('input', renderExplore);
+      document.getElementById('timingFilter').addEventListener('change', renderExplore);
+      document.getElementById('favFilterBtn').addEventListener('click', () => {
+        currentFavFilter = !currentFavFilter;
+        renderExplore();
+      });
+
+      // Counter Modal listeners
+      document.getElementById('cmCloseBtn').addEventListener('click', closeCounterModal);
+      document.getElementById('counterModal').addEventListener('click', (e) => {
+        if (e.target.id === 'counterModal') closeCounterModal();
+      });
+      document.getElementById('cmPlusBtn').addEventListener('click', () => {
+        if (activeModalId) incrementWazifa(activeModalId, 1);
+      });
+      document.getElementById('cmMinusBtn').addEventListener('click', () => {
+        if (activeModalId) incrementWazifa(activeModalId, -1);
+      });
+      document.getElementById('cmResetBtn').addEventListener('click', () => {
+        if (activeModalId) resetWazifa(activeModalId);
+      });
+      document.getElementById('cmFavBtn').addEventListener('click', () => {
+        if (activeModalId) toggleFavorite(activeModalId);
+      });
+      document.getElementById('cmEditBtn').addEventListener('click', () => {
+        if (activeModalId) startEditWazifa(activeModalId);
+      });
+      document.getElementById('cmDeleteBtn').addEventListener('click', () => {
+        if (activeModalId) deleteWazifa(activeModalId);
+      });
+
+      // Add / Edit Form listeners
+      document.querySelectorAll('#repChips .rep-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          document.querySelectorAll('#repChips .rep-chip').forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          const customInput = document.getElementById('fCustomReps');
+          if (chip.dataset.rep === 'custom') {
+            customInput.classList.remove('hidden');
+            customInput.focus();
+          } else {
+            customInput.classList.add('hidden');
+            customInput.value = chip.dataset.rep;
+          }
+        });
+      });
+
+      document.getElementById('fTiming').addEventListener('change', (e) => {
+        document.getElementById('customTimeGroup').classList.toggle('hidden', e.target.value !== 'custom');
+      });
+
+      document.getElementById('cancelEditBtn').addEventListener('click', () => {
+        resetAddForm();
+        switchView('home');
+      });
+
+      document.getElementById('wazifaForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('editWazifaId').value;
+        const nameVal = document.getElementById('fName').value.trim();
+        const arabicVal = document.getElementById('fArabic').value.trim();
+        if (!nameVal || !arabicVal) return;
+
+        const activeChip = document.querySelector('#repChips .rep-chip.active');
+        let targetCount = 33;
+        if (activeChip && activeChip.dataset.rep !== 'custom') {
+          targetCount = parseInt(activeChip.dataset.rep, 10) || 1;
+        } else {
+          targetCount = Math.max(1, parseInt(document.getElementById('fCustomReps').value, 10) || 1);
+        }
+
+        const refVal = document.getElementById('fRef').value.trim();
+        const timingVal = document.getElementById('fTiming').value;
+
+        if (editId) {
+          const w = state.wazaif.find(x => x.id === editId);
+          if (w) {
+            if (typeof w.name === 'string') w.name = { ur: nameVal, ar: nameVal, hi: nameVal, en: nameVal };
+            else w.name[state.settings.lang] = nameVal;
+            w.arabic = arabicVal;
+            w.translations = {
+              ur: document.getElementById('fUrdu').value.trim(),
+              hi: document.getElementById('fHindi').value.trim(),
+              en: document.getElementById('fEnglish').value.trim()
+            };
+            w.reference = refVal;
+            w.targetCount = targetCount;
+            w.category = document.getElementById('fCategory').value;
+            w.timing = timingVal;
+            w.customTime = timingVal === 'custom' ? document.getElementById('fCustomTime').value : '';
+            w.reminderEnabled = document.getElementById('fReminderEnabled').checked;
+            w.reminderTime = document.getElementById('fReminderTime').value;
+            w.notes = document.getElementById('fNotes').value.trim();
+            saveState();
+            showToast(t().toastUpdated);
+          }
+        } else {
+          const newW = {
+            id: 'w_custom_' + Date.now(),
+            name: { ur: nameVal, ar: nameVal, hi: nameVal, en: nameVal },
+            arabic: arabicVal,
+            translations: {
+              ur: document.getElementById('fUrdu').value.trim(),
+              hi: document.getElementById('fHindi').value.trim(),
+              en: document.getElementById('fEnglish').value.trim()
+            },
+            reference: refVal,
+            targetCount,
+            timing: timingVal,
+            timingsExtra: [],
+            customTime: timingVal === 'custom' ? document.getElementById('fCustomTime').value : '',
+            category: document.getElementById('fCategory').value,
+            notes: document.getElementById('fNotes').value.trim(),
+            authenticity: 'personal',
+            isFavorite: false,
+            isCustom: true,
+            reminderEnabled: document.getElementById('fReminderEnabled').checked,
+            reminderTime: document.getElementById('fReminderTime').value,
+            createdAt: new Date().toISOString()
+          };
+          state.wazaif.unshift(newW);
+          saveState();
+          showToast(t().toastSaved);
+        }
+
+        resetAddForm();
+        switchView('home');
+      });
+
+      // History Tabs
+      document.querySelectorAll('[data-htab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-htab]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentHistoryTab = btn.dataset.htab;
+          renderProgress();
+        });
+      });
+
+      // Settings listeners
+      document.getElementById('sRemindersEnabled').addEventListener('change', (e) => {
+        state.settings.remindersEnabled = e.target.checked;
+        saveState();
+      });
+      document.getElementById('sMorningTime').addEventListener('change', (e) => {
+        state.settings.morningTime = e.target.value;
+        saveState();
+      });
+      document.getElementById('sEveningTime').addEventListener('change', (e) => {
+        state.settings.eveningTime = e.target.value;
+        saveState();
+      });
+      document.getElementById('sQuietEnabled').addEventListener('change', (e) => {
+        state.settings.quietHoursEnabled = e.target.checked;
+        saveState();
+      });
+      document.getElementById('sQuietStart').addEventListener('change', (e) => {
+        state.settings.quietStart = e.target.value;
+        saveState();
+      });
+      document.getElementById('sQuietEnd').addEventListener('change', (e) => {
+        state.settings.quietEnd = e.target.value;
+        saveState();
+      });
+      document.getElementById('sFontSize').addEventListener('input', (e) => {
+        state.settings.fontSize = parseInt(e.target.value, 10) || 23;
+        document.getElementById('sFontSizeVal').textContent = `${state.settings.fontSize}px`;
+        document.documentElement.style.setProperty('--arabic-size', `${state.settings.fontSize}px`);
+        saveState();
+      });
+      document.getElementById('sSoundEnabled').addEventListener('change', (e) => {
+        state.settings.soundEnabled = e.target.checked;
+        saveState();
+      });
+      document.getElementById('sHapticsEnabled').addEventListener('change', (e) => {
+        state.settings.hapticsEnabled = e.target.checked;
+        saveState();
+      });
+
+      document.getElementById('requestNotifPermBtn').addEventListener('click', () => {
+        if ('Notification' in window && Notification.requestPermission) {
+          Notification.requestPermission().then(res => {
+            showToast(res === 'granted' ? t().toastNotifGranted : t().toastNotifDenied);
+          }).catch(() => showToast(t().toastNotifDenied));
+        } else {
+          showToast(t().toastNotifDenied);
+        }
+      });
+
+      document.getElementById('testReminderBtn').addEventListener('click', () => {
+        const now = new Date();
+        const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        if (isInsideQuietHours(hhmm)) {
+          showToast(t().toastQuietBlocked);
+          return;
+        }
+        dispatchReminder(t().title, t().toastRemTest);
+      });
+
+      // Backup, Restore & Export
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 500);
+      }
+
+      document.getElementById('backupJsonBtn').addEventListener('click', () => {
+        downloadFile(`my-wazaif-backup-${getTodayKey()}.json`, JSON.stringify(state, null, 2), 'application/json');
+        showToast(t().toastBackup);
+      });
+
+      document.getElementById('restoreJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!parsed || !Array.isArray(parsed.wazaif)) throw new Error('Invalid');
+            state = Object.assign(defaultState(), parsed);
+            saveState();
+            renderAll();
+            showToast(t().toastRestored);
+          } catch (err) {
+            showToast(t().toastRestoreErr);
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('exportTxtBtn').addEventListener('click', () => {
+        const lines = ['=== My Wazaif – میرے وظائف ===', `Exported: ${getTodayKey()}`, ''];
+        state.wazaif.forEach((w, idx) => {
+          lines.push(`${idx + 1}. ${getWazifaName(w)} (${w.authenticity === 'authentic' ? 'Authentic' : 'Personal'})`);
+          lines.push(`   Arabic: ${w.arabic}`);
+          const trText = getWazifaTranslation(w);
+          if (trText) lines.push(`   Translation: ${trText}`);
+          lines.push(`   Reference: ${w.reference || 'N/A'}`);
+          lines.push(`   Target: ${w.targetCount} | Timing: ${w.timing}`);
+          if (w.notes) lines.push(`   Notes: ${w.notes}`);
+          lines.push('');
+        });
+        downloadFile(`my-wazaif-export-${getTodayKey()}.txt`, lines.join('\n'), 'text/plain;charset=utf-8');
+        showToast(t().toastBackup);
+      });
+
+      // Initialize
+      renderAll();
+      setInterval(checkScheduledReminders, 30000);
+    })();
+  </script>
+</body>
+</html>
