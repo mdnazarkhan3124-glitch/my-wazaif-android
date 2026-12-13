@@ -1048,7 +1048,50 @@
     .view-pane.active { display: flex; }
 
     .hidden { display: none !important; }
-  </style>
+  
+    /* Follow the Android/device appearance automatically. */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --emerald-950:#06130F; --emerald-900:#0B211A; --emerald-800:#123A2D;
+        --emerald-700:#1C6048; --emerald-600:#28785B; --emerald-100:#19372D;
+        --emerald-50:#122A22; --gold-600:#B58D36; --gold-500:#C8A64B;
+        --gold-400:#E0C36F; --gold-100:#332B18; --ivory:#101915;
+        --surface:#17231E; --text-main:#F0F5F2; --text-muted:#B5C5BD;
+        --border:#34463D; --danger:#FF8A80; --danger-bg:#3A211F;
+        --success:#75D6A0; --success-bg:#173426;
+        --shadow-sm:0 2px 8px rgba(0,0,0,.22);
+        --shadow-md:0 8px 24px rgba(0,0,0,.28);
+        --shadow-lg:0 16px 40px rgba(0,0,0,.42);
+      }
+      body { background:#080F0C; color:var(--text-main); }
+      .app-shell,.modal-sheet { background:var(--ivory); color:var(--text-main); }
+      .wazifa-card,.form-card,.stat-box,.bottom-nav,.tab-btn.active,
+      .btn-outline-sm,.filter-pill,.search-input,.select-sm,.form-control {
+        background:var(--surface); color:var(--text-main); border-color:var(--border);
+      }
+      .wazifa-card.completed { background:linear-gradient(to bottom,#172B21,#14271E); }
+      .card-title,.section-title,.form-label,.stat-num,.tab-btn.active,
+      .card-arabic { color:#E5F4EC; }
+      .card-arabic { background:#101D17; border-color:#30443A; }
+      .form-control,.search-input,.select-sm { background:#111D17; }
+      .form-control:focus { background:#17251E; }
+      .empty-box { background:#17231E; color:var(--text-muted); }
+      .tab-bar,.bar-fill-wrap,.day-cell { background:#26352D; }
+      .day-cell.lv1 { background:#254B39; color:#E8F5ED; }
+      .day-cell.lv2 { background:#347A59; color:#FFFFFF; }
+      .setting-row { border-bottom-color:#34463D; }
+      .card-footer { border-top-color:#34463D; }
+      .badge-timing { background:#26352D; color:#D2DED7; }
+      .badge-personal { background:#332B18; color:#F0D995; border-color:#6C5728; }
+      .badge-authentic { background:#19372D; color:#C8E9D8; border-color:#315A47; }
+      .reminder-banner { background:linear-gradient(135deg,#332B18,#242316); color:#F4E8C5; }
+      .progress-bar-bg { background:#34463D; }
+      .fav-btn.active { background:#3A211F; }
+      .lang-select option { background:#17231E; color:#F0F5F2; }
+      input,select,textarea { color-scheme:dark; }
+    }
+\n  </style>
 </head>
 <body>
   <div class="app-shell">
