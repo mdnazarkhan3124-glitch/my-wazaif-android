@@ -101,6 +101,19 @@ jobs:
       - name: Sync Android
         run: npx cap sync android
 
+      - name: Set app update version
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+          s, count = re.subn(r'versionCode\\s+\\d+', 'versionCode 2', s, count=1)
+          if count != 1:
+              raise SystemExit("Could not set Android versionCode")
+          p.write_text(s)
+          PY
+
 
       - name: Configure permanent APK signing
         env:
