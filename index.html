@@ -2456,7 +2456,26 @@
             quietStart: '22:30',
             quietEnd: '04:30'
           },
-          wazaif: JSON.parse(JSON.stringify(STARTER_WAZAIF.concat(EXTRA_WAZAIF))),
+          wazaif: JSON.parse(JSON.stringify(STARTER_WAZAIF.concat(EXTRA_WAZAIF.map(x => ({
+            id: x.id,
+            name: { ur: x.name, hi: x.name, en: x.name, ar: x.name },
+            arabic: x.arabic,
+            translations: { ur: x.ur || '', hi: x.hi || '', en: x.en || '' },
+            sourceType: x.sourceType || 'unverified',
+            reference: x.ref || '',
+            narratorName: x.narratorName || '',
+            hadithGrade: x.hadithGrade || '',
+            targetCount: x.count || 1,
+            timing: x.time || 'anytime',
+            timingsExtra: Array.isArray(x.timingsExtra) ? x.timingsExtra : [],
+            category: x.cat || 'quranic_duas',
+            authenticity: x.sourceType === 'quran' || (x.hadithGrade && x.hadithGrade.includes('صحیح')) ? 'authentic' : 'unverified',
+            notes: x.notes || '',
+            isFavorite: false,
+            isCustom: false,
+            reminderEnabled: false,
+            reminderTime: '06:00'
+          }))))),
           dailyLogs: {},
           lastNotified: {}
         };
@@ -2969,9 +2988,9 @@
           (Array.isArray(w.timingsExtra) && w.timingsExtra.some(k => keys.includes(k)));
         const sections = [
           { key:'morning', title:tr.secMorning, icon:'🌅',
-            items:all.filter(w => hasTiming(w,['morning','after_fajr']) && !hasTiming(w,['evening','after_maghrib'])) , empty:tr.emptySection },
+            items:all.filter(w => hasTiming(w,['morning','after_fajr'])) , empty:tr.emptySection },
           { key:'evening', title:tr.secEvening, icon:'🌇',
-            items:all.filter(w => hasTiming(w,['evening','after_maghrib']) && !hasTiming(w,['morning','after_fajr'])), empty:tr.emptySection },
+            items:all.filter(w => hasTiming(w,['evening','after_maghrib'])), empty:tr.emptySection },
           { key:'durood', title:tr.categories.durood_sharif || 'درود شریف', icon:'ﷺ',
             items:all.filter(w => w.category === 'durood_sharif' || String(w.id).startsWith('d_')), empty:tr.emptySection },
           { key:'today', title:tr.secToday, icon:'✨', items:all, empty:tr.emptySection },
@@ -3095,7 +3114,7 @@
           if (currentCollectionFilter === 'morning' && !(w.timing === 'morning' || w.timing === 'after_fajr' || (w.timingsExtra || []).some(x => ['morning','after_fajr'].includes(x)))) return false;
           if (currentCollectionFilter === 'evening' && !(w.timing === 'evening' || w.timing === 'after_maghrib' || (w.timingsExtra || []).some(x => ['evening','after_maghrib'].includes(x)))) return false;
           if (currentCollectionFilter === 'durood' && !(w.category === 'durood_sharif' || wid.startsWith('d_'))) return false;
-          if (currentCollectionFilter === 'rabbana' && !wid.startsWith('q_rabbana')) return false;
+          if (currentCollectionFilter === 'rabbana' && !(w.category === 'quranic_duas' && (wid.startsWith('q_rabbana') || wid.startsWith('q_rabbi') || wid.startsWith('q_yunus')))) return false;
           if (currentCollectionFilter === 'istighfar' && !(w.category === 'istighfar' || wid.startsWith('i_'))) return false;
           if (currentCollectionFilter === 'hadith' && !(w.sourceType === 'hadith' || (w.sourceType && String(w.sourceType).includes('hadith')))) return false;
           if (currentCollectionFilter === 'allahumma' && !(w.category === 'allahumma_collection' || wid.startsWith('a_'))) return false;
