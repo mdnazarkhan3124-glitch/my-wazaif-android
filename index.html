@@ -2497,7 +2497,12 @@
                 const d = defaultsById.get(w && w.id);
                 if (!d) return w;
                 return Object.assign({}, d, w, {
-                  name: (typeof w.name === 'string' && w.name.trim()) ? d.name : (w.name || d.name),
+                  // Restore required display fields from bundled defaults when an older
+                  // saved copy contains empty/malformed values; otherwise cards disappear.
+                  name: (typeof w.name === 'string')
+                    ? (w.name.trim() ? d.name : d.name)
+                    : Object.assign({}, d.name || {}, w.name || {}),
+                  arabic: (typeof w.arabic === 'string' && w.arabic.trim()) ? w.arabic : d.arabic,
                   translations: Object.assign({}, d.translations || {}, w.translations || {}),
                   timing: w.timing || d.timing,
                   timingsExtra: Array.isArray(w.timingsExtra) && w.timingsExtra.length ? w.timingsExtra : (d.timingsExtra || []),
