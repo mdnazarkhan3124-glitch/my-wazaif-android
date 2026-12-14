@@ -950,6 +950,15 @@
       flex: 0 0 auto;
     }
 
+
+    .side-menu-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.48);z-index:80;display:none;direction:rtl}
+    .side-menu-backdrop.open{display:block}
+    .side-menu{width:min(84%,340px);height:100%;background:var(--ivory);padding:18px 14px;overflow-y:auto;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;gap:7px}
+    .side-menu-head{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 16px;color:var(--emerald-900);font-size:1.15rem;border-bottom:1px solid var(--border);margin-bottom:8px}
+    .side-menu-label{font-size:.78rem;font-weight:800;color:var(--gold-600);padding:12px 10px 3px}
+    .side-menu-item{border:0;background:#fff;color:var(--emerald-900);text-align:right;padding:12px 14px;border-radius:12px;font:600 .94rem var(--font-ui);box-shadow:var(--shadow-sm);cursor:pointer}
+    .side-menu-item:active{background:var(--emerald-100)}
+
     /* Modals */
     .modal-backdrop {
       position: fixed;
@@ -1193,6 +1202,8 @@
           </div>
         </div>
         <div class="header-actions">
+          <button class="icon-btn" id="menuOpenBtn" title="Menu" aria-label="Open menu" style="font-size:22px;">☰</button>
+          <button class="icon-btn" id="topSearchBtn" title="Search" aria-label="Search">⌕</button>
           <select id="langSwitcher" class="lang-select" aria-label="Language">
             <option value="ur">اردو</option>
             <option value="ar">العربية</option>
@@ -1209,6 +1220,25 @@
       </div>
 
     </header>
+
+    <div id="sideMenuBackdrop" class="side-menu-backdrop" aria-hidden="true">
+      <aside class="side-menu" aria-label="Main menu">
+        <div class="side-menu-head"><strong>My Wazaif</strong><button type="button" id="menuCloseBtn" class="icon-btn" aria-label="Close menu">✕</button></div>
+        <button type="button" class="side-menu-item" data-menu-view="home">🏠　ہوم پیج</button>
+        <div class="side-menu-label">دعائیں اور اذکار</div>
+        <button type="button" class="side-menu-item" data-menu-collection="morning">🌅　صبح کے اذکار</button>
+        <button type="button" class="side-menu-item" data-menu-collection="evening">🌇　شام کے اذکار</button>
+        <button type="button" class="side-menu-item" data-menu-collection="durood">ﷺ　چہل درود</button>
+        <button type="button" class="side-menu-item" data-menu-collection="rabbana">📖　چہل ربّنا</button>
+        <button type="button" class="side-menu-item" data-menu-collection="istighfar">🤲　چہل استغفار</button>
+        <button type="button" class="side-menu-item" data-menu-collection="hadith">📚　چہل حدیث</button>
+        <button type="button" class="side-menu-item" data-menu-collection="allahumma">🤲　چہل اللّٰہم</button>
+        <button type="button" class="side-menu-item" data-menu-collection="masnoon">📜　مسنون دعائیں</button>
+        <div class="side-menu-label">ذاتی حصہ</div>
+        <button type="button" class="side-menu-item" data-menu-view="personal">📿　ذاتی وظائف</button>
+        <button type="button" class="side-menu-item" data-menu-view="explore">🔎　تمام وظائف تلاش کریں</button>
+      </aside>
+    </div>
 
     <!-- Main Content -->
     <main class="main-content">
@@ -2451,6 +2481,7 @@
       });
       let currentView = 'home';
       let currentCategoryFilter = 'all';
+      let currentCollectionFilter = 'all';
       let currentFavFilter = false;
       let currentHistoryTab = 'daily';
       let activeModalId = null;
@@ -3043,7 +3074,18 @@
         const tFilter = timingSelect.value;
 
         const filtered = state.wazaif.filter(w => {
-          if (currentCategoryFilter !== 'all' && w.category !== currentCategoryFilter) return false;
+          const wid = String(w.id || '');
+          const isPersonal = w.isCustom || w.category === 'personal_wazaif' || w.authenticity === 'personal';
+          if (currentCollectionFilter === 'morning' && !(w.timing === 'morning' || w.timing === 'after_fajr' || (w.timingsExtra || []).some(x => ['morning','after_fajr'].includes(x)))) return false;
+          if (currentCollectionFilter === 'evening' && !(w.timing === 'evening' || w.timing === 'after_maghrib' || (w.timingsExtra || []).some(x => ['evening','after_maghrib'].includes(x)))) return false;
+          if (currentCollectionFilter === 'durood' && !(w.category === 'durood_sharif' || wid.startsWith('d_'))) return false;
+          if (currentCollectionFilter === 'rabbana' && !wid.startsWith('q_rabbana')) return false;
+          if (currentCollectionFilter === 'istighfar' && !(w.category === 'istighfar' || wid.startsWith('i_'))) return false;
+          if (currentCollectionFilter === 'hadith' && !(w.sourceType === 'hadith' || (w.sourceType && String(w.sourceType).includes('hadith')))) return false;
+          if (currentCollectionFilter === 'allahumma' && !(w.category === 'allahumma_collection' || wid.startsWith('a_'))) return false;
+          if (currentCollectionFilter === 'masnoon' && !(w.category === 'masnoon_duas' || w.category === 'protection_duas')) return false;
+          if (currentCollectionFilter === 'personal' && !isPersonal) return false;
+          if (currentCollectionFilter === 'all' && currentCategoryFilter !== 'all' && w.category !== currentCategoryFilter) return false;
           if (tFilter !== 'all' && w.timing !== tFilter && !(w.timingsExtra || []).includes(tFilter)) return false;
           if (currentFavFilter && !w.isFavorite) return false;
           if (q) {
@@ -3372,6 +3414,24 @@
           }
           switchView(btn.dataset.view);
         });
+      });
+
+      const menuBackdrop = document.getElementById('sideMenuBackdrop');
+      function closeSideMenu(){ menuBackdrop.classList.remove('open'); menuBackdrop.setAttribute('aria-hidden','true'); }
+      document.getElementById('menuOpenBtn').addEventListener('click',()=>{menuBackdrop.classList.add('open');menuBackdrop.setAttribute('aria-hidden','false');});
+      document.getElementById('menuCloseBtn').addEventListener('click',closeSideMenu);
+      menuBackdrop.addEventListener('click',e=>{if(e.target===menuBackdrop)closeSideMenu();});
+      menuBackdrop.querySelectorAll('[data-menu-view]').forEach(btn=>btn.addEventListener('click',()=>{
+        closeSideMenu(); currentCollectionFilter='all'; currentCategoryFilter='all';
+        switchView(btn.dataset.menuView);
+      }));
+      menuBackdrop.querySelectorAll('[data-menu-collection]').forEach(btn=>btn.addEventListener('click',()=>{
+        closeSideMenu(); currentCollectionFilter=btn.dataset.menuCollection; currentCategoryFilter='all'; currentFavFilter=false;
+        switchView('explore');
+      }));
+      document.getElementById('topSearchBtn').addEventListener('click',()=>{
+        currentCollectionFilter='all'; currentCategoryFilter='all'; switchView('explore');
+        setTimeout(()=>document.getElementById('searchInput').focus(),80);
       });
 
       document.getElementById('headerReminderBtn').addEventListener('click', () => switchView('settings'));
