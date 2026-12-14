@@ -1190,14 +1190,19 @@
     
     
 \n  
-      /* Personal-wazaif-only edition */
-      #view-home, #view-explore, #view-progress, #view-settings { display:none !important; }
-      #view-personal { display:flex !important; }
-      #view-personal.active { display:flex !important; }
+      /* Personal wazaif with morning/evening tabs and accessible settings */
+      #view-home, #view-explore, #view-progress { display:none !important; }
+      #view-personal, #view-settings { display:none; }
+      #view-personal.active, #view-settings.active { display:flex !important; }
       #view-add { display:none; }
       #view-add.active { display:block !important; }
-      .bottom-nav, .side-menu, .menu-overlay { display:none !important; }
+      .bottom-nav { display:flex !important; }
+      .side-menu, .menu-overlay { display:none !important; }
       .top-nav, .header-actions, #menuOpenBtn, #langSwitcher { display:none !important; }
+      .main-content { padding-bottom: 105px !important; }
+      .bottom-nav .nav-item { min-height:54px; font-size:0.78rem; }
+      .bottom-nav .nav-item svg { width:21px; height:21px; }
+      #view-settings { padding-bottom:24px; }
     </style>
 </head>
 <body>
@@ -1523,18 +1528,19 @@
       </section>
     </main>
 
-    <!-- Bottom Navigation -->
-    <nav class="bottom-nav">
-      <button class="nav-item active" data-view="home" id="navHome">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-        <span id="navHomeLbl"></span>
+    <!-- Bottom Navigation: Morning, Evening and Settings -->
+    <nav class="bottom-nav" aria-label="اہم حصے">
+      <button class="nav-item" type="button" data-view="morning" id="navMorning">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+        <span>صبح کی دعائیں</span>
       </button>
-      <button class="nav-add-btn" data-view="add" id="navAdd" aria-label="Add Wazifa">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+      <button class="nav-item" type="button" data-view="evening" id="navEvening">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/><path d="M16 3v4m-2-2h4"/></svg>
+        <span>شام کی دعائیں</span>
       </button>
-      <button class="nav-item" data-view="settings" id="navSettings">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.08-.02a1.7 1.7 0 0 0-1.74.44l-.06.06h-3.4l-.02-.08a1.7 1.7 0 0 0-1.2-1.2l-.08-.02-1.7-2.94.06-.06a1.7 1.7 0 0 0 .34-1.88l-.04-.08-2.94-1.7.02-.08a1.7 1.7 0 0 0-.44-1.74l-.06-.06V8.4l.08-.02a1.7 1.7 0 0 0 1.2-1.2l.02-.08 2.94-1.7.06.06a1.7 1.7 0 0 0 1.88.34l.08-.04 1.7-2.94.08.02a1.7 1.7 0 0 0 1.74-.44l.06-.06h3.4l.02.08a1.7 1.7 0 0 0 1.2 1.2l.08.02 1.7 2.94-.06.06a1.7 1.7 0 0 0-.34 1.88l.04.08 2.94 1.7-.02.08a1.7 1.7 0 0 0 .44 1.74l.06.06v3.4l-.08.02a1.7 1.7 0 0 0-1.2 1.2z"/></svg>
-        <span id="navSettingsLbl"></span>
+      <button class="nav-item" type="button" data-view="settings" id="navSettings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.08-.02a1.7 1.7 0 0 0-1.74.44l-.06.06h-3.4l-.02-.08a1.7 1.7 0 0 0-1.2-1.2l-.08-.02-1.7-2.94.06-.06a1.7 1.7 0 0 0 .34-1.88l-.04-.08-2.94-1.7.02-.08a1.7 1.7 0 0 0-.44-1.74l-.06-.06V8.4l.08-.02a1.7 1.7 0 0 0 1.2-1.2l.02-.08 2.94-1.7.06.06a1.7 1.7 0 0 0 1.88.34l.08-.04 1.7-2.94.08.02a1.7 1.7 0 0 0 1.74-.44l.06-.06h3.4l.02.08a1.7 1.7 0 0 0 1.2 1.2l.08.02 1.7 2.94-.06.06a1.7 1.7 0 0 0-.34 1.88l.04.08 2.94 1.7-.02.08a1.7 1.7 0 0 0 .44 1.74l.06.06v3.4l-.08.02a1.7 1.7 0 0 0-1.2 1.2z"/></svg>
+        <span>سیٹنگ</span>
       </button>
     </nav>
   </div>
@@ -3057,18 +3063,23 @@
       function renderPersonalWazaif() {
         const tr = t();
         const container = document.getElementById('view-personal');
-        const items = state.wazaif.filter(w => w.isCustom || w.category === 'personal_wazaif' || w.authenticity === 'personal');
+        const personalItems = state.wazaif.filter(w => w && (w.isCustom || w.category === 'personal_wazaif' || w.authenticity === 'personal'));
+        const wantedTimes = currentView === 'morning' ? ['morning','after_fajr'] : currentView === 'evening' ? ['evening','after_maghrib'] : null;
+        const items = wantedTimes
+          ? personalItems.filter(w => wantedTimes.includes(w.timing) || (Array.isArray(w.timingsExtra) && w.timingsExtra.some(x => wantedTimes.includes(x))))
+          : personalItems;
         container.innerHTML = '';
         const block = document.createElement('div');
         block.className = 'section-block';
         const head = document.createElement('div');
         head.className = 'section-head';
-        head.innerHTML = '<h2 class="section-title"><span>📿</span><span>' + escapeHtml(tr.secCustom) + '</span><span class="section-count">' + items.length + '</span></h2>';
+        const sectionTitle = currentView === 'morning' ? '🌅 صبح کی دعائیں' : currentView === 'evening' ? '🌇 شام کی دعائیں' : '📿 میرے ذاتی وظائف';
+        head.innerHTML = '<h2 class="section-title"><span>' + sectionTitle + '</span><span class="section-count">' + items.length + '</span></h2>';
         block.appendChild(head);
         const list = document.createElement('div');
         list.className = 'wazifa-list';
         if (!items.length) {
-          list.innerHTML = '<div class="empty-box">' + escapeHtml(tr.emptyCustom) + '</div>';
+          list.innerHTML = '<div class="empty-box">' + (currentView === 'morning' ? 'صبح کے لیے ابھی کوئی ذاتی وظیفہ محفوظ نہیں ہے۔' : currentView === 'evening' ? 'شام کے لیے ابھی کوئی ذاتی وظیفہ محفوظ نہیں ہے۔' : escapeHtml(tr.emptyCustom)) + '</div>';
         } else {
           items.forEach(w => list.appendChild(buildWazifaCard(w)));
         }
@@ -3358,8 +3369,7 @@
       function renderAll() {
         document.getElementById('langSwitcher').value = state.settings.lang;
         renderHeader();
-        if (currentView === 'home') renderHome();
-        else if (currentView === 'personal') renderPersonalWazaif();
+        if (currentView === 'home' || currentView === 'personal' || currentView === 'morning' || currentView === 'evening') renderPersonalWazaif();
         else if (currentView === 'explore') renderExplore();
         else if (currentView === 'add') renderFormLabels();
         else if (currentView === 'progress') renderProgress();
