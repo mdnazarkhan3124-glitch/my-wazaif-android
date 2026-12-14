@@ -2990,12 +2990,18 @@
 
         document.getElementById('appTitle').textContent = tr.title;
         document.getElementById('appSubtitle').textContent = tr.subtitle;
-        // Nav Labels
-        document.getElementById('navHomeLbl').textContent = tr.navHome;
-        document.getElementById('navExploreLbl').textContent = tr.navExplore;
-        document.getElementById('navPersonalLbl').textContent = tr.navPersonal;
-        document.getElementById('navProgressLbl').textContent = tr.navProgress;
-        document.getElementById('navSettingsLbl').textContent = tr.navSettings;
+        // Optional legacy navigation labels (not all are used in this compact edition).
+        const navLabels = {
+          navHomeLbl: tr.navHome,
+          navExploreLbl: tr.navExplore,
+          navPersonalLbl: tr.navPersonal,
+          navProgressLbl: tr.navProgress,
+          navSettingsLbl: tr.navSettings
+        };
+        Object.entries(navLabels).forEach(([id, value]) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = value;
+        });
       }
 
       // Render Home Dashboard with isolated cards so one malformed saved entry
