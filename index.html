@@ -1195,12 +1195,12 @@
       #view-personal, #view-settings { display:none; }
       #view-personal.active, #view-settings.active { display:flex !important; }
       #view-add { display:none; }
-      #view-add.active { display:block !important; }
+      #view-add.active { display:flex !important; }
       .bottom-nav { display:flex !important; }
       .side-menu, .menu-overlay { display:none !important; }
       .top-nav, .header-actions, #menuOpenBtn, #langSwitcher { display:none !important; }
       .main-content { padding-bottom: 105px !important; }
-      .bottom-nav .nav-item { min-height:54px; font-size:0.78rem; }
+      .bottom-nav .nav-item { min-height:54px; font-size:0.72rem; flex:1; padding-left:2px; padding-right:2px; }
       .bottom-nav .nav-item svg { width:21px; height:21px; }
       #view-settings { padding-bottom:24px; }
     </style>
@@ -1528,7 +1528,7 @@
       </section>
     </main>
 
-    <!-- Bottom Navigation: Morning, Evening and Settings -->
+    <!-- Bottom Navigation -->
     <nav class="bottom-nav" aria-label="اہم حصے">
       <button class="nav-item" type="button" data-view="morning" id="navMorning">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
@@ -1537,6 +1537,10 @@
       <button class="nav-item" type="button" data-view="evening" id="navEvening">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/><path d="M16 3v4m-2-2h4"/></svg>
         <span>شام کی دعائیں</span>
+      </button>
+      <button class="nav-item" type="button" data-view="personal" id="navPersonal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg>
+        <span>میرے وظائف</span>
       </button>
       <button class="nav-item" type="button" data-view="settings" id="navSettings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.08-.02a1.7 1.7 0 0 0-1.74.44l-.06.06h-3.4l-.02-.08a1.7 1.7 0 0 0-1.2-1.2l-.08-.02-1.7-2.94.06-.06a1.7 1.7 0 0 0 .34-1.88l-.04-.08-2.94-1.7.02-.08a1.7 1.7 0 0 0-.44-1.74l-.06-.06V8.4l.08-.02a1.7 1.7 0 0 0 1.2-1.2l.02-.08 2.94-1.7.06.06a1.7 1.7 0 0 0 1.88.34l.08-.04 1.7-2.94.08.02a1.7 1.7 0 0 0 1.74-.44l.06-.06h3.4l.02.08a1.7 1.7 0 0 0 1.2 1.2l.08.02 1.7 2.94-.06.06a1.7 1.7 0 0 0-.34 1.88l.04.08 2.94 1.7-.02.08a1.7 1.7 0 0 0 .44 1.74l.06.06v3.4l-.08.02a1.7 1.7 0 0 0-1.2 1.2z"/></svg>
@@ -3385,9 +3389,14 @@
 
       function switchView(viewName) {
         currentView = viewName;
+        const paneName = (viewName === 'morning' || viewName === 'evening') ? 'personal' : viewName;
         document.querySelectorAll('.view-pane').forEach(p => p.classList.remove('active'));
-        document.getElementById(`view-${viewName}`).classList.add('active');
-
+        const pane = document.getElementById('view-' + paneName);
+        if (!pane) {
+          console.error('Unknown app view:', viewName);
+          return;
+        }
+        pane.classList.add('active');
         document.querySelectorAll('.nav-item').forEach(n => {
           const active = n.dataset.category
             ? viewName === 'explore' && n.dataset.category === currentCategoryFilter
@@ -3397,6 +3406,13 @@
         renderAll();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
+
+      // Bottom navigation handlers: morning/evening share the content pane,
+      // while personal entries and settings remain independently accessible.
+      document.getElementById('navMorning').addEventListener('click', () => switchView('morning'));
+      document.getElementById('navEvening').addEventListener('click', () => switchView('evening'));
+      document.getElementById('navPersonal').addEventListener('click', () => switchView('personal'));
+      document.getElementById('navSettings').addEventListener('click', () => switchView('settings'));
 
       // Quiet Hours Checker (handles overnight spans like 22:30 -> 04:30)
       function isInsideQuietHours(nowHHMM) {
