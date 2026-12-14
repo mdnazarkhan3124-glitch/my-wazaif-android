@@ -925,8 +925,14 @@
     .nav-item span { display: block; max-width: 100%; white-space: nowrap; }
     .nav-item.active { color: #FFFFFF; background: var(--emerald-800); }
     @media (prefers-color-scheme: dark) {
-      .nav-item.active { color: #082018; background: var(--gold-400); }
+
+      html:not([data-theme="light"]) .nav-item.active { color: #082018; background: var(--gold-400); }
+    
     }
+    
+      html[data-theme="dark"] .nav-item.active { color: #082018; background: var(--gold-400); }
+    
+    
 
     .nav-add-btn {
       background: linear-gradient(135deg, var(--emerald-800), var(--emerald-900));
@@ -1058,7 +1064,8 @@
   
     /* Follow the Android/device appearance automatically. */
     @media (prefers-color-scheme: dark) {
-      :root {
+
+      html:not([data-theme="light"]) {
         color-scheme: dark;
         --emerald-950:#06130F; --emerald-900:#0B211A; --emerald-800:#123A2D;
         --emerald-700:#1C6048; --emerald-600:#28785B; --emerald-100:#19372D;
@@ -1071,45 +1078,96 @@
         --shadow-md:0 8px 24px rgba(0,0,0,.28);
         --shadow-lg:0 16px 40px rgba(0,0,0,.42);
       }
-      body { background:#080F0C; color:var(--text-main); }
-      .app-shell,.modal-sheet { background:var(--ivory); color:var(--text-main); }
-      .wazifa-card,.form-card,.stat-box,.bottom-nav,.tab-btn.active,
-      .btn-outline-sm,.filter-pill,.search-input,.select-sm,.form-control {
+      html:not([data-theme="light"]) body { background:#080F0C; color:var(--text-main); }
+      html:not([data-theme="light"]) .app-shell, html:not([data-theme="light"]) .modal-sheet { background:var(--ivory); color:var(--text-main); }
+      html:not([data-theme="light"]) .wazifa-card, html:not([data-theme="light"]) .form-card, html:not([data-theme="light"]) .stat-box, html:not([data-theme="light"]) .bottom-nav, html:not([data-theme="light"]) .tab-btn.active, html:not([data-theme="light"]) .btn-outline-sm, html:not([data-theme="light"]) .filter-pill, html:not([data-theme="light"]) .search-input, html:not([data-theme="light"]) .select-sm, html:not([data-theme="light"]) .form-control {
         background:var(--surface); color:var(--text-main); border-color:var(--border);
       }
-      .wazifa-card.completed { background:linear-gradient(to bottom,#172B21,#14271E); }
-      .card-title,.section-title,.form-label,.stat-num,.tab-btn.active,
-      .card-arabic { color:#E5F4EC; }
-      .card-arabic { background:#101D17; border-color:#30443A; }
-      .form-control,.search-input,.select-sm { background:#111D17; }
-      .form-control:focus { background:#17251E; }
-      .rep-chip { background:#17231E; color:#F0F5F2; border-color:#34463D; }
-      .rep-chip.active { background:var(--emerald-800); color:#FFFFFF; border-color:var(--emerald-800); }
-      #fCustomReps { color:#F0F5F2; background:#111D17; caret-color:#F0F5F2; }
-      .rep-chip:focus-visible, #fCustomReps:focus-visible { outline:2px solid var(--gold-400); outline-offset:2px; }
-      .empty-box { background:#17231E; color:var(--text-muted); }
-      .tab-bar,.bar-fill-wrap,.day-cell { background:#26352D; }
-      .day-cell.lv1 { background:#254B39; color:#E8F5ED; }
-      .day-cell.lv2 { background:#347A59; color:#FFFFFF; }
-      .setting-row { border-bottom-color:#34463D; }
-      .card-footer { border-top-color:#34463D; }
-      .badge-timing { background:#26352D; color:#D2DED7; }
-      .badge-personal { background:#332B18; color:#F0D995; border-color:#6C5728; }
-      .badge-authentic { background:#19372D; color:#C8E9D8; border-color:#315A47; }
-      .reminder-banner { background:linear-gradient(135deg,#332B18,#242316); color:#F4E8C5; }
-      /* Keep inline progress-history rows and headings readable in dark mode. */
+      html:not([data-theme="light"]) .wazifa-card.completed { background:linear-gradient(to bottom,#172B21,#14271E); }
+      html:not([data-theme="light"]) .card-title, html:not([data-theme="light"]) .section-title, html:not([data-theme="light"]) .form-label, html:not([data-theme="light"]) .stat-num, html:not([data-theme="light"]) .tab-btn.active, html:not([data-theme="light"]) .card-arabic { color:#E5F4EC; }
+      html:not([data-theme="light"]) .card-arabic { background:#101D17; border-color:#30443A; }
+      html:not([data-theme="light"]) .form-control, html:not([data-theme="light"]) .search-input, html:not([data-theme="light"]) .select-sm { background:#111D17; }
+      html:not([data-theme="light"]) .form-control:focus { background:#17251E; }
+      html:not([data-theme="light"]) .rep-chip { background:#17231E; color:#F0F5F2; border-color:#34463D; }
+      html:not([data-theme="light"]) .rep-chip.active { background:var(--emerald-800); color:#FFFFFF; border-color:var(--emerald-800); }
+      html:not([data-theme="light"]) #fCustomReps { color:#F0F5F2; background:#111D17; caret-color:#F0F5F2; }
+      html:not([data-theme="light"]) .rep-chip:focus-visible, html:not([data-theme="light"]) #fCustomReps:focus-visible { outline:2px solid var(--gold-400); outline-offset:2px; }
+      html:not([data-theme="light"]) .empty-box { background:#17231E; color:var(--text-muted); }
+      html:not([data-theme="light"]) .tab-bar, html:not([data-theme="light"]) .bar-fill-wrap, html:not([data-theme="light"]) .day-cell { background:#26352D; }
+      html:not([data-theme="light"]) .day-cell.lv1 { background:#254B39; color:#E8F5ED; }
+      html:not([data-theme="light"]) .day-cell.lv2 { background:#347A59; color:#FFFFFF; }
+      html:not([data-theme="light"]) .setting-row { border-bottom-color:#34463D; }
+      html:not([data-theme="light"]) .card-footer { border-top-color:#34463D; }
+      html:not([data-theme="light"]) .badge-timing { background:#26352D; color:#D2DED7; }
+      html:not([data-theme="light"]) .badge-personal { background:#332B18; color:#F0D995; border-color:#6C5728; }
+      html:not([data-theme="light"]) .badge-authentic { background:#19372D; color:#C8E9D8; border-color:#315A47; }
+      html:not([data-theme="light"]) .reminder-banner { background:linear-gradient(135deg,#332B18,#242316); color:#F4E8C5; }
+      html:not([data-theme="light"]) /* Keep inline progress-history rows and headings readable in dark mode. */
       #historyContent h3 { color:#F0F5F2 !important; }
-      #historyContent [style*="background:#F7F5EE"] {
+      html:not([data-theme="light"]) #historyContent [style*="background:#F7F5EE"] {
         background:#1B2B23 !important; color:#F0F5F2 !important;
         border:1px solid #34463D;
       }
-      #historyContent [style*="background:#F7F5EE"] span { color:#C5D4CC !important; }
-      #historyContent [style*="background:var(--success-bg)"] { color:#F0F5F2; }
-      .progress-bar-bg { background:#34463D; }
-      .fav-btn.active { background:#3A211F; }
-      .lang-select option { background:#17231E; color:#F0F5F2; }
-      input,select,textarea { color-scheme:dark; }
+      html:not([data-theme="light"]) #historyContent [style*="background:#F7F5EE"] span { color:#C5D4CC !important; }
+      html:not([data-theme="light"]) #historyContent [style*="background:var(--success-bg)"] { color:#F0F5F2; }
+      html:not([data-theme="light"]) .progress-bar-bg { background:#34463D; }
+      html:not([data-theme="light"]) .fav-btn.active { background:#3A211F; }
+      html:not([data-theme="light"]) .lang-select option { background:#17231E; color:#F0F5F2; }
+      html:not([data-theme="light"]) input, html:not([data-theme="light"]) select, html:not([data-theme="light"]) textarea { color-scheme:dark; }
+    
     }
+    
+      html[data-theme="dark"] {
+        color-scheme: dark;
+        --emerald-950:#06130F; --emerald-900:#0B211A; --emerald-800:#123A2D;
+        --emerald-700:#1C6048; --emerald-600:#28785B; --emerald-100:#19372D;
+        --emerald-50:#122A22; --gold-600:#B58D36; --gold-500:#C8A64B;
+        --gold-400:#E0C36F; --gold-100:#332B18; --ivory:#101915;
+        --surface:#17231E; --text-main:#F0F5F2; --text-muted:#B5C5BD;
+        --border:#34463D; --danger:#FF8A80; --danger-bg:#3A211F;
+        --success:#75D6A0; --success-bg:#173426;
+        --shadow-sm:0 2px 8px rgba(0,0,0,.22);
+        --shadow-md:0 8px 24px rgba(0,0,0,.28);
+        --shadow-lg:0 16px 40px rgba(0,0,0,.42);
+      }
+      html[data-theme="dark"] body { background:#080F0C; color:var(--text-main); }
+      html[data-theme="dark"] .app-shell, html[data-theme="dark"] .modal-sheet { background:var(--ivory); color:var(--text-main); }
+      html[data-theme="dark"] .wazifa-card, html[data-theme="dark"] .form-card, html[data-theme="dark"] .stat-box, html[data-theme="dark"] .bottom-nav, html[data-theme="dark"] .tab-btn.active, html[data-theme="dark"] .btn-outline-sm, html[data-theme="dark"] .filter-pill, html[data-theme="dark"] .search-input, html[data-theme="dark"] .select-sm, html[data-theme="dark"] .form-control {
+        background:var(--surface); color:var(--text-main); border-color:var(--border);
+      }
+      html[data-theme="dark"] .wazifa-card.completed { background:linear-gradient(to bottom,#172B21,#14271E); }
+      html[data-theme="dark"] .card-title, html[data-theme="dark"] .section-title, html[data-theme="dark"] .form-label, html[data-theme="dark"] .stat-num, html[data-theme="dark"] .tab-btn.active, html[data-theme="dark"] .card-arabic { color:#E5F4EC; }
+      html[data-theme="dark"] .card-arabic { background:#101D17; border-color:#30443A; }
+      html[data-theme="dark"] .form-control, html[data-theme="dark"] .search-input, html[data-theme="dark"] .select-sm { background:#111D17; }
+      html[data-theme="dark"] .form-control:focus { background:#17251E; }
+      html[data-theme="dark"] .rep-chip { background:#17231E; color:#F0F5F2; border-color:#34463D; }
+      html[data-theme="dark"] .rep-chip.active { background:var(--emerald-800); color:#FFFFFF; border-color:var(--emerald-800); }
+      html[data-theme="dark"] #fCustomReps { color:#F0F5F2; background:#111D17; caret-color:#F0F5F2; }
+      html[data-theme="dark"] .rep-chip:focus-visible, html[data-theme="dark"] #fCustomReps:focus-visible { outline:2px solid var(--gold-400); outline-offset:2px; }
+      html[data-theme="dark"] .empty-box { background:#17231E; color:var(--text-muted); }
+      html[data-theme="dark"] .tab-bar, html[data-theme="dark"] .bar-fill-wrap, html[data-theme="dark"] .day-cell { background:#26352D; }
+      html[data-theme="dark"] .day-cell.lv1 { background:#254B39; color:#E8F5ED; }
+      html[data-theme="dark"] .day-cell.lv2 { background:#347A59; color:#FFFFFF; }
+      html[data-theme="dark"] .setting-row { border-bottom-color:#34463D; }
+      html[data-theme="dark"] .card-footer { border-top-color:#34463D; }
+      html[data-theme="dark"] .badge-timing { background:#26352D; color:#D2DED7; }
+      html[data-theme="dark"] .badge-personal { background:#332B18; color:#F0D995; border-color:#6C5728; }
+      html[data-theme="dark"] .badge-authentic { background:#19372D; color:#C8E9D8; border-color:#315A47; }
+      html[data-theme="dark"] .reminder-banner { background:linear-gradient(135deg,#332B18,#242316); color:#F4E8C5; }
+      html[data-theme="dark"] /* Keep inline progress-history rows and headings readable in dark mode. */
+      #historyContent h3 { color:#F0F5F2 !important; }
+      html[data-theme="dark"] #historyContent [style*="background:#F7F5EE"] {
+        background:#1B2B23 !important; color:#F0F5F2 !important;
+        border:1px solid #34463D;
+      }
+      html[data-theme="dark"] #historyContent [style*="background:#F7F5EE"] span { color:#C5D4CC !important; }
+      html[data-theme="dark"] #historyContent [style*="background:var(--success-bg)"] { color:#F0F5F2; }
+      html[data-theme="dark"] .progress-bar-bg { background:#34463D; }
+      html[data-theme="dark"] .fav-btn.active { background:#3A211F; }
+      html[data-theme="dark"] .lang-select option { background:#17231E; color:#F0F5F2; }
+      html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea { color-scheme:dark; }
+    
+    
 \n  </style>
 </head>
 <body>
@@ -1353,6 +1411,18 @@
         <div class="form-card">
           <h2 id="setDisplayTitle" style="margin:0;font-size:1.05rem;color:var(--emerald-900);"></h2>
 
+
+          <div class="setting-row">
+            <div>
+              <div style="font-weight:700;font-size:0.88rem;">ایپ کی تھیم</div>
+              <div style="font-size:0.76rem;color:var(--text-muted);">فون کے مطابق یا اپنی پسند کا موڈ منتخب کریں</div>
+            </div>
+            <select id="sThemeMode" class="form-control" style="max-width:160px;">
+              <option value="system">فون کے مطابق</option>
+              <option value="light">ہمیشہ لائٹ</option>
+              <option value="dark">ہمیشہ ڈارک</option>
+            </select>
+          </div>
           <div class="setting-row">
             <div style="font-weight:700;font-size:0.88rem;" id="lblArabicFontSize"></div>
             <div style="display:flex;align-items:center;gap:8px;">
@@ -2273,6 +2343,7 @@
         return {
           settings: {
             lang: 'ur',
+            themeMode: 'system',
             fontSize: 23,
             soundEnabled: true,
             hapticsEnabled: true,
@@ -2307,6 +2378,16 @@
       }
 
       let state = loadState();
+      function applyTheme() {
+        const mode = state.settings.themeMode || 'system';
+        if (mode === 'dark' || mode === 'light') document.documentElement.setAttribute('data-theme', mode);
+        else document.documentElement.removeAttribute('data-theme');
+        document.documentElement.style.colorScheme = mode === 'system' ? 'normal' : mode;
+      }
+      applyTheme();
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => {
+        if ((state.settings.themeMode || 'system') === 'system') applyTheme();
+      });
       let currentView = 'home';
       let currentCategoryFilter = 'all';
       let currentFavFilter = false;
@@ -3047,6 +3128,7 @@
         document.getElementById('sQuietEnabled').checked = !!s.quietHoursEnabled;
         document.getElementById('sQuietStart').value = s.quietStart || '22:30';
         document.getElementById('sQuietEnd').value = s.quietEnd || '04:30';
+        document.getElementById('sThemeMode').value = s.themeMode || 'system';
         document.getElementById('sFontSize').value = s.fontSize || 23;
         document.getElementById('sFontSizeVal').textContent = `${s.fontSize || 23}px`;
         document.getElementById('sSoundEnabled').checked = !!s.soundEnabled;
@@ -3320,6 +3402,11 @@
       });
 
       // Settings listeners
+      document.getElementById('sThemeMode').addEventListener('change', (e) => {
+        state.settings.themeMode = ['system','light','dark'].includes(e.target.value) ? e.target.value : 'system';
+        applyTheme();
+        saveState();
+      });
       document.getElementById('sRemindersEnabled').addEventListener('change', (e) => {
         state.settings.remindersEnabled = e.target.checked;
         saveState();
