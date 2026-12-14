@@ -1504,6 +1504,7 @@
       </div>
       <h2 id="cmTitle" style="margin:0 0 8px 0;font-size:1.15rem;color:var(--emerald-900);"></h2>
       <div id="cmArabic" class="card-arabic"></div>
+      <p id="cmReadingGuide" class="card-translation" style="font-weight:600;color:var(--emerald-700);"></p>
       <p id="cmTranslation" class="card-translation"></p>
       <div id="cmRef" class="card-ref"></div>
       <div id="cmNotes" style="font-size:0.8rem;color:var(--text-muted);background:#F4F1E8;padding:8px 10px;border-radius:8px;margin-bottom:10px;" class="hidden"></div>
@@ -2475,6 +2476,44 @@
         return w.translations[lang] || w.translations.ur || w.translations.en || '';
       }
 
+      // Pronunciation guides are separate from translations and are shown only
+      // when the matching script is selected. Expand only after checking each entry.
+      const READING_GUIDES = {
+        q_rabbana_taqabbal: { hi: 'रब्बना तक़ब्बल मिन्ना, इन्नका अन्तस्समीउल अलीम', en: 'Rabbana taqabbal minna, innaka Antas-Sami‘ul-‘Alim' },
+        q_rabbana_sabr: { hi: 'रब्बना अफ़रिग़ अलैना सब्रन व सब्बित अक़्दामना वन्सुरना अलल क़ौमिल काफ़िरीन', en: 'Rabbana afrigh ‘alayna sabran wa thabbit aqdamana wansurna ‘alal-qawmil-kafirin' },
+        q_rabbana_amanna: { hi: 'रब्बना इन्नना आमन्ना फ़ग़फ़िर लना ज़ुनूबना वक़िना अज़ाबन्नार', en: 'Rabbana innana amanna faghfir lana dhunubana wa qina ‘adhaban-nar' },
+        q_rabbana_la_tuzigh: { hi: 'रब्बना ला तुज़िग़ क़ुलूबना बअ्दा इज़ हदैतना व हब लना मिल्लदुनका रह्मह, इन्नका अन्तल वह्हाब', en: 'Rabbana la tuzigh qulubana ba‘da idh hadaytana wa hab lana min ladunka rahmah, innaka Antal-Wahhab' },
+        q_rabbana_ghfir: { hi: 'रब्बनग़फ़िर लना ज़ुनूबना व इसराफ़ना फ़ी अम्रिना व सब्बित अक़्दामना वन्सुरना अलल क़ौमिल काफ़िरीन', en: 'Rabbana-ghfir lana dhunubana wa israfana fi amrina wa thabbit aqdamana wansurna ‘alal-qawmil-kafirin' },
+        q_rabbana_aghfirli: { hi: 'रब्बनग़फ़िर ली व लिवालिदय्य व लिल-मुमिनीना यौम यक़ूमुल हिसाब', en: 'Rabbana-ghfir li wa liwalidayya wa lil-mu’minina yawma yaqumul-hisab' },
+        q_rabbana_rahma: { hi: 'रब्बना आतिना मिल्लदुनका रह्मतं व हय्यि लना मिन अम्रिना रशदा', en: 'Rabbana atina min ladunka rahmatan wa hayyi’ lana min amrina rashada' },
+        q_rabbana_azwajina: { hi: 'रब्बना हब लना मिन अज़्वाजिना व ज़ुर्रियातिना क़ुर्रत अयुनिव वज्अलना लिल-मुत्तक़ीना इमामा', en: 'Rabbana hab lana min azwajina wa dhurriyyatina qurrata a‘yunin waj‘alna lil-muttaqina imama' },
+        q_rabbana_isrif: { hi: 'रब्बनस्रिफ़ अन्ना अज़ाब जहन्नम, इन्न अज़ाबहा कान ग़राम', en: 'Rabbana-srif ‘anna ‘adhaba jahannam, inna ‘adhabaha kana gharama' },
+        q_rabbi_ishrah: { hi: 'रब्बिश्रह ली सद्री, व यस्सिर ली अम्री, व ह्लुल उक़्दतम मिल्लिसानी, यफ़्क़हू क़ौली', en: 'Rabbi-shrah li sadri, wa yassir li amri, wahlul ‘uqdatan min lisani, yafqahu qawli' },
+        q_la_ilaha_illa_anta: { hi: 'ला इलाहा इल्ला अन्ता सुब्हानका इन्नी कुंतु मिनज़्ज़ालिमीन', en: 'La ilaha illa Anta, subhanaka inni kuntu minaz-zalimin' },
+        q_rabbi_faqir: { hi: 'रब्बि इन्नी लिमा अन्ज़ल्ता इलय्या मिन ख़ैरिन फ़क़ीर', en: 'Rabbi inni lima anzalta ilayya min khayrin faqir' },
+        q_rabbana_waj_alna: { hi: 'रब्बना वज्अलना मुस्लिमैनि लका व मिन ज़ुर्रियतिना उम्मतम मुस्लिमतल लका', en: 'Rabbana waj‘alna muslimayni laka wa min dhurriyyatina ummatan muslimatan laka' },
+        q_rabbana_la_tuakhidhna: { hi: 'रब्बना ला तुआख़िज़ना इन नसीना अव अख़्तअना', en: 'Rabbana la tu’akhidhna in nasina aw akhta’na' },
+        q_rabbana_zalamna: { hi: 'रब्बना ज़लम्ना अनफ़ुसना व इल्लम तग़फ़िर लना व तरहम्ना लनकूनन्न मिनल ख़ासिरीन', en: 'Rabbana zalamna anfusana wa illam taghfir lana wa tarhamna lanakunanna minal-khasirin' },
+        q_rabbi_j_alni: { hi: 'रब्बिज्अल्नी मुक़ीमस्सलाति व मिन ज़ुर्रियती', en: 'Rabbi-j‘alni muqimas-salati wa min dhurriyyati' },
+        q_rabbi_zidni: { hi: 'रब्बि ज़िद्नी इल्मा', en: 'Rabbi zidni ‘ilma' },
+        q_rabbi_anni: { hi: 'रब्बि अन्नी मस्सनियद-दुर्रु व अन्ता अरहमुर-राहिमीन', en: 'Rabbi anni massaniyad-durru wa Anta arhamur-rahimin' },
+        q_rabbi_la_tadharni: { hi: 'रब्बि ला तज़रनी फ़र्दं व अन्ता ख़ैरुल वारिसीन', en: 'Rabbi la tadharni fardan wa Anta khayrul-warithin' },
+        q_rabbi_hab: { hi: 'रब्बि हब ली हुक्मं व अल्हिक़्नी बिस्सालिहीन', en: 'Rabbi hab li hukman wa alhiqni bis-salihin' },
+        q_rabbi_awzi: { hi: 'रब्बि औज़िअ्नी अन अश्कुर नि‘मतकल्लती अनअम्ता अलय्य', en: 'Rabbi awzi‘ni an ashkura ni‘matakallati an‘amta ‘alayya' },
+        q_rabbi_zalamtu: { hi: 'रब्बि इन्नी ज़लम्तु नफ़्सी फ़ग़फ़िर ली', en: 'Rabbi inni zalamtu nafsi faghfir li' },
+        q_rabbana_ighfir: { hi: 'रब्बनग़फ़िर लना व लि-इख़्वानिनल्लज़ीना सबक़ूना बिल-ईमान', en: 'Rabbana-ghfir lana wa li-ikhwanina alladhina sabaquna bil-iman' },
+        q_rabbana_atmim: { hi: 'रब्बना अत्मिम लना नूरना वग़फ़िर लना', en: 'Rabbana atmim lana nurana waghfir lana' }
+      };
+
+      function getWazifaReadingGuide(w) {
+        const guide = READING_GUIDES[w.id];
+        if (!guide) return '';
+        const lang = state.settings.lang || 'ur';
+        if (lang === 'hi') return 'उच्चारण: ' + guide.hi;
+        if (lang === 'en') return 'Pronunciation: ' + guide.en;
+        return '';
+      }
+
       function getTodayLog(dateKey) {
         const k = dateKey || getTodayKey();
         if (!state.dailyLogs[k]) {
@@ -2710,6 +2749,7 @@
             </button>
           </div>
           <div class="card-arabic" data-open="${w.id}">${escapeHtml(w.arabic)}</div>
+          ${getWazifaReadingGuide(w) ? `<p class="card-translation" style="font-weight:600;color:var(--emerald-700);">${escapeHtml(getWazifaReadingGuide(w))}</p>` : ''}
           ${trans ? `<p class="card-translation">${escapeHtml(trans)}</p>` : ''}
           <div class="card-ref">${refDisplay}</div>
           <div class="card-footer">
@@ -2761,6 +2801,10 @@
 
         document.getElementById('cmTitle').textContent = getWazifaName(w);
         document.getElementById('cmArabic').textContent = w.arabic;
+        const readingGuide = getWazifaReadingGuide(w);
+        const readingEl = document.getElementById('cmReadingGuide');
+        readingEl.textContent = readingGuide;
+        readingEl.classList.toggle('hidden', !readingGuide);
         document.getElementById('cmTranslation').textContent = getWazifaTranslation(w);
         document.getElementById('cmRef').textContent = w.reference ? `📖 ${w.reference}` : `📝 ${tr.noRefNote}`;
 
