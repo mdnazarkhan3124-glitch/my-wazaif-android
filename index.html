@@ -1150,26 +1150,6 @@
         </div>
       </div>
 
-      <!-- Hero Daily Progress Card -->
-      <div class="hero-summary">
-        <div class="hero-stats">
-          <div class="hero-date" id="heroDateDisplay"></div>
-          <div class="hero-headline" id="heroGreeting"></div>
-          <div class="hero-pills">
-            <span class="hero-pill" id="heroCompletedPill">0 / 0</span>
-            <span class="hero-pill" id="heroRepsPill">0</span>
-          </div>
-        </div>
-        <div class="ring-wrap">
-          <svg width="72" height="72" viewBox="0 0 72 72">
-            <circle cx="36" cy="36" r="30" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="6"/>
-            <circle id="heroRingProgress" cx="36" cy="36" r="30" fill="none" stroke="#DFBC5B" stroke-width="6"
-              stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="188.5"
-              transform="rotate(-90 36 36)"/>
-          </svg>
-          <div class="ring-center" id="heroPctText">0%</div>
-        </div>
-      </div>
     </header>
 
     <!-- Main Content -->
@@ -2694,30 +2674,6 @@
 
         document.getElementById('appTitle').textContent = tr.title;
         document.getElementById('appSubtitle').textContent = tr.subtitle;
-        document.getElementById('heroGreeting').textContent = tr.greeting;
-
-        try {
-          const localeMap = { ur: 'ur-PK', ar: 'ar-SA', hi: 'hi-IN', en: 'en-US' };
-          document.getElementById('heroDateDisplay').textContent = new Date().toLocaleDateString(localeMap[lang] || 'en-US', {
-            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
-          });
-        } catch (e) {
-          document.getElementById('heroDateDisplay').textContent = getTodayKey();
-        }
-
-        const total = state.wazaif.length;
-        const doneCount = state.wazaif.filter(w => isCompletedFor(w)).length;
-        const todayLog = getTodayLog();
-        const totalRepsToday = Object.values(todayLog.counts).reduce((a, b) => a + (b || 0), 0);
-        const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
-
-        document.getElementById('heroCompletedPill').textContent = `${doneCount} / ${total} ${tr.completedOf}`;
-        document.getElementById('heroRepsPill').textContent = `${totalRepsToday} ${tr.repsToday}`;
-        document.getElementById('heroPctText').textContent = `${pct}%`;
-
-        const circ = 188.5;
-        document.getElementById('heroRingProgress').setAttribute('stroke-dashoffset', String(circ - (circ * pct) / 100));
-
         // Nav Labels
         document.getElementById('navHomeLbl').textContent = tr.navHome;
         document.getElementById('navExploreLbl').textContent = tr.navExplore;
