@@ -1438,14 +1438,10 @@
       <button class="nav-add-btn" data-view="add" id="navAdd" aria-label="Add Wazifa">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
       </button>
-      <button class="nav-item" data-view="progress" id="navProgress">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
-        <span id="navProgressLbl"></span>
-      </button>
-      <button class="nav-item" data-view="settings" id="navSettings">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <span id="navSettingsLbl"></span>
-      </button>
+      <button class="nav-item" data-view="explore" data-category="allahumma_collection" id="navAllahumma"><span>🤲</span><span>چہل اللّٰہم</span></button>
+      <button class="nav-item" data-view="explore" data-category="durood_sharif" id="navChehlDurood"><span>ﷺ</span><span>چہل درود</span></button>
+      <button class="nav-item" data-view="explore" data-category="masnoon_duas" id="navMasnoon"><span>📖</span><span>مسنون دعائیں</span></button>
+      <button class="nav-item" data-view="explore" data-category="morning_evening" id="navMorningEvening"><span>🌅</span><span>صبح و شام</span></button>
     </nav>
   </div>
 
@@ -3118,7 +3114,10 @@
         document.getElementById(`view-${viewName}`).classList.add('active');
 
         document.querySelectorAll('.nav-item').forEach(n => {
-          n.classList.toggle('active', n.dataset.view === viewName);
+          const active = n.dataset.category
+            ? viewName === 'explore' && n.dataset.category === currentCategoryFilter
+            : n.dataset.view === viewName;
+          n.classList.toggle('active', active);
         });
         renderAll();
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3206,8 +3205,14 @@
       // Bottom Nav & Header Actions
       document.querySelectorAll('.nav-item, .nav-add-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          if (btn.dataset.view === 'add') {
-            resetAddForm();
+          if (btn.dataset.view === 'add') resetAddForm();
+          if (btn.dataset.category) {
+            currentCategoryFilter = btn.dataset.category;
+            currentFavFilter = false;
+            document.getElementById('searchInput').value = '';
+            document.getElementById('timingFilter').value = 'all';
+          } else if (btn.dataset.view === 'explore') {
+            currentCategoryFilter = 'all';
           }
           switchView(btn.dataset.view);
         });
