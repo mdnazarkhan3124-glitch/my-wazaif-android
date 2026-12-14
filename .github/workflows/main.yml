@@ -98,6 +98,9 @@ jobs:
           <resources><color name="ic_launcher_background">#EFFAFF</color></resources>
           XML
 
+      - name: Copy latest app source into web assets
+        run: cp index.html www/index.html
+
       - name: Sync Android
         run: npx cap sync android
 
