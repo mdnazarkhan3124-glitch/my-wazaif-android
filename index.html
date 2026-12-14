@@ -1507,6 +1507,7 @@
       <p id="cmTranslation" class="card-translation"></p>
       <div id="cmRef" class="card-ref"></div>
       <div id="cmNotes" style="font-size:0.8rem;color:var(--text-muted);background:#F4F1E8;padding:8px 10px;border-radius:8px;margin-bottom:10px;" class="hidden"></div>
+      <div id="cmSourceGuide" style="font-size:0.78rem;color:var(--text-muted);background:#EEF5F1;border:1px solid #D6E7DE;padding:9px 11px;border-radius:8px;margin-bottom:12px;line-height:1.7;"><strong>علمی ماخذ و تحقیق:</strong> دعاؤں کے مجموعے کی تدوین میں دارالافتاء دارالعلوم دیوبند کے تجویز کردہ مراجع—مناجاتِ مقبول، اعمالِ قرآنی، الحزب الاعظم، مومن کا ہتھیار، بیان الدعاء، پرنور دعائیں اور معارف الحدیث (جلد پنجم)—کو بنیاد بنایا جائے گا۔ ہر دعا کا اصل قرآنی/حدیثی حوالہ الگ درج ہوگا؛ کتاب میں نقل ہونا حدیث کے صحیح ہونے کی خودکار دلیل نہیں۔ فوائد و فضائل صرف معتبر نسبت اور واضح حوالہ کے ساتھ درج ہوں گے۔</div>
 
       <div class="counter-stage">
         <button id="cmPlusBtn" class="tasbeeh-ring-btn">
@@ -2750,11 +2751,14 @@
 
         const notesEl = document.getElementById('cmNotes');
         if (w.notes) {
-          notesEl.textContent = w.notes;
+          notesEl.textContent = 'دعا کا موقع/فائدہ: ' + w.notes;
           notesEl.classList.remove('hidden');
         } else {
           notesEl.classList.add('hidden');
         }
+        // Source guide is intentionally separate from the individual hadith grade:
+        // each narration must be checked against its own original source and chain.
+        document.getElementById('cmSourceGuide').classList.remove('hidden');
 
         const badgesEl = document.getElementById('cmBadges');
         badgesEl.innerHTML = `
