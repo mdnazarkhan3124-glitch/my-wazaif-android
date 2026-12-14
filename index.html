@@ -843,6 +843,18 @@
     .day-cell.lv3 { background: var(--emerald-800); color: var(--gold-400); border-color: var(--gold-500); }
     .day-cell.today { outline: 2px solid var(--gold-500); }
 
+
+    /* Ensure settings labels remain visible in Android WebView */
+    #view-settings .setting-row > div,
+    #view-settings .setting-row > div > div,
+    #view-settings label:not(.switch),
+    #view-settings h2,
+    #view-settings p { color: var(--emerald-900) !important; }
+    #view-settings .setting-row { min-height:58px; align-items:center; }
+    #view-settings .setting-row > div { flex:1; min-width:0; line-height:1.65; }
+    #view-settings input[type="time"], #view-settings select.form-control { color:var(--emerald-900) !important; background:#fff !important; min-height:48px; }
+    #view-settings .form-card { gap:12px; }
+
     /* Settings & Toggle Switch */
     .setting-row {
       display: flex;
