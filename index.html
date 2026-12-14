@@ -2471,7 +2471,8 @@
             quietStart: '22:30',
             quietEnd: '04:30'
           },
-          wazaif: [],
+          // Keep only the bundled morning/evening adhkar in addition to personal entries.
+          wazaif: STARTER_WAZAIF.filter(w => ['morning','evening','after_fajr','after_maghrib'].includes(w.timing) || (Array.isArray(w.timingsExtra) && w.timingsExtra.some(x => ['morning','evening','after_fajr','after_maghrib'].includes(x)))),
           dailyLogs: {},
           lastNotified: {}
         };
@@ -2521,7 +2522,7 @@
 
       let state = loadState();
       // Keep only user-created personal entries; never discard those entries.
-      state.wazaif = state.wazaif.filter(w => w && (w.isCustom || w.category === 'personal_wazaif' || w.authenticity === 'personal'));
+      state.wazaif = state.wazaif.filter(w => w && (w.isCustom || w.category === 'personal_wazaif' || w.authenticity === 'personal' || ['morning','evening','after_fajr','after_maghrib'].includes(w.timing) || (Array.isArray(w.timingsExtra) && w.timingsExtra.some(x => ['morning','evening','after_fajr','after_maghrib'].includes(x)))));
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       function applyTheme() {
         const mode = state.settings.themeMode || 'system';
@@ -3072,7 +3073,7 @@
         const personalItems = state.wazaif.filter(w => w && (w.isCustom || w.category === 'personal_wazaif' || w.authenticity === 'personal'));
         const wantedTimes = currentView === 'morning' ? ['morning','after_fajr'] : currentView === 'evening' ? ['evening','after_maghrib'] : null;
         const items = wantedTimes
-          ? personalItems.filter(w => wantedTimes.includes(w.timing) || (Array.isArray(w.timingsExtra) && w.timingsExtra.some(x => wantedTimes.includes(x))))
+          ? state.wazaif.filter(w => w && (wantedTimes.includes(w.timing) || (Array.isArray(w.timingsExtra) && w.timingsExtra.some(x => wantedTimes.includes(x)))))
           : personalItems;
         container.innerHTML = '';
         const block = document.createElement('div');
