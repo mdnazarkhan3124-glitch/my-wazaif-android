@@ -2489,7 +2489,27 @@
           const def = defaultState();
           return {
             settings: Object.assign({}, def.settings, parsed.settings || {}),
-            wazaif: (() => { const existing = Array.isArray(parsed.wazaif) && parsed.wazaif.length ? parsed.wazaif : []; const known = new Set(existing.map(w => w.id)); return existing.concat(def.wazaif.filter(w => !known.has(w.id))); })(),
+            wazaif: (() => {
+              const existing = Array.isArray(parsed.wazaif) ? parsed.wazaif : [];
+              const defaultsById = new Map(def.wazaif.map(w => [w.id, w]));
+              const known = new Set(existing.map(w => w && w.id).filter(Boolean));
+              const migrated = existing.map(w => {
+                const d = defaultsById.get(w && w.id);
+                if (!d) return w;
+                return Object.assign({}, d, w, {
+                  name: (typeof w.name === 'string' && w.name.trim()) ? d.name : (w.name || d.name),
+                  translations: Object.assign({}, d.translations || {}, w.translations || {}),
+                  timing: w.timing || d.timing,
+                  timingsExtra: Array.isArray(w.timingsExtra) && w.timingsExtra.length ? w.timingsExtra : (d.timingsExtra || []),
+                  category: w.category || d.category,
+                  reference: w.reference || d.reference,
+                  sourceType: w.sourceType || d.sourceType,
+                  narratorName: w.narratorName || d.narratorName,
+                  hadithGrade: w.hadithGrade || d.hadithGrade
+                });
+              });
+              return migrated.concat(def.wazaif.filter(w => !known.has(w.id)));
+            })(),
             dailyLogs: parsed.dailyLogs && typeof parsed.dailyLogs === 'object' ? parsed.dailyLogs : {},
             lastNotified: parsed.lastNotified && typeof parsed.lastNotified === 'object' ? parsed.lastNotified : {}
           };
