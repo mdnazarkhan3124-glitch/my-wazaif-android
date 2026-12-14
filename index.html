@@ -1189,7 +1189,15 @@
       html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea { color-scheme:dark; }
     
     
-\n  </style>
+\n  
+      /* Personal-wazaif-only edition */
+      #view-home, #view-explore, #view-progress, #view-settings { display:none !important; }
+      #view-personal { display:block !important; }
+      #view-add { display:none; }
+      #view-add.active { display:block !important; }
+      .bottom-nav, .side-menu, .menu-overlay { display:none !important; }
+      .top-nav, .header-actions, #menuOpenBtn, #langSwitcher { display:none !important; }
+    </style>
 </head>
 <body>
   <div class="app-shell">
@@ -1267,10 +1275,10 @@
       </div>
 
       <!-- VIEW 1: HOME DASHBOARD -->
-      <section id="view-home" class="view-pane active"></section>
+      <section id="view-home" class="view-pane"></section>
 
       <!-- PERSONAL WAZAIF -->
-      <section id="view-personal" class="view-pane"></section>
+      <section id="view-personal" class="view-pane active"></section>
 
       <!-- VIEW 2: EXPLORE / SEARCH & CATEGORIES -->
       <section id="view-explore" class="view-pane">
@@ -2456,27 +2464,7 @@
             quietStart: '22:30',
             quietEnd: '04:30'
           },
-          wazaif: JSON.parse(JSON.stringify(STARTER_WAZAIF.concat(EXTRA_WAZAIF.map(x => ({
-            id: x.id,
-            name: { ur: x.name, hi: x.name, en: x.name, ar: x.name },
-            arabic: x.arabic,
-            translations: { ur: x.ur || '', hi: x.hi || '', en: x.en || '' },
-            sourceType: x.sourceType || 'unverified',
-            reference: x.ref || '',
-            narratorName: x.narratorName || '',
-            hadithGrade: x.hadithGrade || '',
-            targetCount: x.count || 1,
-            timing: x.time || 'anytime',
-            timingsExtra: Array.isArray(x.timingsExtra) ? x.timingsExtra : [],
-            category: x.cat || 'quranic_duas',
-            authenticity: x.sourceType === 'quran' || (x.hadithGrade && x.hadithGrade.includes('صحیح')) ? 'authentic' : 'unverified',
-            notes: x.notes || '',
-            isFavorite: false,
-            isCustom: false,
-            reminderEnabled: false,
-            reminderTime: '06:00'
-          }))))),
-          dailyLogs: {},
+          wazaif: [],          dailyLogs: {},
           lastNotified: {}
         };
       }
@@ -2524,6 +2512,9 @@
       }
 
       let state = loadState();
+      // Keep only user-created personal entries; never discard those entries.
+      state.wazaif = state.wazaif.filter(w => w && (w.isCustom || w.category === 'personal_wazaif' || w.authenticity === 'personal'));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       function applyTheme() {
         const mode = state.settings.themeMode || 'system';
         if (mode === 'dark' || mode === 'light') document.documentElement.setAttribute('data-theme', mode);
@@ -2534,7 +2525,7 @@
       window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => {
         if ((state.settings.themeMode || 'system') === 'system') applyTheme();
       });
-      let currentView = 'home';
+      let currentView = 'personal';
       let currentCategoryFilter = 'all';
       let currentCollectionFilter = 'all';
       let currentFavFilter = false;
@@ -3081,6 +3072,13 @@
         }
         block.appendChild(list);
         container.appendChild(block);
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'btn-primary';
+        addBtn.textContent = '＋ نیا ذاتی وظیفہ شامل کریں';
+        addBtn.style.cssText = 'display:block;width:100%;margin:14px 0 4px;padding:13px;border:0;border-radius:12px;font-weight:700;cursor:pointer;';
+        addBtn.addEventListener('click', () => { resetAddForm(); switchView('add'); });
+        container.appendChild(addBtn);
       }
 
       // Normalize Arabic text for forgiving search (strip harakat)
@@ -3560,7 +3558,7 @@
 
       document.getElementById('cancelEditBtn').addEventListener('click', () => {
         resetAddForm();
-        switchView('home');
+        switchView('personal');
       });
 
       document.getElementById('wazifaForm').addEventListener('submit', (e) => {
