@@ -1660,7 +1660,8 @@
             durood_sharif: 'درود شریف',
             tasbeehat: 'تسبیحات',
             protection_duas: 'حفاظت کی دعائیں',
-            personal_wazaif: 'ذاتی وظائف'
+            personal_wazaif: 'ذاتی وظائف',
+            allahumma_collection: 'چہل اللّٰہم'
           },
           timings: {
             morning: 'صبح',
@@ -1782,7 +1783,8 @@
             durood_sharif: 'الصلاة على النبي ﷺ',
             tasbeehat: 'التسبيحات',
             protection_duas: 'أدعية التحصين',
-            personal_wazaif: 'أوراد شخصية'
+            personal_wazaif: 'أوراد شخصية',
+            allahumma_collection: 'أدعية اللهم'
           },
           timings: {
             morning: 'الصباح',
@@ -1904,7 +1906,8 @@
             durood_sharif: 'दुरूद शरीफ़',
             tasbeehat: 'तसबीहात',
             protection_duas: 'हिफ़ाज़त की दुआएं',
-            personal_wazaif: 'निजी वज़ाइफ़'
+            personal_wazaif: 'निजी वज़ाइफ़',
+            allahumma_collection: 'अल्लाहुम्मा की दुआएं'
           },
           timings: {
             morning: 'सुबह',
@@ -2026,7 +2029,8 @@
             durood_sharif: 'Durood Sharif',
             tasbeehat: 'Tasbeehat',
             protection_duas: 'Protection Duas',
-            personal_wazaif: 'Personal Wazaif'
+            personal_wazaif: 'Personal Wazaif',
+            allahumma_collection: 'Allahumma Duas'
           },
           timings: {
             morning: 'Morning',
@@ -2331,6 +2335,35 @@
         }
       ];
 
+
+      const EXTRA_WAZAIF = [
+        {id:'q_rabbana_taqabbal',name:'رَبَّنَا تَقَبَّلْ مِنَّا',arabic:'رَبَّنَا تَقَبَّلْ مِنَّا ۖ إِنَّكَ أَنْتَ السَّمِيعُ الْعَلِيمُ',ur:'اے ہمارے رب! ہم سے قبول فرما، بے شک تو خوب سننے والا، خوب جاننے والا ہے۔',hi:'ऐ हमारे रब! हमसे क़बूल फ़रमा, बेशक तू सुनने और जानने वाला है।',en:'Our Lord, accept this from us. You are the All-Hearing, All-Knowing.',ref:'Surah Al-Baqarah 2:127'},
+        {id:'q_rabbana_sabr',name:'رَبَّنَا أَفْرِغْ عَلَيْنَا صَبْرًا',arabic:'رَبَّنَا أَفْرِغْ عَلَيْنَا صَبْرًا وَثَبِّتْ أَقْدَامَنَا وَانْصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ',ur:'اے ہمارے رب! ہم پر صبر انڈیل دے، ہمارے قدم جما دے اور ہماری مدد فرما۔',hi:'ऐ हमारे रब! हम पर सब्र उँडेल दे, हमारे क़दम जमा दे और हमारी मदद फ़रमा।',en:'Our Lord, pour patience upon us, make our steps firm, and help us.',ref:'Surah Al-Baqarah 2:250'},
+        {id:'q_rabbana_amanna',name:'رَبَّنَا إِنَّنَا آمَنَّا',arabic:'رَبَّنَا إِنَّنَا آمَنَّا فَاغْفِرْ لَنَا ذُنُوبَنَا وَقِنَا عَذَابَ النَّارِ',ur:'اے ہمارے رب! ہم ایمان لائے، ہمارے گناہ بخش دے اور ہمیں آگ کے عذاب سے بچا۔',hi:'ऐ हमारे रब! हम ईमान लाए, हमारे गुनाह माफ़ कर और हमें आग के अज़ाब से बचा।',en:'Our Lord, we have believed, so forgive our sins and protect us from the Fire.',ref:'Surah Aal-e-Imran 3:16'},
+        {id:'q_rabbana_la_tuzigh',name:'رَبَّنَا لَا تُزِغْ قُلُوبَنَا',arabic:'رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً ۚ إِنَّكَ أَنْتَ الْوَهَّابُ',ur:'اے ہمارے رب! ہدایت دینے کے بعد ہمارے دل ٹیڑھے نہ کر اور ہمیں اپنے پاس سے رحمت عطا فرما۔',hi:'ऐ हमारे रब! हिदायत देने के बाद हमारे दिल टेढ़े न कर और हमें अपनी रहमत अता फ़रमा।',en:'Our Lord, do not let our hearts deviate after You have guided us; grant us mercy.',ref:'Surah Aal-e-Imran 3:8'},
+        {id:'q_rabbana_ghfir',name:'رَبَّنَا اغْفِرْ لَنَا ذُنُوبَنَا',arabic:'رَبَّنَا اغْفِرْ لَنَا ذُنُوبَنَا وَإِسْرَافَنَا فِي أَمْرِنَا وَثَبِّتْ أَقْدَامَنَا وَانْصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ',ur:'اے ہمارے رب! ہمارے گناہ اور زیادتیاں معاف فرما، ہمارے قدم جما دے اور ہماری مدد فرما۔',hi:'ऐ हमारे रब! हमारे गुनाह और ज़्यादतियाँ माफ़ कर, हमारे क़दम जमा दे और हमारी मदद फ़रमा।',en:'Our Lord, forgive our sins and excesses, make our steps firm, and help us.',ref:'Surah Aal-e-Imran 3:147'},
+        {id:'q_rabbana_aghfirli',name:'رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ',arabic:'رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ',ur:'اے ہمارے رب! مجھے، میرے والدین کو اور سب ایمان والوں کو حساب کے دن بخش دے۔',hi:'ऐ हमारे रब! मुझे, मेरे माता-पिता और सभी ईमान वालों को हिसाब के दिन माफ़ फ़रमा।',en:'Our Lord, forgive me, my parents, and the believers on the Day of Account.',ref:'Surah Ibrahim 14:41'},
+        {id:'q_rabbana_rahma',name:'رَبَّنَا آتِنَا مِنْ لَدُنْكَ رَحْمَةً',arabic:'رَبَّنَا آتِنَا مِنْ لَدُنْكَ رَحْمَةً وَهَيِّئْ لَنَا مِنْ أَمْرِنَا رَشَدًا',ur:'اے ہمارے رب! ہمیں اپنے پاس سے رحمت عطا فرما اور ہمارے معاملے میں بھلائی کا راستہ آسان فرما۔',hi:'ऐ हमारे रब! हमें अपनी तरफ़ से रहमत दे और हमारे मामले में भलाई का रास्ता आसान कर।',en:'Our Lord, grant us mercy from Yourself and guide us rightly through our affair.',ref:'Surah Al-Kahf 18:10'},
+        {id:'q_rabbana_family',name:'رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا',arabic:'رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا',ur:'اے ہمارے رب! ہمیں ہماری اولاد اور اہلِ خانہ سے آنکھوں کی ٹھنڈک عطا فرما اور ہمیں پرہیزگاروں کا پیشوا بنا۔',hi:'ऐ हमारे रब! हमें हमारे परिवार से आँखों की ठंडक दे और हमें परहेज़गारों का अगुवा बना।',en:'Our Lord, grant us comfort in our families and make us an example for the righteous.',ref:'Surah Al-Furqan 25:74'},
+        {id:'q_rabbana_hardship',name:'رَبِّ اغْفِرْ وَارْحَمْ',arabic:'رَبِّ اغْفِرْ وَارْحَمْ وَأَنْتَ خَيْرُ الرَّاحِمِينَ',ur:'اے میرے رب! بخش دے اور رحم فرما، اور تو سب رحم کرنے والوں سے بہتر ہے۔',hi:'ऐ मेरे रब! माफ़ कर और रहम फ़रमा, तू सबसे बेहतर रहम करने वाला है।',en:'My Lord, forgive and have mercy; You are the best of those who show mercy.',ref:'Surah Al-Muminun 23:118'},
+        {id:'q_rabbana_hell',name:'رَبَّنَا اصْرِفْ عَنَّا عَذَابَ جَهَنَّمَ',arabic:'رَبَّنَا اصْرِفْ عَنَّا عَذَابَ جَهَنَّمَ ۖ إِنَّ عَذَابَهَا كَانَ غَرَامًا',ur:'اے ہمارے رب! ہم سے جہنم کا عذاب پھیر دے، بے شک اس کا عذاب چمٹ جانے والا ہے۔',hi:'ऐ हमारे रब! हमसे जहन्नम का अज़ाब दूर कर, बेशक उसका अज़ाब चिपक जाने वाला है।',en:'Our Lord, avert from us the punishment of Hell.',ref:'Surah Al-Furqan 25:65'},
+        {id:'q_rabbi_shrahli',name:'رَبِّ اشْرَحْ لِي صَدْرِي',arabic:'رَبِّ اشْرَحْ لِي صَدْرِي ۝ وَيَسِّرْ لِي أَمْرِي ۝ وَاحْلُلْ عُقْدَةً مِنْ لِسَانِي ۝ يَفْقَهُوا قَوْلِي',ur:'اے میرے رب! میرا سینہ کھول دے، میرا کام آسان فرما اور میری زبان کی گرہ کھول دے تاکہ لوگ میری بات سمجھیں۔',hi:'ऐ मेरे रब! मेरा सीना खोल दे, मेरा काम आसान कर और मेरी ज़बान की गिरह खोल दे।',en:'My Lord, expand my chest, ease my task, and untie the knot from my tongue.',ref:'Surah Taha 20:25-28'},
+        {id:'q_yunus',name:'لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ',arabic:'لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ',ur:'تیرے سوا کوئی معبود نہیں، تو پاک ہے، بے شک میں ہی قصورواروں میں سے تھا۔',hi:'तेरे सिवा कोई माबूद नहीं, तू पाक है, बेशक मैं ही ग़लती करने वालों में था।',en:'There is no deity except You; glory be to You. I was among the wrongdoers.',ref:'Surah Al-Anbiya 21:87'},
+        {id:'q_rabbi_need',name:'رَبِّ إِنِّي لِمَا أَنْزَلْتَ',arabic:'رَبِّ إِنِّي لِمَا أَنْزَلْتَ إِلَيَّ مِنْ خَيْرٍ فَقِيرٌ',ur:'اے میرے رب! جو بھلائی بھی تو میری طرف نازل فرمائے، میں اس کا محتاج ہوں۔',hi:'ऐ मेरे रब! जो भी भलाई तू मेरी तरफ़ भेजे, मैं उसका मोहताज हूँ।',en:'My Lord, I am truly in need of whatever good You send down to me.',ref:'Surah Al-Qasas 28:24'},
+        {id:'m_mulk',name:'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ',arabic:'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ',ur:'ہم نے صبح کی اور ساری بادشاہی اللہ ہی کی ہے، تمام تعریف اللہ کے لیے ہے۔ اس کے سوا کوئی معبود نہیں، وہ اکیلا ہے۔',hi:'हमने सुबह की और सारी बादशाहत अल्लाह की है। सारी तारीफ़ उसी के लिए है।',en:'We have entered the morning and all dominion belongs to Allah. Praise is for Allah; none is worthy of worship but Him alone.',ref:'Sahih Muslim 4/2088; Hisn al-Muslim 77',time:'morning',cat:'morning_evening'},
+        {id:'m_afini',name:'اللَّهُمَّ عَافِنِي فِي بَدَنِي',arabic:'اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ',ur:'اے اللہ! میرے جسم، سماعت اور بینائی میں مجھے عافیت عطا فرما۔',hi:'ऐ अल्लाह! मेरे शरीर, सुनने और देखने में मुझे आफ़ियत दे।',en:'O Allah, grant well-being to my body, hearing and sight.',ref:'Sunan Abi Dawud 5090; Hisn al-Muslim 82',time:'morning',cat:'morning_evening'},
+        {id:'m_bikalimat',name:'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ',arabic:'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',ur:'میں اللہ کے کامل کلمات کے ذریعے اس کی مخلوق کے شر سے پناہ مانگتا ہوں۔',hi:'मैं अल्लाह के मुकम्मल कलिमात के ज़रिये उसकी मख़लूक़ के शर से पनाह माँगता हूँ।',en:'I seek refuge in the perfect words of Allah from the evil of what He has created.',ref:'Sahih Muslim 2708; Hisn al-Muslim 97',time:'evening',cat:'protection_duas',count:3},
+        {id:'i_astaghfirullah',name:'أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ',arabic:'أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ',ur:'میں اللہ سے بخشش مانگتا ہوں اور اسی کی طرف توبہ کرتا ہوں۔',hi:'मैं अल्लाह से माफ़ी माँगता हूँ और उसी की तरफ़ तौबा करता हूँ।',en:'I seek the forgiveness of Allah and repent to Him.',ref:'Sahih al-Bukhari 6307; Sahih Muslim 2702',count:100,cat:'istighfar'},
+        {id:'i_after_salah',name:'أَسْتَغْفِرُ اللَّهَ',arabic:'أَسْتَغْفِرُ اللَّهَ',ur:'میں اللہ سے بخشش مانگتا ہوں۔',hi:'मैं अल्लाह से माफ़ी माँगता हूँ।',en:'I seek forgiveness from Allah.',ref:'Sahih Muslim 591 (3 times after obligatory prayer)',count:3,time:'after_salah',cat:'istighfar'},
+        {id:'s_waking',name:'نیند سے بیدار ہونے کی دعا',arabic:'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ',ur:'تمام تعریف اللہ کے لیے ہے جس نے ہمیں نیند کے بعد زندگی دی، اور اسی کی طرف دوبارہ اٹھنا ہے۔',hi:'तारीफ़ अल्लाह के लिए है जिसने हमें नींद के बाद ज़िंदगी दी और उसी की तरफ़ लौटना है।',en:'Praise is to Allah who gave us life after causing us to die, and to Him is the resurrection.',ref:'Sahih al-Bukhari 6312',time:'morning',cat:'masnoon_duas'},
+        {id:'s_leave_home',name:'گھر سے نکلنے کی دعا',arabic:'بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',ur:'اللہ کے نام سے، میں نے اللہ پر بھروسا کیا، اور نیکی کی طاقت اللہ ہی کی مدد سے ہے۔',hi:'अल्लाह के नाम से, मैंने अल्लाह पर भरोसा किया; ताक़त अल्लाह ही से है।',en:'In the name of Allah; I place my trust in Allah. There is no power except through Allah.',ref:'Sunan Abi Dawud 5095; Jami at-Tirmidhi 3426',cat:'masnoon_duas'},
+        {id:'s_enter_masjid',name:'مسجد میں داخل ہونے کی دعا',arabic:'اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ',ur:'اے اللہ! میرے لیے اپنی رحمت کے دروازے کھول دے۔',hi:'ऐ अल्लाह! मेरे लिए अपनी रहमत के दरवाज़े खोल दे।',en:'O Allah, open for me the gates of Your mercy.',ref:'Sahih Muslim 713',cat:'masnoon_duas'},
+        {id:'s_leave_masjid',name:'مسجد سے نکلنے کی دعا',arabic:'اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ',ur:'اے اللہ! میں تجھ سے تیرے فضل کا سوال کرتا ہوں۔',hi:'ऐ अल्लाह! मैं तुझसे तेरे फ़ज़्ल का सवाल करता हूँ।',en:'O Allah, I ask You for Your bounty.',ref:'Sahih Muslim 713',cat:'masnoon_duas'},
+        {id:'a_huda',name:'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى',arabic:'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى',ur:'اے اللہ! میں تجھ سے ہدایت، تقویٰ، پاک دامنی اور بے نیازی مانگتا ہوں۔',hi:'ऐ अल्लाह! मैं तुझसे हिदायत, तक़वा, पाकदामनी और बेनियाज़ी माँगता हूँ।',en:'O Allah, I ask You for guidance, piety, chastity, and sufficiency.',ref:'Sahih Muslim 2721',cat:'allahumma_collection'},
+        {id:'a_dhikr',name:'اللَّهُمَّ أَعِنِّي عَلَىٰ ذِكْرِكَ',arabic:'اللَّهُمَّ أَعِنِّي عَلَىٰ ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ',ur:'اے اللہ! اپنے ذکر، شکر اور بہترین عبادت پر میری مدد فرما۔',hi:'ऐ अल्लाह! अपने ज़िक्र, शुक्र और बेहतरीन इबादत पर मेरी मदद फ़रमा।',en:'O Allah, help me to remember You, thank You, and worship You well.',ref:'Sunan Abi Dawud 1522; Sunan an-Nasa’i 1303',time:'after_salah',cat:'allahumma_collection'},
+        {id:'d_salawat',name:'درود و سلام',arabic:'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَىٰ نَبِيِّنَا مُحَمَّدٍ',ur:'اے اللہ! ہمارے نبی محمد ﷺ پر رحمت اور سلامتی نازل فرما۔',hi:'ऐ अल्लाह! हमारे नबी मुहम्मद ﷺ पर रहमत और सलामती नाज़िल फ़रमा।',en:'O Allah, send blessings and peace upon our Prophet Muhammad ﷺ.',ref:'Quran 33:56; general wording, no fixed count specified',cat:'durood_sharif'}
+      ].map(x=>({id:x.id,name:{ur:x.name,hi:x.name,en:x.name,ar:x.name},arabic:x.arabic,translations:{ur:x.ur,hi:x.hi,en:x.en},reference:x.ref,targetCount:x.count||1,timing:x.time||'anytime',timingsExtra:[],category:x.cat||'quranic_duas',notes:'',authenticity:'verified',isFavorite:false,isCustom:false,reminderEnabled:false,reminderTime:'06:00'}));
+
       function getTodayKey() {
         const d = new Date();
         const y = d.getFullYear();
@@ -2354,7 +2387,7 @@
             quietStart: '22:30',
             quietEnd: '04:30'
           },
-          wazaif: JSON.parse(JSON.stringify(STARTER_WAZAIF)),
+          wazaif: JSON.parse(JSON.stringify(STARTER_WAZAIF.concat(EXTRA_WAZAIF))),
           dailyLogs: {},
           lastNotified: {}
         };
@@ -2368,7 +2401,7 @@
           const def = defaultState();
           return {
             settings: Object.assign({}, def.settings, parsed.settings || {}),
-            wazaif: Array.isArray(parsed.wazaif) && parsed.wazaif.length ? parsed.wazaif : def.wazaif,
+            wazaif: (() => { const existing = Array.isArray(parsed.wazaif) && parsed.wazaif.length ? parsed.wazaif : []; const known = new Set(existing.map(w => w.id)); return existing.concat(def.wazaif.filter(w => !known.has(w.id))); })(),
             dailyLogs: parsed.dailyLogs && typeof parsed.dailyLogs === 'object' ? parsed.dailyLogs : {},
             lastNotified: parsed.lastNotified && typeof parsed.lastNotified === 'object' ? parsed.lastNotified : {}
           };
