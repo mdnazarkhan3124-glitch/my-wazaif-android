@@ -1192,7 +1192,8 @@
 \n  
       /* Personal-wazaif-only edition */
       #view-home, #view-explore, #view-progress, #view-settings { display:none !important; }
-      #view-personal { display:block !important; }
+      #view-personal { display:flex !important; }
+      #view-personal.active { display:flex !important; }
       #view-add { display:none; }
       #view-add.active { display:block !important; }
       .bottom-nav, .side-menu, .menu-overlay { display:none !important; }
@@ -3626,7 +3627,7 @@
         }
 
         resetAddForm();
-        switchView('home');
+        switchView('personal');
       });
 
       // History Tabs
@@ -3818,8 +3819,21 @@
         showToast(t().toastBackup);
       });
 
-      // Initialize
-      renderAll();
+      // Initialize the personal-wazaif screen defensively so a nonessential
+      // dashboard/header error cannot leave the app showing a blank page.
+      try {
+        renderAll();
+      } catch (initError) {
+        console.error('Initial render failed:', initError);
+        const personalRoot = document.getElementById('view-personal');
+        if (personalRoot) {
+          personalRoot.innerHTML = '<div class="section-block"><h2 class="section-title">📿 میرے ذاتی وظائف</h2><div class="empty-box">ابھی کوئی ذاتی وظیفہ شامل نہیں کیا گیا۔</div><button id="personalAddFallback" class="btn-primary" type="button" style="width:100%;padding:14px;margin-top:14px">＋ نیا ذاتی وظیفہ شامل کریں</button></div>';
+          const addFallback = document.getElementById('personalAddFallback');
+          if (addFallback) addFallback.addEventListener('click', () => {
+            try { resetAddForm(); switchView('add'); } catch (e) { console.error(e); }
+          });
+        }
+      }
       setInterval(checkScheduledReminders, 30000);
     })();
   </script>
