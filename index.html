@@ -2471,7 +2471,8 @@
 
       function getWazifaTranslation(w) {
         if (!w.translations) return '';
-        return w.translations.ur || '';
+        const lang = state.settings.lang || 'ur';
+        return w.translations[lang] || w.translations.ur || w.translations.en || '';
       }
 
       function getTodayLog(dateKey) {
