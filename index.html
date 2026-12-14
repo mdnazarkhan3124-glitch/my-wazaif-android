@@ -2913,92 +2913,60 @@
         document.getElementById('navSettingsLbl').textContent = tr.navSettings;
       }
 
-      // Render Home Dashboard (7 exact sections)
+      // Render Home Dashboard with isolated cards so one malformed saved entry
+      // cannot blank the entire home screen.
       function renderHome() {
         const tr = t();
         const container = document.getElementById('view-home');
+        if (!container) return;
         container.innerHTML = '';
-
-        const hasTiming = (w, tKey) => w.timing === tKey || (Array.isArray(w.timingsExtra) && w.timingsExtra.includes(tKey));
-
+        const all = Array.isArray(state.wazaif) ? state.wazaif.filter(w =>
+          w && typeof w === 'object' && w.id && w.arabic && w.name
+        ) : [];
+        const hasTiming = (w, keys) => keys.includes(w.timing) ||
+          (Array.isArray(w.timingsExtra) && w.timingsExtra.some(k => keys.includes(k)));
         const sections = [
-          {
-            key: 'today',
-            title: tr.secToday,
-            icon: '✨',
-            items: state.wazaif,
-            empty: tr.emptySection
-          },
-          {
-            key: 'morning',
-            title: tr.secMorning,
-            icon: '🌅',
-            items: state.wazaif.filter(w => hasTiming(w, 'morning') || hasTiming(w, 'after_fajr')),
-            empty: tr.emptySection
-          },
-          {
-            key: 'evening',
-            title: tr.secEvening,
-            icon: '🌇',
-            items: state.wazaif.filter(w => hasTiming(w, 'evening') || hasTiming(w, 'after_maghrib')),
-            empty: tr.emptySection
-          },
-          {
-            key: 'salah',
-            title: tr.secSalah,
-            icon: '🕌',
-            items: state.wazaif.filter(w => hasTiming(w, 'after_salah')),
-            empty: tr.emptySection
-          },
-          {
-            key: 'sleep',
-            title: tr.secSleep,
-            icon: '🌙',
-            items: state.wazaif.filter(w => hasTiming(w, 'before_sleeping')),
-            empty: tr.emptySection
-          },
-          {
-            key: 'custom',
-            title: tr.secCustom,
-            icon: '📿',
-            items: state.wazaif.filter(w => w.isCustom || w.category === 'personal_wazaif' || w.authenticity === 'personal'),
-            empty: tr.emptyCustom
-          },
-          {
-            key: 'saved',
-            title: tr.secSaved,
-            icon: '❤️',
-            items: state.wazaif.filter(w => w.isFavorite),
-            empty: tr.emptySaved
-          }
+          { key:'morning', title:tr.secMorning, icon:'🌅',
+            items:all.filter(w => hasTiming(w,['morning','after_fajr']) && !hasTiming(w,['evening','after_maghrib'])) , empty:tr.emptySection },
+          { key:'evening', title:tr.secEvening, icon:'🌇',
+            items:all.filter(w => hasTiming(w,['evening','after_maghrib']) && !hasTiming(w,['morning','after_fajr'])), empty:tr.emptySection },
+          { key:'durood', title:tr.categories.durood_sharif || 'درود شریف', icon:'ﷺ',
+            items:all.filter(w => w.category === 'durood_sharif' || String(w.id).startsWith('d_')), empty:tr.emptySection },
+          { key:'today', title:tr.secToday, icon:'✨', items:all, empty:tr.emptySection },
+          { key:'salah', title:tr.secSalah, icon:'🕌',
+            items:all.filter(w => hasTiming(w,['after_salah'])), empty:tr.emptySection },
+          { key:'sleep', title:tr.secSleep, icon:'🌙',
+            items:all.filter(w => hasTiming(w,['before_sleeping'])), empty:tr.emptySection },
+          { key:'custom', title:tr.secCustom, icon:'📿',
+            items:all.filter(w => w.isCustom || w.category === 'personal_wazaif' || w.authenticity === 'personal'), empty:tr.emptyCustom },
+          { key:'saved', title:tr.secSaved, icon:'❤️',
+            items:all.filter(w => w.isFavorite), empty:tr.emptySaved }
         ];
-
         sections.forEach(sec => {
           const block = document.createElement('div');
           block.className = 'section-block';
           const isExpanded = expandedSections[sec.key] !== false;
-
           const head = document.createElement('div');
           head.className = 'section-head';
           head.innerHTML = `
-            <h2 class="section-title">
-              <span>${sec.icon}</span>
-              <span>${escapeHtml(sec.title)}</span>
-              <span class="section-count">${sec.items.length}</span>
-            </h2>
-            <button class="section-toggle-btn" data-toggle-sec="${sec.key}">
-              ${isExpanded ? tr.hide : tr.showAll}
-            </button>
-          `;
+            <h2 class="section-title"><span>${sec.icon}</span><span>${escapeHtml(sec.title)}</span><span class="section-count">${sec.items.length}</span></h2>
+            <button class="section-toggle-btn" data-toggle-sec="${sec.key}">${isExpanded ? tr.hide : tr.showAll}</button>`;
           block.appendChild(head);
-
           if (isExpanded) {
             const list = document.createElement('div');
             list.className = 'wazifa-list';
-            if (sec.items.length === 0) {
+            if (!sec.items.length) {
               list.innerHTML = `<div class="empty-box">${escapeHtml(sec.empty)}</div>`;
             } else {
-              sec.items.forEach(w => list.appendChild(buildWazifaCard(w)));
+              sec.items.forEach(w => {
+                try { list.appendChild(buildWazifaCard(w)); }
+                catch (err) {
+                  const fallback = document.createElement('div');
+                  fallback.className = 'empty-box';
+                  fallback.textContent = 'اس اندراج کو دکھانے میں مسئلہ ہے؛ باقی وظائف دستیاب ہیں۔';
+                  list.appendChild(fallback);
+                }
+              });
             }
             block.appendChild(list);
           }
