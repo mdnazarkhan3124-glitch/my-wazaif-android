@@ -3078,9 +3078,13 @@
         const container = document.getElementById('view-personal');
         const personalItems = state.wazaif.filter(w => w && (w.isCustom || w.category === 'personal_wazaif' || w.authenticity === 'personal'));
         const wantedTimes = currentView === 'morning' ? ['morning','after_fajr'] : currentView === 'evening' ? ['evening','after_maghrib'] : null;
-        const items = wantedTimes
+        const items = (wantedTimes
           ? state.wazaif.filter(w => w && (wantedTimes.includes(w.timing) || (Array.isArray(w.timingsExtra) && w.timingsExtra.some(x => wantedTimes.includes(x)))))
-          : personalItems;
+          : personalItems).sort((a, b) => {
+            const aTime = Date.parse(a.createdAt || '') || 0;
+            const bTime = Date.parse(b.createdAt || '') || 0;
+            return aTime - bTime;
+          });
         container.innerHTML = '';
         const block = document.createElement('div');
         block.className = 'section-block';
@@ -3656,7 +3660,7 @@
             reminderTime: document.getElementById('fReminderTime').value,
             createdAt: new Date().toISOString()
           };
-          state.wazaif.unshift(newW);
+          state.wazaif.push(newW);
           saveState();
           showToast(t().toastSaved);
         }
