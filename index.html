@@ -3036,7 +3036,7 @@
           { key:'sleep', title:tr.secSleep, icon:'🌙',
             items:all.filter(w => hasTiming(w,['before_sleeping'])), empty:tr.emptySection },
           { key:'custom', title:tr.secCustom, icon:'📿',
-            items:all.filter(w => w.isCustom || w.category === 'personal_wazaif' || w.authenticity === 'personal'), empty:tr.emptyCustom },
+            items:all.filter(isPersonalWazifa), empty:tr.emptyCustom },
           { key:'saved', title:tr.secSaved, icon:'❤️',
             items:all.filter(w => w.isFavorite), empty:tr.emptySaved }
         ];
@@ -3076,7 +3076,7 @@
       function renderPersonalWazaif() {
         const tr = t();
         const container = document.getElementById('view-personal');
-        const personalItems = state.wazaif.filter(w => w && (w.isCustom || w.category === 'personal_wazaif' || w.authenticity === 'personal'));
+        const personalItems = state.wazaif.filter(isPersonalWazifa);
         const wantedTimes = currentView === 'morning' ? ['morning','after_fajr'] : currentView === 'evening' ? ['evening','after_maghrib'] : null;
         const items = (wantedTimes
           ? state.wazaif.filter(w => w && (wantedTimes.includes(w.timing) || (Array.isArray(w.timingsExtra) && w.timingsExtra.some(x => wantedTimes.includes(x)))))
@@ -3666,7 +3666,8 @@
         }
 
         resetAddForm();
-        switchView('personal');
+        const returnView = ['morning', 'after_fajr'].includes(timingVal) ? 'morning' : ['evening', 'after_maghrib'].includes(timingVal) ? 'evening' : 'personal';
+        switchView(returnView);
       });
 
       // History Tabs
@@ -3764,7 +3765,9 @@
 
       // Personal-only backup. Import merges by ID/content and never replaces existing data.
       function isPersonalWazifa(w) {
-        return !!w && (w.isCustom === true || w.category === 'personal_wazaif' || w.authenticity === 'personal');
+        if (!w || !(w.isCustom === true || w.category === 'personal_wazaif' || w.authenticity === 'personal')) return false;
+        const morningEvening = ['morning', 'after_fajr', 'evening', 'after_maghrib'];
+        return !morningEvening.includes(w.timing) && !(Array.isArray(w.timingsExtra) && w.timingsExtra.some(x => morningEvening.includes(x)));
       }
 
       document.getElementById('backupPersonalBtn').addEventListener('click', () => {
