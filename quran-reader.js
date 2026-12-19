@@ -1,7 +1,7 @@
 (function(){
   const DB='my-wazaif-quran', STORE='pdf', KEY='main';
   const $=id=>document.getElementById(id);
-  let pdf=null,page=1,scale=1.15,rendering=false,pending=null;
+  let pdf=null,page=1,zoomFactor=1,rendering=false,pending=null;
   if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc='./pdf.worker.min.js';
   function status(s){const el=$('quranStatus');if(el)el.textContent=s;}
   function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
@@ -10,12 +10,13 @@
   async function removeFile(){const db=await openDB();await new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(KEY);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});db.close();}
   async function render(){
     if(!pdf)return;if(rendering){pending=true;return;}rendering=true;
-    try{const p=await pdf.getPage(page),v=p.getViewport({scale});const c=$('quranCanvas'),ctx=c.getContext('2d');c.width=Math.floor(v.width);c.height=Math.floor(v.height);await p.render({canvasContext:ctx,viewport:v}).promise;
+    try{const p=await pdf.getPage(page);const base=p.getViewport({scale:1});const dpr=Math.min(window.devicePixelRatio||1,2.25);const fitScale=(window.innerWidth||base.width)/base.width;const v=p.getViewport({scale:fitScale*dpr*zoomFactor});const c=$('quranCanvas'),ctx=c.getContext('2d');c.width=Math.floor(v.width);c.height=Math.floor(v.height);await p.render({canvasContext:ctx,viewport:v}).promise;
       $('quranPageLabel').textContent=page+' / '+pdf.numPages;$('quranPrev').disabled=page<=1;$('quranNext').disabled=page>=pdf.numPages;localStorage.setItem('my_wazaif_quran_page',String(page));
     }catch(e){status('صفحہ کھولنے میں مسئلہ: '+e.message);}finally{rendering=false;if(pending){pending=false;render();}}
   }
   function showPdf(doc, savedLabel){
     pdf=doc;page=Math.min(Number(localStorage.getItem('my_wazif_quran_page'))||1,pdf.numPages);
+    document.body.classList.add('quran-reading');
     $('quranControls').style.display='flex';$('quranCanvasWrap').style.display='block';
     $('quranDeleteBtn').style.display=savedLabel==='saved'?'block':'none';
     status('قرآن ایپ میں شامل ہے اور آف لائن دستیاب ہے۔ کل صفحات: '+pdf.numPages);render();
@@ -47,9 +48,9 @@
     }
     $('quranPrev').addEventListener('click',()=>{if(page>1){page--;render();}});
     $('quranNext').addEventListener('click',()=>{if(pdf&&page<pdf.numPages){page++;render();}});
-    $('quranZoomIn').addEventListener('click',()=>{scale=Math.min(2.5,scale+.2);render();});
-    $('quranZoomOut').addEventListener('click',()=>{scale=Math.max(.6,scale-.2);render();});
-    $('quranZoomReset').addEventListener('click',()=>{scale=1.15;render();});
+    $('quranZoomIn').addEventListener('click',()=>{zoomFactor=Math.min(2.5,zoomFactor+.2);render();});
+    $('quranZoomOut').addEventListener('click',()=>{zoomFactor=Math.max(.7,zoomFactor-.2);render();});
+    $('quranZoomReset').addEventListener('click',()=>{zoomFactor=1;render();});
     $('quranDeleteBtn').addEventListener('click',async()=>{await removeFile();pdf=null;$('quranControls').style.display='none';$('quranCanvasWrap').style.display='none';$('quranDeleteBtn').style.display='none';status('محفوظ PDF ہٹا دی گئی ہے۔');});
   });
 })();
