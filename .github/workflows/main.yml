@@ -29,6 +29,9 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Bundle native geolocation bridge
+        run: npx esbuild location-bridge.js --bundle --format=iife --outfile=www/location-bridge.js
+
       - name: Add Android platform
         run: npx cap add android
 
@@ -127,7 +130,7 @@ jobs:
           import re
           p = Path("android/app/build.gradle")
           s = p.read_text()
-          s, count = re.subn(r'versionCode\s+\d+', 'versionCode 5', s, count=1)
+          s, count = re.subn(r'versionCode\s+\d+', 'versionCode 6', s, count=1)
           if count != 1:
               raise SystemExit("Could not set Android versionCode")
           p.write_text(s)
