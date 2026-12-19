@@ -1374,7 +1374,7 @@
         <div class="home-date-card">
           <div><small>آج کی تاریخ</small><strong id="homeGregorianDate">—</strong><span id="homeWeekday">—</span></div>
           <div class="home-date-divider"></div>
-          <div><small>اسلامی تاریخ</small><strong id="homeHijriDate">—</strong></div>
+          <div><small>ہجری تاریخ</small><strong id="homeHijriDate">—</strong></div>
         </div>
         <div class="home-current-prayer">
           <div class="home-current-title">موجودہ نماز <span>Current Prayer</span></div>
@@ -3601,6 +3601,7 @@
           n.classList.toggle('active', active);
         });
         renderAll();
+        if (viewName === 'home') renderHomePrayerSummary();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
@@ -3753,7 +3754,11 @@
         const dateNow = new Date();
         const greg = new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',year:'numeric'}).format(dateNow);
         const weekday = new Intl.DateTimeFormat('en-US',{weekday:'long'}).format(dateNow);
-        const hijri = new Intl.DateTimeFormat('ur-PK-u-ca-islamic',{day:'numeric',month:'long',year:'numeric'}).format(dateNow);
+        const apiHijri = state.qaza && state.qaza.lastTimings && state.qaza.lastTimings.dateInfo && state.qaza.lastTimings.dateInfo.hijri;
+        const hijriMonths = { 'Muharram':'محرم','Safar':'صفر','Rabi al-Awwal':'ربیع الاول','Rabi al-Thani':'ربیع الثانی','Jumada al-Ula':'جمادی الاولی','Jumada al-Akhirah':'جمادی الآخرہ','Rajab':'رجب','Shaʻban':'شعبان','Ramadan':'رمضان','Shawwal':'شوال','Dhu al-Qadah':'ذوالقعدہ','Dhu al-Hijjah':'ذوالحجہ' };
+        const hijri = apiHijri && apiHijri.day && apiHijri.month
+          ? String(apiHijri.day)+' '+(hijriMonths[apiHijri.month.en] || apiHijri.month.ar || apiHijri.month.en)+' '+(apiHijri.year || '')+'ھ'
+          : new Intl.DateTimeFormat('ur-PK-u-ca-islamic',{day:'numeric',month:'long',year:'numeric'}).format(dateNow);
         const set = (id,value) => { const el=document.getElementById(id); if(el) el.textContent=value; };
         set('homeGregorianDate',greg); set('homeWeekday',weekday); set('homeHijriDate',hijri);
         const locationLabel=document.getElementById('homeSelectedLocation');
