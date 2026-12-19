@@ -237,6 +237,17 @@
       color: var(--gold-400);
     }
 
+    /* Always-visible prayer timetable in the top header */
+    .header-prayer-box{margin-top:14px;padding:12px;background:rgba(5,32,24,.62);border:1px solid rgba(223,188,91,.48);border-radius:15px}
+    .header-prayer-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;color:#fff;font-weight:700;font-size:.9rem}
+    .header-prayer-actions{display:flex;align-items:center;gap:7px}
+    .header-prayer-btn{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:8px;padding:5px 9px;font:600 .72rem var(--font-ui)}
+    .header-prayer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+    .header-prayer-time{background:rgba(255,255,255,.11);border-radius:9px;padding:7px 5px;text-align:center;min-width:0}
+    .header-prayer-time span{display:block;color:#E8EDE9;font-size:.7rem}
+    .header-prayer-time strong{display:block;color:#FFE08A;font:700 .95rem var(--font-latin);direction:ltr}
+    #headerPrayerStatus{font-size:.68rem;color:#E7EDE9;margin-top:8px}
+
     /* Main Content Area */
     .main-content {
       flex: 1;
@@ -1245,7 +1256,24 @@
           </button>
         </div>
       </div>
-
+      <section class="header-prayer-box" aria-label="نمازوں کے اوقات">
+        <div class="header-prayer-head">
+          <span>🕌 آج کے نماز کے اوقات</span>
+          <div class="header-prayer-actions">
+            <button type="button" class="header-prayer-btn" id="headerQazaBtn">قضا نمازیں</button>
+            <button type="button" class="header-prayer-btn" id="headerPrayerRefresh">⟳ اپڈیٹ</button>
+          </div>
+        </div>
+        <div class="header-prayer-grid" id="headerPrayerTimes">
+          <div class="header-prayer-time"><span>فجر</span><strong>--:--</strong></div>
+          <div class="header-prayer-time"><span>ظہر</span><strong>--:--</strong></div>
+          <div class="header-prayer-time"><span>عصر</span><strong>--:--</strong></div>
+          <div class="header-prayer-time"><span>مغرب</span><strong>--:--</strong></div>
+          <div class="header-prayer-time"><span>عشاء</span><strong>--:--</strong></div>
+          <div class="header-prayer-time"><span>طلوعِ آفتاب</span><strong>--:--</strong></div>
+        </div>
+        <div id="headerPrayerStatus">لوکیشن حاصل کرنے کے لیے اپڈیٹ دبائیں۔</div>
+      </section>
     </header>
 
     <div id="sideMenuBackdrop" class="side-menu-backdrop" aria-hidden="true">
@@ -3469,19 +3497,30 @@
       function renderPrayerTimes() {
         const host = document.getElementById('qazaPrayerTimes');
         const status = document.getElementById('qazaLocationStatus');
-        if (!host || !status) return;
+        const headerHost = document.getElementById('headerPrayerTimes');
+        const headerStatus = document.getElementById('headerPrayerStatus');
         const saved = state.qaza.lastTimings;
+        const labels = [['Fajr','فجر'],['Dhuhr','ظہر'],['Asr','عصر'],['Maghrib','مغرب'],['Isha','عشاء'],['Sunrise','طلوعِ آفتاب']];
         if (!saved || !saved.timings) {
-          host.innerHTML = '<div style="grid-column:1/-1;color:var(--text-muted);font-size:.85rem;">ابھی نماز کے اوقات دستیاب نہیں۔</div>';
-          status.textContent = state.qaza.lastLocation ? 'آخری لوکیشن: '+state.qaza.lastLocation : 'لوکیشن کی اجازت درکار ہے۔';
+          const empty = '<div style="grid-column:1/-1;color:var(--text-muted);font-size:.85rem;">ابھی نماز کے اوقات دستیاب نہیں۔</div>';
+          if (host) host.innerHTML = empty;
+          if (status) status.textContent = 'لوکیشن کی اجازت درکار ہے؛ اوپر اپڈیٹ دبائیں۔';
+          if (headerStatus) headerStatus.textContent = 'لوکیشن حاصل کرنے کے لیے اپڈیٹ دبائیں۔';
           return;
         }
-        const labels = [['Fajr','فجر'],['Sunrise','طلوعِ آفتاب'],['Dhuhr','ظہر'],['Asr','عصر'],['Maghrib','مغرب'],['Isha','عشاء']];
-        host.innerHTML = labels.map(([key,label]) => {
+        const cards = labels.map(([key,label]) => {
           const time = String(saved.timings[key] || '').split(' ')[0];
           return '<div style="padding:10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);"><div style="font-size:.76rem;color:var(--text-muted);">'+label+'</div><strong style="font-family:var(--font-latin);font-size:1.05rem;">'+escapeHtml(time || '--:--')+'</strong></div>';
         }).join('');
-        status.textContent = (state.qaza.lastLocation || 'موجودہ لوکیشن') + ' • آخری اپڈیٹ: ' + (state.qaza.lastUpdated || '—');
+        const headerCards = labels.map(([key,label]) => {
+          const time = String(saved.timings[key] || '').split(' ')[0];
+          return '<div class="header-prayer-time"><span>'+label+'</span><strong>'+escapeHtml(time || '--:--')+'</strong></div>';
+        }).join('');
+        if (host) host.innerHTML = cards;
+        if (headerHost) headerHost.innerHTML = headerCards;
+        const updated = (state.qaza.lastLocation || 'موجودہ لوکیشن') + ' • ' + (state.qaza.lastUpdated || '—');
+        if (status) status.textContent = updated;
+        if (headerStatus) headerStatus.textContent = updated;
       }
       async function refreshPrayerTimes() {
         const status = document.getElementById('qazaLocationStatus');
@@ -3527,6 +3566,10 @@
         saveState(); renderQaza();
       });
       document.getElementById('qazaRefreshLocation').addEventListener('click', refreshPrayerTimes);
+      document.getElementById('headerPrayerRefresh').addEventListener('click', refreshPrayerTimes);
+      document.getElementById('headerQazaBtn').addEventListener('click', () => switchView('qaza'));
+      // Populate the header timetable as soon as the app starts.
+      setTimeout(refreshPrayerTimes, 700);
       document.getElementById('qazaResetCounts').addEventListener('click', () => {
         if (!confirm('کیا آپ واقعی تمام قضا نمازوں کی تعداد صفر کرنا چاہتے ہیں؟')) return;
         QAZA_PRAYERS.forEach(p => state.qaza.counts[p.id] = 0);
