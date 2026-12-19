@@ -1269,9 +1269,18 @@
     #view-quran.quran-fullscreen #quranCanvas { display:block; width:100% !important; max-width:none !important; height:auto !important; margin:0 auto !important; box-shadow:none !important; }
     #view-quran.quran-fullscreen #quranDeleteBtn { display:none !important; }
 
+    /* Subtle fixed identity watermark, kept behind app content. */
+    .app-watermark{position:fixed;inset:0;z-index:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;overflow:hidden;text-align:center;opacity:.055;transform:rotate(-24deg);user-select:none}
+    .app-watermark-title{font-size:clamp(2.8rem,12vw,5.2rem);font-weight:900;white-space:nowrap;color:#E8CD83}
+    .app-watermark-owner{font-size:clamp(1rem,4vw,1.45rem);font-weight:800;white-space:nowrap;color:#E8CD83}
+    .app-shell{position:relative;z-index:1;isolation:isolate}
   </style>
 </head>
 <body>
+  <div class="app-watermark" aria-hidden="true">
+    <span class="app-watermark-title">میرے وظائف</span>
+    <span class="app-watermark-owner">محمد حماد قاسمی دیشیاٹولی</span>
+  </div>
   <div class="app-shell">
     <!-- Top Header -->
     <header class="app-header islamic-pattern-bg">
@@ -1390,10 +1399,6 @@
 
       <!-- HOME DASHBOARD: dark forest green translucent theme -->
       <section id="view-home" class="view-pane active">
-        <div class="home-brand-card">
-          <div class="home-brand-title"><span class="home-title-ur">میرے وظائف</span><span class="home-title-en">My Wazaif</span></div>
-          <div class="home-owner">محمد حماد قاسمی دیشیاٹولی</div>
-        </div>
         <div class="home-date-card">
           <div><small>آج کی تاریخ</small><strong id="homeGregorianDate">—</strong><span id="homeWeekday">—</span></div>
           <div class="home-date-divider"></div>
