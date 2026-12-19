@@ -4291,6 +4291,46 @@
             visibility:1,
             vibration:true
           });
+          await plugin.registerActionTypes({
+            types:[{
+              id:'NAMAZ_ALARM_ACTIONS',
+              actions:[
+                {id:'SNOOZE_5',title:'5 منٹ بعد دوبارہ'},
+                {id:'STOP_ALARM',title:'بند کریں',destructive:true}
+              ]
+            }]
+          });
+          if (!window.__namazAlarmActionListenerAdded) {
+            await plugin.addListener('localNotificationActionPerformed', async (event) => {
+              const actionId = event && event.actionId;
+              const notification = event && event.notification;
+              const originalId = Number(notification && notification.id);
+              if (!Number.isFinite(originalId)) return;
+              try {
+                await plugin.removeDeliveredNotifications({notifications:[{id:originalId}]});
+                if (actionId === 'SNOOZE_5') {
+                  const snoozeId = 8100 + (originalId - 7100);
+                  await plugin.cancel({notifications:[{id:snoozeId}]});
+                  await plugin.schedule({notifications:[{
+                    id:snoozeId,
+                    title:(notification.title || 'نماز کا وقت')+' — دوبارہ یاد دہانی',
+                    body:'5 منٹ پہلے آپ نے یاد دہانی ملتوی کی تھی۔',
+                    schedule:{at:new Date(Date.now()+5*60*1000),allowWhileIdle:true},
+                    channelId:'namaz-alarms',
+                    actionTypeId:'NAMAZ_ALARM_ACTIONS',
+                    autoCancel:true
+                  }]});
+                } else if (actionId === 'STOP_ALARM') {
+                  const snoozeId = 8100 + (originalId - 7100);
+                  await plugin.cancel({notifications:[{id:snoozeId}]});
+                }
+              } catch (e) {
+                console.error('Namaz alarm action failed:',e);
+              }
+            });
+            window.__namazAlarmActionListenerAdded = true;
+          }
+
           const ids = NAMAZ_ALARMS.map((p, i) => 7101 + i);
           await plugin.cancel({notifications:ids.map(id => ({id}))});
           const alarms = state.settings.namazAlarms || {};
@@ -4302,6 +4342,7 @@
               body:'نماز کا وقت ہوگیا ہے۔ اللہ تعالیٰ کی یاد اور نماز کا اہتمام کریں۔',
               schedule:{on:{hour:parts[0],minute:parts[1]},allowWhileIdle:true},
               channelId:'namaz-alarms',
+              actionTypeId:'NAMAZ_ALARM_ACTIONS',
               ongoing:false,
               autoCancel:true
             };
