@@ -2516,7 +2516,9 @@
                   hadithGrade: w.hadithGrade || d.hadithGrade
                 });
               });
-              return migrated.concat(def.wazaif.filter(w => !known.has(w.id)));
+              // Do not reinsert bundled adhkar that the user deliberately deleted.
+              // Existing installs keep only the entries already saved in local storage.
+              return migrated;
             })(),
             dailyLogs: parsed.dailyLogs && typeof parsed.dailyLogs === 'object' ? parsed.dailyLogs : {},
             lastNotified: parsed.lastNotified && typeof parsed.lastNotified === 'object' ? parsed.lastNotified : {}
