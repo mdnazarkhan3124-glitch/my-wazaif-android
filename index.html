@@ -1679,7 +1679,7 @@
             <input id="prayerCitySearch" type="search" placeholder="دوسرے شہر کا نام لکھیں، مثلاً دہلی یا مکہ" aria-label="شہر تلاش کریں" style="min-width:0;flex:1;padding:11px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);">
             <button type="button" id="prayerCitySearchBtn" class="btn-outline-sm" style="white-space:nowrap;">شہر تلاش کریں</button>
           </div>
-          <div style="font-size:.72rem;color:var(--text-muted);margin-top:8px;">کسی دوسرے شہر کا نام تلاش کرکے وہاں کے اوقات دیکھیں؛ واپس اپنی جگہ کے اوقات کے لیے اوپر والا بٹن دبائیں۔ درست تازہ اوقات کے لیے انٹرنیٹ ضروری ہے۔
+          <div style="font-size:.72rem;color:var(--text-muted);margin-top:8px;">کسی دوسرے شہر کا نام تلاش کرکے وہاں کے اوقات دیکھیں؛ واپس اپنی جگہ کے اوقات کے لیے اوپر والا بٹن دبائیں۔ درست تازہ اوقات کے لیے انٹرنیٹ ضروری ہے۔</div>
           <div style="font-size:.72rem;color:var(--text-muted);margin-top:8px;">درست اوقات کے لیے لوکیشن کی اجازت اور انٹرنیٹ ضروری ہے۔ آف لائن ہونے پر آخری محفوظ اوقات دکھائے جائیں گے۔</div>
           <div class="form-card" style="margin-top:14px;padding:12px;background:var(--surface);">
             <h3 style="margin:0 0 8px;color:var(--emerald-900);font-size:.98rem;">📅 ماہانہ نماز ٹائم ٹیبل</h3>
@@ -3606,8 +3606,8 @@
         if (currentView !== 'home') { switchView('home'); return true; }
         return false;
       }
+      window.__myWazaifHandleBack = returnToHomeFromBack;
       window.addEventListener('popstate', () => { if (currentView !== 'home') switchView('home'); });
-      window.addEventListener('nativeBack', returnToHomeFromBack);
       document.addEventListener('backbutton', e => { if (returnToHomeFromBack()) { e.preventDefault?.(); } });
       document.addEventListener('keydown', e => {
         if ((e.key === 'Escape' || e.key === 'BrowserBack') && currentView !== 'home') {
