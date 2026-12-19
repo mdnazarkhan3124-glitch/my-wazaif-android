@@ -3715,6 +3715,7 @@
         const target = btn.dataset.homeView;
         switchView(target);
         if (btn.dataset.focusCity === '1') setTimeout(() => document.getElementById('prayerCitySearch')?.focus(), 150);
+        if (btn.dataset.focusQuranGoal === '1') setTimeout(() => document.getElementById('quranGoalPanel')?.scrollIntoView({behavior:'smooth',block:'start'}), 180);
       }));
       const calDate = document.getElementById('appCalendarDate');
       const calResult = document.getElementById('appCalendarResult');
