@@ -1611,7 +1611,15 @@
         </div>
         <div class="form-card">
           <h2 style="margin:0 0 6px;color:var(--emerald-900);font-size:1.05rem;">📿 قضا نمازوں کا حساب</h2>
-          <p style="font-size:.8rem;color:var(--text-muted);margin:0 0 12px;">ہر نماز کے سامنے اپنی باقی قضا نمازوں کی تعداد درج کریں۔ + اور − سے تعداد بڑھائیں یا کم کریں۔</p>
+          <p style="font-size:.8rem;color:var(--text-muted);margin:0 0 12px;">جس تاریخ کی نمازیں رہ گئی ہوں، وہ تاریخ منتخب کرکے نشان لگائیں۔</p>
+          <div style="padding:12px;border:1px solid var(--border);border-radius:12px;margin-bottom:14px;">
+            <label for="qazaDailyDate" style="display:block;font-weight:700;margin-bottom:7px;">📅 تاریخ منتخب کریں</label>
+            <input type="date" id="qazaDailyDate" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--card-bg);color:var(--text-main);">
+            <div id="qazaSelectedWeekday" style="font-size:.82rem;color:var(--text-muted);margin:7px 0 10px;"></div>
+            <div id="qazaDailyChecklist" style="display:flex;flex-direction:column;gap:8px;"></div>
+            <div id="qazaDailyStatus" style="font-size:.78rem;color:var(--success);margin-top:10px;"></div>
+          </div>
+          <p style="font-size:.8rem;color:var(--text-muted);margin:0 0 12px;">نیچے اپنی باقی قضا نمازوں کی مجموعی تعداد بھی درج یا تبدیل کر سکتے ہیں۔ + اور − سے تعداد بڑھائیں یا کم کریں۔</p>
           <div id="qazaTotalCount" style="padding:12px;border-radius:12px;background:var(--success-bg);font-weight:800;text-align:center;margin-bottom:12px;">کل باقی قضا: 0</div>
           <div id="qazaPrayerCounts" style="display:flex;flex-direction:column;gap:9px;"></div>
           <button type="button" id="qazaResetCounts" class="btn-outline-sm" style="width:100%;justify-content:center;margin-top:14px;">تمام تعداد صفر کریں</button>
@@ -3528,7 +3536,35 @@
           host.appendChild(row);
         });
         document.getElementById('qazaTotalCount').textContent = 'کل باقی قضا نمازیں: ' + total;
+        const dateInput = document.getElementById('qazaDailyDate');
+        if (dateInput && !dateInput.value) {
+          const today = new Date();
+          dateInput.value = today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+        }
+        renderQazaDailyLog();
         renderPrayerTimes();
+      }
+      function renderQazaDailyLog() {
+        const dateInput = document.getElementById('qazaDailyDate');
+        const list = document.getElementById('qazaDailyChecklist');
+        const weekday = document.getElementById('qazaSelectedWeekday');
+        const status = document.getElementById('qazaDailyStatus');
+        if (!dateInput || !list) return;
+        const dateKey = dateInput.value;
+        if (!dateKey) { list.innerHTML=''; weekday.textContent=''; return; }
+        const date = new Date(dateKey+'T12:00:00');
+        weekday.textContent = 'دن: ' + new Intl.DateTimeFormat('ur-PK',{weekday:'long'}).format(date);
+        const record = (state.qaza.dailyRecords || {})[dateKey] || {};
+        list.innerHTML = '';
+        QAZA_PRAYERS.forEach(p => {
+          const label = document.createElement('label');
+          label.style.cssText='display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface);';
+          const checked = !!record[p.id];
+          label.innerHTML = '<input type="checkbox" data-qaza-daily="'+p.id+'" '+(checked?'checked':'')+' style="width:19px;height:19px;"> <span>'+p.name+' نماز رہ گئی</span>';
+          list.appendChild(label);
+        });
+        const count = QAZA_PRAYERS.filter(p => !!record[p.id]).length;
+        status.textContent = count ? 'اس دن '+count+' نماز(یں) رہ جانے کا اندراج محفوظ ہے۔' : 'اس تاریخ کے لیے ابھی کوئی نماز درج نہیں۔';
       }
       function renderPrayerTimes() {
         const host = document.getElementById('qazaPrayerTimes');
@@ -3650,6 +3686,17 @@
           setStatus(err.message==='CITY_NOT_FOUND'?'یہ شہر نہیں ملا۔ شہر کا نام اور ملک لکھ کر دوبارہ تلاش کریں۔':'شہر تلاش نہیں ہو سکا۔ انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔');
         } finally {button.disabled=false;button.textContent='شہر تلاش کریں';}
       }
+      document.getElementById('qazaDailyDate').addEventListener('change', renderQazaDailyLog);
+      document.getElementById('qazaDailyChecklist').addEventListener('change', e => {
+        const input = e.target.closest('[data-qaza-daily]');
+        if (!input) return;
+        if (!state.qaza.dailyRecords) state.qaza.dailyRecords = {};
+        const dateKey = document.getElementById('qazaDailyDate').value;
+        if (!state.qaza.dailyRecords[dateKey]) state.qaza.dailyRecords[dateKey] = {};
+        state.qaza.dailyRecords[dateKey][input.dataset.qazaDaily] = input.checked;
+        saveState();
+        renderQazaDailyLog();
+      });
       document.getElementById('qazaPrayerCounts').addEventListener('click', e => {
         const btn = e.target.closest('[data-qaza-change]');
         if (!btn) return;
