@@ -29,6 +29,11 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Bundle offline Quran PDF reader
+        run: |
+          cp node_modules/pdfjs-dist/build/pdf.min.js www/pdf.min.js
+          cp node_modules/pdfjs-dist/build/pdf.worker.min.js www/pdf.worker.min.js
+
       - name: Bundle native geolocation bridge
         run: npx esbuild location-bridge.js --bundle --format=iife --outfile=www/location-bridge.js
 
