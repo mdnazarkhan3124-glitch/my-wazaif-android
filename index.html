@@ -4283,6 +4283,7 @@
           showToast(t().toastSaved);
         }
 
+        syncDailyReminderNotifications(false).then(r=>{if(!r.ok) console.warn(r.message);});
         resetAddForm();
         const returnView = ['morning', 'after_fajr'].includes(timingVal) ? 'morning' : ['evening', 'after_maghrib'].includes(timingVal) ? 'evening' : 'personal';
         switchView(returnView);
@@ -4344,7 +4345,7 @@
               notifications.push({id:REMINDER_ID_EVENING,title:'شام کے اذکار کا وقت',body:'شام کے مسنون اذکار پڑھنے کا وقت ہوگیا ہے۔',schedule:{on:{hour,minute},allowWhileIdle:true},channelId:REMINDER_CHANNEL_ID,autoCancel:true});
             }
           }
-          state.wazaif.forEach((w,i)=>{
+          if (settings.remindersEnabled) state.wazaif.forEach((w,i)=>{
             if (!w.reminderEnabled || !w.reminderTime || timeIsQuiet(w.reminderTime)) return;
             const [hour,minute] = w.reminderTime.split(':').map(Number);
             if (!Number.isFinite(hour) || !Number.isFinite(minute)) return;
@@ -4567,7 +4568,7 @@
         }
         dispatchReminder(t().title, t().toastRemTest);
         const plugin = nativeLocalNotifications();
-        if (plugin) plugin.schedule({notifications:[{id:6401,title:t().title,body:t().toastRemTest,channelId:REMINDER_CHANNEL_ID, schedule:{at:new Date(Date.now()+1000),allowWhileIdle:true},autoCancel:true}]}).catch(e=>console.error('Test reminder failed:',e));
+        if (plugin) plugin.createChannel({id:REMINDER_CHANNEL_ID,name:'روزانہ یاد دہانیاں',description:'یاد دہانی ٹیسٹ',importance:5,visibility:1,vibration:true,sound:'default'}).then(()=>plugin.schedule({notifications:[{id:6401,title:t().title,body:t().toastRemTest,channelId:REMINDER_CHANNEL_ID, schedule:{at:new Date(Date.now()+1000),allowWhileIdle:true},autoCancel:true}]})).catch(e=>console.error('Test reminder failed:',e));
       });
 
       // Backup, Restore & Export
