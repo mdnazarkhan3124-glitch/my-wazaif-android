@@ -86,7 +86,7 @@ jobs:
                   );
               }
           '''
-              s = s.rsplit("}", 1)[0] + method + "\\n}\\n"
+              s = s.rsplit("}", 1)[0] + method + "\n}\n"
               p.write_text(s)
           print("Android hardware Back now returns to the app home screen.")
           PY
