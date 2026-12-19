@@ -1381,6 +1381,7 @@
           <div class="home-current-main"><div class="home-mosque">🕌</div><div class="home-current-name"><strong id="homeCurrentPrayerName">اوقات حاصل ہو رہے ہیں</strong><span id="homeCurrentPrayerEnglish">Prayer times</span></div><div class="home-current-times"><div>شروع وقت <b id="homePrayerStart">--:--</b></div><div>اختتام وقت <b id="homePrayerEnd">--:--</b></div></div></div>
           <div class="home-next-prayer" id="homeNextPrayer">اگلی نماز: —</div>
         </div>
+        <div id="homeSelectedLocation" style="text-align:center;font-size:.78rem;color:var(--gold-400);margin-top:-8px;">منتخب مقام: —</div>
         <div class="home-prayer-strip" id="homePrayerStrip"><div class="home-prayer-empty">نمازوں کے اوقات حاصل کرنے کے لیے نماز کے اوقات کھولیں۔</div></div>
         <div class="home-grid" aria-label="ایپ کے اہم حصے">
           <button class="home-tile tile-quran" data-home-view="quran"><span class="tile-icon">📖</span><span class="tile-urdu">قرآن مجید</span><span class="tile-english">Quran Majeed</span></button>
@@ -1679,7 +1680,8 @@
             <input id="prayerCitySearch" type="search" placeholder="دوسرے شہر کا نام لکھیں، مثلاً دہلی یا مکہ" aria-label="شہر تلاش کریں" style="min-width:0;flex:1;padding:11px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);">
             <button type="button" id="prayerCitySearchBtn" class="btn-outline-sm" style="white-space:nowrap;">شہر تلاش کریں</button>
           </div>
-          <div style="font-size:.72rem;color:var(--text-muted);margin-top:8px;">کسی دوسرے شہر کا نام تلاش کرکے وہاں کے اوقات دیکھیں؛ واپس اپنی جگہ کے اوقات کے لیے اوپر والا بٹن دبائیں۔ درست تازہ اوقات کے لیے انٹرنیٹ ضروری ہے۔</div>
+          <div id="prayerCitySuggestions" role="listbox" style="display:none;margin-top:8px;padding:6px;border:1px solid var(--border);border-radius:12px;background:var(--card-bg);max-height:230px;overflow:auto;"></div>
+          <div style="font-size:.72rem;color:var(--text-muted);margin-top:8px;">شہر یا گاؤں لکھیں؛ نیچے آنے والی تجویز منتخب کریں۔ اپنی GPS لوکیشن کے لیے اپڈیٹ بٹن دبائیں۔</div>
           <div style="font-size:.72rem;color:var(--text-muted);margin-top:8px;">درست اوقات کے لیے لوکیشن کی اجازت اور انٹرنیٹ ضروری ہے۔ آف لائن ہونے پر آخری محفوظ اوقات دکھائے جائیں گے۔</div>
           <div class="form-card" style="margin-top:14px;padding:12px;background:var(--surface);">
             <h3 style="margin:0 0 8px;color:var(--emerald-900);font-size:.98rem;">📅 ماہانہ نماز ٹائم ٹیبل</h3>
@@ -3754,12 +3756,14 @@
         const hijri = new Intl.DateTimeFormat('ur-PK-u-ca-islamic',{day:'numeric',month:'long',year:'numeric'}).format(dateNow);
         const set = (id,value) => { const el=document.getElementById(id); if(el) el.textContent=value; };
         set('homeGregorianDate',greg); set('homeWeekday',weekday); set('homeHijriDate',hijri);
+        const locationLabel=document.getElementById('homeSelectedLocation');
+        if(locationLabel) locationLabel.textContent='منتخب مقام: '+((state.qaza&&state.qaza.lastLocation)||'ابھی منتخب نہیں');
         const strip=document.getElementById('homePrayerStrip');
         if(!strip) return;
         if(!saved || !saved.timings){strip.innerHTML='<div class="home-prayer-empty">نمازوں کے اوقات حاصل کرنے کے لیے نیچے اوقاتِ نماز کھولیں۔</div>';return;}
         const rows=[['Fajr','فجر','Fajr'],['Dhuhr','ظہر','Zuhr'],['Asr','عصر','Asr'],['Maghrib','مغرب','Maghrib'],['Isha','عشاء','Isha']];
-        const mins=key=>{const m=String(saved.timings[key]||'').match(/(\\d{1,2}):(\\d{2})/);return m?Number(m[1])*60+Number(m[2]):null;};
-        const fmt=key=>{const m=String(saved.timings[key]||'').match(/(\\d{1,2}):(\\d{2})/);if(!m)return'--:--';let h=Number(m[1]),ap=h>=12?'PM':'AM';h=h%12||12;return String(h).padStart(2,'0')+':'+m[2]+' '+ap;};
+        const mins=key=>{const m=String(saved.timings[key]||'').match(/(\d{1,2}):(\d{2})/);return m?Number(m[1])*60+Number(m[2]):null;};
+        const fmt=key=>{const m=String(saved.timings[key]||'').match(/(\d{1,2}):(\d{2})/);if(!m)return'--:--';let h=Number(m[1]),ap=h>=12?'PM':'AM';h=h%12||12;return String(h).padStart(2,'0')+':'+m[2]+' '+ap;};
         const now=dateNow.getHours()*60+dateNow.getMinutes();
         let active=-1; rows.forEach((r,i)=>{const start=mins(r[0]),end=i===4?(mins('Fajr')===null?null:mins('Fajr')+1440):mins(rows[i+1][0]);if(start!==null&&end!==null&&now>=start&&(now<end||(i===4&&now<end)))active=i;});
         strip.innerHTML=rows.map((r,i)=>'<div class="home-prayer-cell '+(i===active?'active':'')+'"><span>'+r[1]+'</span><b>'+fmt(r[0])+'</b></div>').join('');
@@ -3834,29 +3838,29 @@
           refreshButtons.forEach(button=>{button.disabled=false;button.textContent=button.id==='headerPrayerRefresh'?'⟳ اپڈیٹ':'میری لوکیشن اپڈیٹ کریں';});
         }
       }
-      async function searchPrayerCity() {
-        const input=document.getElementById('prayerCitySearch');
-        const button=document.getElementById('prayerCitySearchBtn');
-        const city=(input && input.value || '').trim();
-        const status=document.getElementById('qazaLocationStatus');
-        const headerStatus=document.getElementById('headerPrayerStatus');
-        const setStatus=message=>{if(status)status.textContent=message;if(headerStatus)headerStatus.textContent=message;};
-        if(!city){setStatus('پہلے شہر کا نام لکھیں، مثلاً دہلی، پٹنہ یا مکہ۔');return;}
-        button.disabled=true; button.textContent='تلاش…'; setStatus('شہر تلاش کیا جا رہا ہے…');
-        try {
-          const geoUrl='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(city);
-          const geoResponse=await fetch(geoUrl,{headers:{'Accept':'application/json'}});
-          if(!geoResponse.ok) throw new Error('CITY_SEARCH_FAILED');
-          const places=await geoResponse.json();
-          if(!Array.isArray(places)||!places.length) throw new Error('CITY_NOT_FOUND');
-          const place=places[0];
-          await loadPrayerTimesForCoords({latitude:Number(place.lat),longitude:Number(place.lon)},place.display_name.split(',').slice(0,2).join(','));
-          setStatus('منتخب شہر کے نماز کے اوقات • '+state.qaza.lastUpdated);
-        } catch(err) {
-          console.error('City prayer search failed:',err);
-          setStatus(err.message==='CITY_NOT_FOUND'?'یہ شہر نہیں ملا۔ شہر کا نام اور ملک لکھ کر دوبارہ تلاش کریں۔':'شہر تلاش نہیں ہو سکا۔ انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔');
-        } finally {button.disabled=false;button.textContent='شہر تلاش کریں';}
+      let citySuggestTimer=null, citySuggestResults=[];
+      async function showPrayerCitySuggestions(query){
+        const box=document.getElementById('prayerCitySuggestions');if(!box)return;
+        if(query.length<2){box.style.display='none';box.innerHTML='';return;}
+        box.style.display='block';box.innerHTML='<div style="padding:10px">تلاش جاری ہے…</div>';
+        try{
+          const url='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&countrycodes=in&q='+encodeURIComponent(query+', India');
+          const response=await fetch(url,{headers:{'Accept':'application/json','Accept-Language':'ur,en'}});if(!response.ok)throw Error('search');
+          citySuggestResults=await response.json();
+          if(!citySuggestResults.length){box.innerHTML='<div style="padding:10px">کوئی نتیجہ نہیں ملا؛ گاؤں کے ساتھ ضلع یا بہار بھی لکھیں۔</div>';return;}
+          box.innerHTML=citySuggestResults.map((p,i)=>'<button type="button" data-city-index="'+i+'" style="display:block;width:100%;padding:11px;text-align:right;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);font:inherit">📍 '+escapeHtml(String(p.display_name).split(',').slice(0,5).join(', '))+'</button>').join('');
+        }catch(e){box.innerHTML='<div style="padding:10px">تجاویز نہیں آ سکیں؛ انٹرنیٹ چیک کریں۔</div>';}
       }
+      async function selectPrayerCity(place){
+        const box=document.getElementById('prayerCitySuggestions'),input=document.getElementById('prayerCitySearch'),button=document.getElementById('prayerCitySearchBtn');
+        const label=String(place.display_name||'').split(',').slice(0,4).join(', ');input.value=label;box.style.display='none';box.innerHTML='';button.disabled=true;button.textContent='اوقات حاصل ہو رہے ہیں…';
+        try{await loadPrayerTimesForCoords({latitude:Number(place.lat),longitude:Number(place.lon)},label);}
+        catch(e){const st=document.getElementById('qazaLocationStatus');if(st)st.textContent='اس مقام کے اوقات حاصل نہیں ہو سکے؛ انٹرنیٹ چیک کریں۔';}
+        finally{button.disabled=false;button.textContent='شہر تلاش کریں';}
+      }
+      async function searchPrayerCity(){const input=document.getElementById('prayerCitySearch');await showPrayerCitySuggestions((input.value||'').trim());}
+      document.getElementById('prayerCitySearch').addEventListener('input',e=>{clearTimeout(citySuggestTimer);citySuggestTimer=setTimeout(()=>showPrayerCitySuggestions(e.target.value.trim()),500);});
+      document.getElementById('prayerCitySuggestions').addEventListener('click',e=>{const b=e.target.closest('[data-city-index]');if(b){const p=citySuggestResults[Number(b.dataset.cityIndex)];if(p)selectPrayerCity(p);}});
       document.getElementById('qazaDailyDate').addEventListener('change', renderQazaDailyLog);
       document.getElementById('qazaDailyChecklist').addEventListener('change', e => {
         const input = e.target.closest('[data-qaza-daily]');
