@@ -1411,7 +1411,7 @@
           <button class="home-tile tile-morning" data-home-view="morning"><span class="tile-icon">🌅</span><span class="tile-urdu">صبح کی دعائیں</span><span class="tile-english">Morning Duas</span></button>
           <button class="home-tile tile-personal" data-home-view="personal"><span class="tile-icon">📿</span><span class="tile-urdu">ذاتی وظائف</span><span class="tile-english">Personal Wazaif</span></button>
           <button class="home-tile tile-evening" data-home-view="evening"><span class="tile-icon">🌇</span><span class="tile-urdu">شام کی دعائیں</span><span class="tile-english">Evening Duas</span></button>
-          <button class="home-tile tile-month" data-home-view="prayer-times"><span class="tile-icon">📅</span><span class="tile-urdu">دائمی جنتری</span><span class="tile-english">Daimi Jantari</span></button>
+          <button class="home-tile tile-month" data-home-view="annual-calendar"><span class="tile-icon">📅</span><span class="tile-urdu">دائمی جنتری</span><span class="tile-english">Annual Prayer Calendar</span></button>
           <button class="home-tile tile-ramadan" data-home-view="ramadan"><span class="tile-icon">🌙</span><span class="tile-urdu">رمضان ٹائم ٹیبل کارڈ</span><span class="tile-english">Ramadan Time Table Card</span></button>
           <button class="home-tile tile-city" data-home-view="prayer-times" data-focus-city="1"><span class="tile-icon">📍</span><span class="tile-urdu">شہر تلاش کریں</span><span class="tile-english">Search City</span></button>
           <button class="home-tile tile-qaza" data-home-view="qaza"><span class="tile-icon">🗓️</span><span class="tile-urdu">نمازوں کا ریکارڈ</span><span class="tile-english">Namaz Record</span></button>
@@ -1701,6 +1701,21 @@
           </div>
         </div>
 
+      </section>
+      <section id="view-annual-calendar" class="view-pane">
+        <div class="form-card">
+          <h2 style="margin:0;color:var(--emerald-900);">📅 دائمی جنتری — سال بھر کے اوقات نماز</h2>
+          <p style="margin:0;color:var(--text-muted);font-size:.82rem;line-height:1.7;">یہاں صرف منتخب شہر یا لوکیشن کے پورے سال کا نماز ٹائم ٹیبل دکھایا جائے گا۔ روزانہ کے اوقات والا صفحہ الگ رہے گا۔</p>
+          <div id="annualCalendarLocation" style="font-size:.8rem;color:var(--text-muted);">منتخب مقام: —</div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input id="annualCalendarYear" type="number" min="2020" max="2035" class="form-control" aria-label="سال منتخب کریں" style="min-width:0;flex:1;">
+            <button type="button" id="loadAnnualCalendarBtn" class="btn-primary">پورا سال دکھائیں</button>
+          </div>
+          <div id="annualCalendarStatus" role="status" style="font-size:.8rem;color:var(--text-muted);">پہلے اوقات نماز میں اپنا شہر یا لوکیشن منتخب کریں، پھر پورا سال دکھائیں۔</div>
+          <div id="annualCalendarMonths" style="display:flex;flex-direction:column;gap:14px;"></div>
+          <button type="button" id="printAnnualCalendarBtn" class="btn-outline-sm" style="width:100%;justify-content:center;">سالانہ جنتری پرنٹ / PDF محفوظ کریں</button>
+          <button type="button" class="btn-outline-sm" data-home-view="prayer-times" style="width:100%;justify-content:center;">شہر یا لوکیشن تبدیل کریں</button>
+        </div>
       </section>
       <section id="view-prayer-times" class="view-pane">
 
@@ -3610,6 +3625,7 @@
         else if (currentView === 'alarm') renderNamazAlarms();
         else if (currentView === 'qaza') renderQaza();
         else if (currentView === 'prayer-times') renderPrayerTimes();
+        else if (currentView === 'annual-calendar') renderAnnualCalendarHeader();
       }
 
       function switchView(viewName) {
@@ -3945,6 +3961,44 @@
           status.textContent='ماہانہ ٹائم ٹیبل حاصل نہیں ہو سکا۔ انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔';
         } finally {button.disabled=false;button.textContent='دکھائیں';}
       }
+      function renderAnnualCalendarHeader() {
+        const yearInput=document.getElementById('annualCalendarYear');
+        if (yearInput && !yearInput.value) yearInput.value=new Date().getFullYear();
+        const location=document.getElementById('annualCalendarLocation');
+        if(location) location.textContent='منتخب مقام: '+(state.qaza.lastLocation||'ابھی منتخب نہیں');
+      }
+      async function loadAnnualPrayerCalendar() {
+        const status=document.getElementById('annualCalendarStatus');
+        const container=document.getElementById('annualCalendarMonths');
+        const year=Number(document.getElementById('annualCalendarYear').value);
+        const saved=state.qaza.lastTimings;
+        if(!saved||!saved.coords){status.textContent='پہلے اوقات نماز میں اپنا شہر یا موجودہ لوکیشن منتخب کریں۔';return;}
+        if(!Number.isInteger(year)||year<2020||year>2035){status.textContent='براہ کرم 2020 سے 2035 کے درمیان سال منتخب کریں۔';return;}
+        const btn=document.getElementById('loadAnnualCalendarBtn');
+        btn.disabled=true;btn.textContent='حاصل ہو رہا ہے…';container.innerHTML='';
+        status.textContent='پورے سال کے بارہ مہینوں کے اوقات حاصل کیے جا رہے ہیں…';
+        try {
+          const c=saved.coords;
+          const keys=['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];
+          const months=await Promise.all(Array.from({length:12},(_,i)=>fetch('https://api.aladhan.com/v1/calendar/'+year+'/'+(i+1)+'?latitude='+encodeURIComponent(c.latitude)+'&longitude='+encodeURIComponent(c.longitude)+'&method=1&school=1').then(r=>{if(!r.ok)throw new Error('MONTH_FAILED');return r.json();})));
+          if(months.some(p=>p.code!==200||!Array.isArray(p.data)))throw new Error('INVALID_YEAR_DATA');
+          container.innerHTML=months.map((payload,index)=>{
+            const monthName=payload.data[0]?.date?.gregorian?.month?.en||String(index+1);
+            const rows=payload.data.map(day=>{
+              const d=day.date.gregorian;
+              const cells=keys.map(k=>'<td style="padding:7px 4px;border-bottom:1px solid var(--border);text-align:center;">'+escapeHtml(String(day.timings[k]||'').split(' ')[0])+'</td>').join('');
+              return '<tr><td style="padding:7px 4px;border-bottom:1px solid var(--border);">'+escapeHtml(String(d.day||''))+'</td>'+cells+'</tr>';
+            }).join('');
+            return '<section class="form-card" style="padding:12px;overflow-x:auto;"><h3 style="margin:0 0 8px;color:var(--emerald-900);">'+escapeHtml(monthName)+' '+year+'</h3><table style="width:100%;border-collapse:collapse;font-size:.72rem;white-space:nowrap;"><thead><tr><th>دن</th><th>فجر</th><th>طلوع</th><th>ظہر</th><th>عصر</th><th>مغرب</th><th>عشاء</th></tr></thead><tbody>'+rows+'</tbody></table></section>';
+          }).join('');
+          status.textContent='مکمل سالانہ جنتری تیار ہے • '+(state.qaza.lastLocation||'منتخب مقام')+' • '+year;
+        } catch(e) {
+          console.error('Annual prayer calendar failed:',e);
+          status.textContent='سالانہ جنتری حاصل نہیں ہو سکی۔ انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔';
+        } finally {btn.disabled=false;btn.textContent='پورا سال دکھائیں';}
+      }
+      document.getElementById('loadAnnualCalendarBtn').addEventListener('click',loadAnnualPrayerCalendar);
+      document.getElementById('printAnnualCalendarBtn').addEventListener('click',()=>window.print());
       document.getElementById('loadPrayerMonthBtn').addEventListener('click',loadMonthlyPrayerTimes);
       document.getElementById('printPrayerMonthBtn').addEventListener('click',()=>window.print());
 
