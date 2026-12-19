@@ -1201,15 +1201,13 @@
     
     
 \n  
-      /* Personal wazaif with morning/evening tabs and accessible settings */
-      #view-home, #view-explore, #view-progress { display:none !important; }
-      #view-personal, #view-settings { display:none; }
-      #view-personal.active, #view-settings.active { display:flex !important; }
-      #view-add { display:none; }
-      #view-add.active { display:flex !important; }
+      /* Keep the full app navigation and all original sections accessible. */
       .bottom-nav { display:flex !important; }
-      .side-menu, .menu-overlay { display:none !important; }
-      .top-nav, .header-actions, #menuOpenBtn, #langSwitcher { display:none !important; }
+      .header-actions { display:flex !important; }
+      #menuOpenBtn { display:inline-flex !important; }
+      #topSearchBtn, #headerReminderBtn, #langSwitcher { display:none !important; }
+      .side-menu-backdrop.open { display:block !important; }
+      .side-menu { display:flex !important; }
       .main-content { padding-bottom: 105px !important; }
       .bottom-nav .nav-item { min-height:54px; font-size:0.72rem; flex:1; padding-left:2px; padding-right:2px; }
       .bottom-nav .nav-item svg { width:21px; height:21px; }
