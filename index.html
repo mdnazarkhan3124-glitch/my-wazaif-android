@@ -1716,16 +1716,12 @@
       </section>
     </main>
 
-    <!-- Bottom Navigation -->
+    <!-- Four fixed navigation actions -->
     <nav class="bottom-nav" aria-label="اہم حصے">
-      <button class="nav-item" type="button" data-view="qaza" id="navPrayerTimes">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg>
-        <span>اوقاتِ نماز</span>
-      </button>
-      <button class="nav-item" type="button" data-view="quran" id="navQuran">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5.5A3.5 3.5 0 0 1 7.5 2H20v17H7.5A3.5 3.5 0 0 0 4 22z"/><path d="M4 5.5V22M8 6h8M8 10h8"/></svg>
-        <span>قرآن مجید</span>
-      </button>
+      <button class="nav-item" type="button" data-view="qaza" id="navSearchCity"><span style="font-size:1.35rem">📍</span><span>شہر تلاش</span><small>Search City</small></button>
+      <button class="nav-item" type="button" data-view="qaza" id="navPrayerTimes"><span style="font-size:1.35rem">🕌</span><span>اوقات نماز</span><small>Prayer Times</small></button>
+      <button class="nav-item" type="button" data-view="settings" id="navNamazAlarm"><span style="font-size:1.35rem">⏰</span><span>الارم</span><small>Namaz Alarm</small></button>
+      <button class="nav-item" type="button" data-view="settings" id="navSettings"><span style="font-size:1.35rem">⚙️</span><span>ترتیبات</span><small>Settings</small></button>
     </nav>  </div>
 
   <!-- Digital Counter & Detail Modal -->
@@ -3647,7 +3643,9 @@
       // Bottom navigation handlers: morning/evening share the content pane,
       // while personal entries and settings remain independently accessible.
       document.getElementById('navPrayerTimes').addEventListener('click', () => switchView('qaza'));
-      document.getElementById('navQuran').addEventListener('click', () => switchView('quran'));
+      document.getElementById('navSearchCity').addEventListener('click', () => { switchView('qaza'); setTimeout(()=>document.getElementById('prayerCitySearch')?.focus(),120); });
+      document.getElementById('navNamazAlarm').addEventListener('click', () => switchView('settings'));
+      document.getElementById('navSettings').addEventListener('click', () => switchView('settings'));
 
 
       // Location-aware prayer timetable and persistent qaza tracker.
