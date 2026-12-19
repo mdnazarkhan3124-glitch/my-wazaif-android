@@ -4382,7 +4382,7 @@
         document.getElementById('namazAlarmStatus').textContent = 'ہر نماز کا وقت اور آن/آف الگ سے منتخب کریں۔';
       }
       function nativeAlarmSoundPlugin() { return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AlarmSound; }
-      function getNamazAlarmChannelId() { return state.settings.namazAlarmSoundUri ? 'namaz-tone-' + String(state.settings.namazAlarmSoundUri).split('').reduce((a,c)=>((a*31+c.charCodeAt(0))>>>0),7).toString(16) : 'namaz-alarms-v2'; }
+      function getNamazAlarmChannelId() { return state.settings.namazAlarmSoundUri ? 'namaz-tone-' + String(state.settings.namazAlarmSoundUri).split('').reduce((a,c)=>((a*31+c.charCodeAt(0))>>>0),7).toString(16) : 'namaz-alarm-default-v3'; }
       document.getElementById('chooseNamazAlarmToneBtn').addEventListener('click', async () => {
         const native = nativeAlarmSoundPlugin();
         if (!native || !native.pickRingtone) { showToast('فون کی ٹون منتخب کرنے کے لیے نئی APK انسٹال کریں۔'); return; }
@@ -4422,8 +4422,8 @@
           }
           const alarmChannelId = getNamazAlarmChannelId();
           const soundBridge = nativeAlarmSoundPlugin();
-          if (state.settings.namazAlarmSoundUri && soundBridge && soundBridge.ensureChannel) {
-            await soundBridge.ensureChannel({id:alarmChannelId,name:'نماز کے الارم',soundUri:state.settings.namazAlarmSoundUri});
+          if (soundBridge && soundBridge.ensureChannel) {
+            await soundBridge.ensureChannel({id:alarmChannelId,name:'نماز کے الارم',soundUri:state.settings.namazAlarmSoundUri || ''});
           } else {
             await plugin.createChannel({id:alarmChannelId,name:'نماز کے الارم',description:'پانچوں نمازوں کے روزانہ الارم',importance:5,visibility:1,vibration:true});
           }
