@@ -25,20 +25,31 @@
     status('PDF محفوظ ہو رہی ہے…');try{await saveFile(file);const bytes=await file.arrayBuffer();const doc=await pdfjsLib.getDocument({data:bytes}).promise;showPdf(doc,'saved');}catch(e){status('PDF نہیں کھل سکی: '+e.message);}
   }
   async function loadBundledQuran(){
-    status('ایپ میں شامل قرآن کھل رہا ہے…');
-    const doc=await pdfjsLib.getDocument({url:'./assets/quran.pdf'}).promise;
+    status('ایپ میں محفوظ مکمل قرآن کھل رہا ہے…');
+    const response=await fetch('./assets/quran.pdf',{cache:'no-store'});
+    if(!response.ok) throw new Error('APK میں قرآن PDF نہیں ملی ('+response.status+')');
+    const bytes=await response.arrayBuffer();
+    if(bytes.byteLength<1000 || new TextDecoder().decode(bytes.slice(0,5))!=='%PDF-') throw new Error('ایپ میں موجود قرآن فائل درست PDF نہیں ہے۔');
+    const doc=await pdfjsLib.getDocument({data:bytes}).promise;
     showPdf(doc,'bundled');
   }
   document.addEventListener('DOMContentLoaded',async()=>{
-    if(!$('quranChooseBtn'))return;
-    $('quranChooseBtn').addEventListener('click',()=>$('quranFileInput').click());
-    $('quranFileInput').addEventListener('change',e=>useFile(e.target.files[0]));
+    if(!$('quranCanvas')||!window.pdfjsLib){status('قرآن ریڈر تیار نہیں۔');return;}
+    try{
+      await loadBundledQuran();
+    }catch(e){
+      console.error('Bundled Quran failed:',e);
+      try{
+        const saved=await loadFile();
+        if(saved){const bytes=await saved.arrayBuffer();const doc=await pdfjsLib.getDocument({data:bytes}).promise;showPdf(doc,'saved');return;}
+      }catch(savedError){console.error('Saved Quran fallback failed:',savedError);}
+      status('قرآن APK سے نہیں کھل سکا: '+e.message+' براہِ کرم نئی APK انسٹال کریں۔');
+    }
     $('quranPrev').addEventListener('click',()=>{if(page>1){page--;render();}});
     $('quranNext').addEventListener('click',()=>{if(pdf&&page<pdf.numPages){page++;render();}});
     $('quranZoomIn').addEventListener('click',()=>{scale=Math.min(2.5,scale+.2);render();});
     $('quranZoomOut').addEventListener('click',()=>{scale=Math.max(.6,scale-.2);render();});
     $('quranZoomReset').addEventListener('click',()=>{scale=1.15;render();});
     $('quranDeleteBtn').addEventListener('click',async()=>{await removeFile();pdf=null;$('quranControls').style.display='none';$('quranCanvasWrap').style.display='none';$('quranDeleteBtn').style.display='none';status('محفوظ PDF ہٹا دی گئی ہے۔');});
-    try{const saved=await loadFile();if(saved)await useFile(saved);else await loadBundledQuran();}catch(e){status('قرآن لوڈ نہیں ہو سکا: '+e.message);}
   });
 })();
