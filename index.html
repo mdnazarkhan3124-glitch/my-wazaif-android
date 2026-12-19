@@ -1742,19 +1742,19 @@
           <div style="font-size:.72rem;color:var(--text-muted);margin-top:8px;">شہر یا گاؤں لکھیں؛ نیچے آنے والی تجویز منتخب کریں۔ اپنی GPS لوکیشن کے لیے اپڈیٹ بٹن دبائیں۔</div>
           <div style="font-size:.72rem;color:var(--text-muted);margin-top:8px;">درست اوقات کے لیے لوکیشن کی اجازت اور انٹرنیٹ ضروری ہے۔ آف لائن ہونے پر آخری محفوظ اوقات دکھائے جائیں گے۔</div>
           <div class="form-card" style="margin-top:14px;padding:12px;background:var(--surface);">
-            <h3 style="margin:0 0 8px;color:var(--emerald-900);font-size:.98rem;">📅 ماہانہ نماز ٹائم ٹیبل</h3>
-            <div style="display:flex;gap:8px;align-items:center;">
-              <input id="prayerMonthPicker" type="month" aria-label="مہینہ منتخب کریں" style="min-width:0;flex:1;padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--card-bg);color:var(--text);">
-              <button type="button" id="loadPrayerMonthBtn" class="btn-outline-sm">دکھائیں</button>
+            <h3 style="margin:0 0 8px;color:var(--emerald-900);font-size:.98rem;">🕰️ نماز کے اوقات میں منٹ کی درستی</h3>
+            <p style="font-size:.76rem;color:var(--text-muted);margin:0 0 10px;">اپنی مقامی مسجد یا مستند جنتری کے مطابق ہر نماز کا وقت الگ الگ آگے یا پیچھے کریں۔ تبدیلی محفوظ رہے گی۔</p>
+            <div id="prayerTimeAdjustments" style="display:grid;gap:8px;"></div>
+            <button type="button" id="resetPrayerAdjustments" class="btn-outline-sm" style="width:100%;justify-content:center;margin-top:10px;">تمام تبدیلیاں صفر کریں</button>
+            <div style="border-top:1px solid var(--border);margin-top:14px;padding-top:12px;">
+              <h3 style="margin:0 0 6px;color:var(--emerald-900);font-size:.95rem;">🌙 ہجری تاریخ کی درستگی</h3>
+              <p style="font-size:.76rem;color:var(--text-muted);margin:0 0 9px;">اپنے علاقے کی رؤیتِ ہلال کے مطابق اسلامی تاریخ ایک دن آگے یا پیچھے کریں۔</p>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <button type="button" id="hijriDateMinus" class="btn-outline-sm">− ایک دن</button>
+                <strong id="hijriDateOffsetLabel" style="text-align:center;">کوئی تبدیلی نہیں</strong>
+                <button type="button" id="hijriDatePlus" class="btn-outline-sm">+ ایک دن</button>
+              </div>
             </div>
-            <div id="monthlyPrayerStatus" style="font-size:.75rem;color:var(--text-muted);margin:8px 0;"></div>
-            <div style="overflow-x:auto;">
-              <table id="monthlyPrayerTable" style="width:100%;border-collapse:collapse;font-size:.76rem;white-space:nowrap;">
-                <thead><tr><th>تاریخ</th><th>فجر</th><th>طلوع</th><th>ظہر</th><th>عصر</th><th>مغرب</th><th>عشاء</th></tr></thead>
-                <tbody><tr><td colspan="7" style="padding:10px;text-align:center;color:var(--text-muted);">مہینہ منتخب کرکے دکھائیں۔</td></tr></tbody>
-              </table>
-            </div>
-            <button type="button" id="printPrayerMonthBtn" class="btn-outline-sm" style="width:100%;justify-content:center;margin-top:10px;">ماہانہ ٹائم ٹیبل پرنٹ / PDF محفوظ کریں</button>
           </div>
         </div>
 
@@ -2709,6 +2709,8 @@
             remindersEnabled: true,
             morningTime: '05:30',
             eveningTime: '17:30',
+            prayerTimeOffsets: { Fajr:0, Dhuhr:0, Asr:0, Maghrib:0, Isha:0, Sunrise:0 },
+            hijriDateOffset: 0,
             quietHoursEnabled: true,
             quietStart: '22:30',
             quietEnd: '04:30'
@@ -3848,6 +3850,43 @@
         });
         if (totalHost) totalHost.textContent = 'کل باقی قضا نمازیں: ' + total;
       }
+      function adjustedPrayerTime(key, value) {
+        const raw = String(value || '').split(' ')[0];
+        const match = raw.match(/^(\\d{1,2}):(\\d{2})$/);
+        if (!match) return raw || '--:--';
+        const offset = Number(state.settings.prayerTimeOffsets && state.settings.prayerTimeOffsets[key]) || 0;
+        const total = (Number(match[1]) * 60 + Number(match[2]) + offset + 1440) % 1440;
+        return String(Math.floor(total / 60)).padStart(2,'0') + ':' + String(total % 60).padStart(2,'0');
+      }
+      function renderPrayerTimeAdjustments() {
+        const host = document.getElementById('prayerTimeAdjustments');
+        if (!host) return;
+        const items = [['Fajr','فجر'],['Sunrise','طلوع آفتاب'],['Dhuhr','ظہر'],['Asr','عصر'],['Maghrib','مغرب'],['Isha','عشاء']];
+        host.innerHTML = items.map(([key,label]) => {
+          const value = Number(state.settings.prayerTimeOffsets && state.settings.prayerTimeOffsets[key]) || 0;
+          return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px;border:1px solid var(--border);border-radius:9px;"><strong>'+label+'</strong><div style="display:flex;align-items:center;gap:8px;"><button type="button" class="btn-outline-sm" data-prayer-offset="'+key+'" data-delta="-1">−</button><b style="min-width:48px;text-align:center;direction:ltr;">'+(value>0?'+':'')+value+' منٹ</b><button type="button" class="btn-outline-sm" data-prayer-offset="'+key+'" data-delta="1">+</button></div></div>';
+        }).join('');
+      }
+      document.getElementById('prayerTimeAdjustments')?.addEventListener('click', e => {
+        const button=e.target.closest('[data-prayer-offset]');
+        if(!button)return;
+        const key=button.dataset.prayerOffset, delta=Number(button.dataset.delta)||0;
+        state.settings.prayerTimeOffsets=state.settings.prayerTimeOffsets||{};
+        state.settings.prayerTimeOffsets[key]=Math.max(-60,Math.min(60,(Number(state.settings.prayerTimeOffsets[key])||0)+delta));
+        saveState();renderPrayerTimeAdjustments();renderPrayerTimes();
+      });
+      document.getElementById('resetPrayerAdjustments')?.addEventListener('click',()=>{
+        state.settings.prayerTimeOffsets={Fajr:0,Dhuhr:0,Asr:0,Maghrib:0,Isha:0,Sunrise:0};
+        saveState();renderPrayerTimeAdjustments();renderPrayerTimes();
+      });
+      function renderHijriDateAdjustment() {
+        const label=document.getElementById('hijriDateOffsetLabel');
+        if(label){const n=Number(state.settings.hijriDateOffset)||0;label.textContent=n===0?'کوئی تبدیلی نہیں':(n>0?'+':'')+n+' دن';}
+      }
+      document.getElementById('hijriDateMinus')?.addEventListener('click',()=>{state.settings.hijriDateOffset=Math.max(-2,(Number(state.settings.hijriDateOffset)||0)-1);saveState();renderHijriDateAdjustment();renderHomePrayerSummary();});
+      document.getElementById('hijriDatePlus')?.addEventListener('click',()=>{state.settings.hijriDateOffset=Math.min(2,(Number(state.settings.hijriDateOffset)||0)+1);saveState();renderHijriDateAdjustment();renderHomePrayerSummary();});
+      renderPrayerTimeAdjustments();renderHijriDateAdjustment();
+
       function renderPrayerTimes() {
         const host = document.getElementById('qazaPrayerTimes');
         const status = document.getElementById('qazaLocationStatus');
@@ -3864,11 +3903,11 @@
           return;
         }
         const cards = labels.map(([key,label]) => {
-          const time = String(saved.timings[key] || '').split(' ')[0];
+          const time = adjustedPrayerTime(key, saved.timings[key]);
           return '<div style="padding:10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);"><div style="font-size:.76rem;color:var(--text-muted);">'+label+'</div><strong style="font-family:var(--font-latin);font-size:1.05rem;">'+escapeHtml(time || '--:--')+'</strong></div>';
         }).join('');
         const headerCards = labels.map(([key,label]) => {
-          const time = String(saved.timings[key] || '').split(' ')[0];
+          const time = adjustedPrayerTime(key, saved.timings[key]);
           return '<div class="header-prayer-time"><span>'+label+'</span><strong>'+escapeHtml(time || '--:--')+'</strong></div>';
         }).join('');
         if (host) host.innerHTML = cards;
