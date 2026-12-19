@@ -34,6 +34,21 @@ jobs:
           cp node_modules/pdfjs-dist/build/pdf.min.js www/pdf.min.js
           cp node_modules/pdfjs-dist/build/pdf.worker.min.js www/pdf.worker.min.js
 
+      - name: Include complete IndoPak 15-line Quran inside the app
+        run: |
+          mkdir -p www/assets
+          curl --location --fail --retry 3 --retry-delay 5 \
+            "https://mydeenguide.com/quran/file/indopak15-nastaleeq-pdf?download=1" \
+            --output www/assets/quran.pdf
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("www/assets/quran.pdf")
+          with p.open("rb") as f:
+              if f.read(5) != b"%PDF-":
+                  raise SystemExit("Quran download did not return a valid PDF")
+          print(f"Bundled Quran PDF: {p.stat().st_size:,} bytes")
+          PY
+
       - name: Bundle native geolocation bridge
         run: npx esbuild location-bridge.js --bundle --format=iife --outfile=www/location-bridge.js
 
@@ -135,7 +150,7 @@ jobs:
           import re
           p = Path("android/app/build.gradle")
           s = p.read_text()
-          s, count = re.subn(r'versionCode\s+\d+', 'versionCode 6', s, count=1)
+          s, count = re.subn(r'versionCode\s+\d+', 'versionCode 7', s, count=1)
           if count != 1:
               raise SystemExit("Could not set Android versionCode")
           p.write_text(s)
