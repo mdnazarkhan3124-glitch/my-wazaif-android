@@ -1258,9 +1258,14 @@
         <div class="header-prayer-head">
           <span>🕌 آج کے نماز کے اوقات</span>
           <div class="header-prayer-actions">
+            <button type="button" class="header-prayer-btn" id="headerPrayerSearchToggle" aria-expanded="false" aria-controls="headerPrayerSearchPanel" title="دوسرا شہر تلاش کریں">⌕ تلاش</button>
             <button type="button" class="header-prayer-btn" id="headerQazaBtn">قضا نمازیں</button>
             <button type="button" class="header-prayer-btn" id="headerPrayerRefresh">⟳ اپڈیٹ</button>
           </div>
+        </div>
+        <div id="headerPrayerSearchPanel" style="display:none;gap:7px;margin:0 0 9px;align-items:stretch;">
+          <input id="headerPrayerCitySearch" type="search" placeholder="شہر یا گاؤں لکھیں، مثلاً دیشیا ٹولی، بہار" aria-label="شہر یا گاؤں تلاش کریں" style="min-width:0;flex:1;padding:9px 10px;border:1px solid rgba(255,255,255,.35);border-radius:8px;background:rgba(255,255,255,.12);color:#fff;font: .78rem var(--font-ui);">
+          <button type="button" class="header-prayer-btn" id="headerPrayerCitySearchBtn">تلاش</button>
         </div>
         <div class="header-prayer-grid" id="headerPrayerTimes">
           <div class="header-prayer-time"><span>فجر</span><strong>--:--</strong></div>
@@ -3645,6 +3650,24 @@
       });
       document.getElementById('qazaRefreshLocation').addEventListener('click', refreshPrayerTimes);
       document.getElementById('headerPrayerRefresh').addEventListener('click', refreshPrayerTimes);
+      const headerSearchToggle = document.getElementById('headerPrayerSearchToggle');
+      const headerSearchPanel = document.getElementById('headerPrayerSearchPanel');
+      headerSearchToggle.addEventListener('click', () => {
+        const opening = headerSearchPanel.style.display === 'none';
+        headerSearchPanel.style.display = opening ? 'flex' : 'none';
+        headerSearchToggle.setAttribute('aria-expanded', String(opening));
+        if (opening) document.getElementById('headerPrayerCitySearch').focus();
+      });
+      async function submitHeaderPrayerCitySearch() {
+        const headerInput = document.getElementById('headerPrayerCitySearch');
+        const mainInput = document.getElementById('prayerCitySearch');
+        mainInput.value = headerInput.value;
+        await searchPrayerCity();
+      }
+      document.getElementById('headerPrayerCitySearchBtn').addEventListener('click', submitHeaderPrayerCitySearch);
+      document.getElementById('headerPrayerCitySearch').addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); submitHeaderPrayerCitySearch(); }
+      });
       document.getElementById('prayerCitySearchBtn').addEventListener('click', searchPrayerCity);
       document.getElementById('prayerCitySearch').addEventListener('keydown', e => { if(e.key==='Enter'){e.preventDefault();searchPrayerCity();} });
       document.getElementById('headerQazaBtn').addEventListener('click', () => switchView('qaza'));
