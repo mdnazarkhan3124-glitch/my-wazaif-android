@@ -4328,7 +4328,7 @@
             }
             if (exact.exact_alarm !== 'granted') return {ok:false, message:'درست وقت کی یاد دہانی کے لیے فون میں Alarms & reminders کی اجازت آن کریں۔'};
           }
-          await plugin.createChannel({id:REMINDER_CHANNEL_ID,name:'روزانہ یاد دہانیاں',description:'صبح، شام اور ذاتی وظائف کی یاد دہانیاں',importance:5,visibility:1,vibration:true,sound:'default'});
+          await plugin.createChannel({id:REMINDER_CHANNEL_ID,name:'روزانہ یاد دہانیاں',description:'صبح، شام اور ذاتی وظائف کی یاد دہانیاں',importance:5,visibility:1,vibration:true});
           const ids = [REMINDER_ID_MORNING, REMINDER_ID_EVENING, ...state.wazaif.map((w,i)=>6300+i)];
           await plugin.cancel({notifications:ids.map(id=>({id}))});
           const notifications = [];
@@ -4568,7 +4568,7 @@
         }
         dispatchReminder(t().title, t().toastRemTest);
         const plugin = nativeLocalNotifications();
-        if (plugin) plugin.createChannel({id:REMINDER_CHANNEL_ID,name:'روزانہ یاد دہانیاں',description:'یاد دہانی ٹیسٹ',importance:5,visibility:1,vibration:true,sound:'default'}).then(()=>plugin.schedule({notifications:[{id:6401,title:t().title,body:t().toastRemTest,channelId:REMINDER_CHANNEL_ID, schedule:{at:new Date(Date.now()+1000),allowWhileIdle:true},autoCancel:true}]})).catch(e=>console.error('Test reminder failed:',e));
+        if (plugin) plugin.createChannel({id:REMINDER_CHANNEL_ID,name:'روزانہ یاد دہانیاں',description:'یاد دہانی ٹیسٹ',importance:5,visibility:1,vibration:true}).then(()=>plugin.schedule({notifications:[{id:6401,title:t().title,body:t().toastRemTest,channelId:REMINDER_CHANNEL_ID, schedule:{at:new Date(Date.now()+1000),allowWhileIdle:true},autoCancel:true}]})).catch(e=>console.error('Test reminder failed:',e));
       });
 
       // Backup, Restore & Export
