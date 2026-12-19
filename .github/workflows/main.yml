@@ -38,7 +38,7 @@ jobs:
         run: |
           mkdir -p www/assets
           curl --location --fail --retry 3 --retry-delay 5 \
-            "https://mydeenguide.com/quran/file/indopak15-nastaleeq-pdf?download=1" \
+            "https://mydeenguide.com/quran/file/indopak15-pdf?download=1" \
             --output www/assets/quran.pdf
           python3 - <<'PY'
           from pathlib import Path
