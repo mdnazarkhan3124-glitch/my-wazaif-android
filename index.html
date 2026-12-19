@@ -4260,7 +4260,54 @@
         }).join('');
         document.getElementById('namazAlarmStatus').textContent = 'ہر نماز کا وقت اور آن/آف الگ سے منتخب کریں۔';
       }
-      document.getElementById('saveNamazAlarmsBtn').addEventListener('click', () => {
+      async function syncNamazAlarmNotifications(askPermissions) {
+        const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+        if (!plugin) {
+          return {ok:false, message:'اس APK میں Android الارم سروس دستیاب نہیں۔'};
+        }
+        try {
+          let permission = await plugin.checkPermissions();
+          if (permission.display !== 'granted' && askPermissions) {
+            permission = await plugin.requestPermissions();
+          }
+          if (permission.display !== 'granted') {
+            return {ok:false, message:'الارم کے لیے فون کی Notifications اجازت دینا ضروری ہے۔'};
+          }
+          if (askPermissions && plugin.checkExactNotificationSetting) {
+            let exact = await plugin.checkExactNotificationSetting();
+            if (exact.exact_alarm !== 'granted' && plugin.changeExactNotificationSetting) {
+              await plugin.changeExactNotificationSetting();
+              exact = await plugin.checkExactNotificationSetting();
+            }
+            if (exact.exact_alarm !== 'granted') {
+              return {ok:false, message:'درست وقت پر الارم کے لیے Alarms & reminders کی اجازت آن کریں، پھر دوبارہ محفوظ کریں۔'};
+            }
+          }
+          const ids = NAMAZ_ALARMS.map((p, i) => 7101 + i);
+          await plugin.cancel({notifications:ids.map(id => ({id}))});
+          const alarms = state.settings.namazAlarms || {};
+          const notifications = NAMAZ_ALARMS.filter(p => alarms[p.id] && alarms[p.id].enabled).map(p => {
+            const parts = String(alarms[p.id].time || p.time).split(':').map(Number);
+            return {
+              id:7101 + NAMAZ_ALARMS.findIndex(x => x.id === p.id),
+              title:'نماز کا وقت — '+p.label,
+              body:'نماز کا وقت ہوگیا ہے۔ اللہ تعالیٰ کی یاد اور نماز کا اہتمام کریں۔',
+              schedule:{on:{hour:parts[0],minute:parts[1]},allowWhileIdle:true},
+              channelId:'namaz-alarms',
+              ongoing:false,
+              autoCancel:true
+            };
+          });
+          if (notifications.length) {
+            await plugin.schedule({notifications});
+          }
+          return {ok:true, count:notifications.length};
+        } catch (error) {
+          console.error('Namaz alarm scheduling failed:', error);
+          return {ok:false, message:'الارم محفوظ نہیں ہوسکا: '+(error && error.message ? error.message : 'نامعلوم خرابی')};
+        }
+      }
+      document.getElementById('saveNamazAlarmsBtn').addEventListener('click', async () => {
         const alarms = {};
         NAMAZ_ALARMS.forEach(p => {
           const timeInput = document.querySelector('[data-alarm-time="'+p.id+'"]');
@@ -4269,8 +4316,16 @@
         });
         state.settings.namazAlarms = alarms;
         saveState();
-        document.getElementById('namazAlarmStatus').textContent = 'نماز الارم کی ترتیبات اس فون میں محفوظ ہوگئیں۔';
-        showToast('نماز الارم کی ترتیبات محفوظ ہوگئیں۔');
+        const status = document.getElementById('namazAlarmStatus');
+        status.textContent = 'الارم فون میں محفوظ اور شیڈول ہو رہے ہیں…';
+        const result = await syncNamazAlarmNotifications(true);
+        if (result.ok) {
+          status.textContent = result.count ? result.count+' نمازوں کے روزانہ الارم فون میں شیڈول ہوگئے۔ ایپ بند ہونے پر بھی Android انہیں چلائے گا۔' : 'تمام نماز الارم بند ہیں؛ کوئی الارم شیڈول نہیں کیا گیا۔';
+          showToast('نماز الارم محفوظ اور شیڈول ہوگئے۔');
+        } else {
+          status.textContent = result.message;
+          showToast(result.message);
+        }
       });
 
       // Settings listeners
@@ -4469,6 +4524,12 @@
           });
         }
       }
+      // Reconcile native daily alarms whenever the app opens; Android keeps scheduled alarms while app is closed.
+      setTimeout(() => {
+        if (Object.values(state.settings.namazAlarms || {}).some(a => a && a.enabled)) {
+          syncNamazAlarmNotifications(false);
+        }
+      }, 1200);
       setInterval(checkScheduledReminders, 30000);
     })();
   </script>
