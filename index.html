@@ -1445,8 +1445,10 @@
           <button class="home-tile tile-personal" data-home-view="personal"><span class="tile-icon">📿</span><span class="tile-urdu">ذاتی وظائف</span><span class="tile-english">Personal Wazaif</span></button>
           <button class="home-tile tile-evening" data-home-view="evening"><span class="tile-icon">🌇</span><span class="tile-urdu">شام کی دعائیں</span><span class="tile-english">Evening Duas</span></button>
           <button class="home-tile tile-month" data-home-view="annual-calendar"><span class="tile-icon">📅</span><span class="tile-urdu">دائمی جنتری</span><span class="tile-english">Annual Prayer Calendar</span></button>
+          <button class="home-tile" data-home-view="calendar"><span class="tile-icon">🗓️</span><span class="tile-urdu">اسلامی و انگریزی کیلنڈر</span><span class="tile-english">Hijri & Gregorian Calendar</span></button>
           <button class="home-tile tile-ramadan" data-home-view="ramadan"><span class="tile-icon">🌙</span><span class="tile-urdu">رمضان ٹائم ٹیبل کارڈ</span><span class="tile-english">Ramadan Time Table Card</span></button>
           <button class="home-tile tile-qaza" data-home-view="qaza"><span class="tile-icon">🗓️</span><span class="tile-urdu">نمازوں کا ریکارڈ</span><span class="tile-english">Namaz Record</span></button>
+          <button class="home-tile" data-home-view="quran-goal"><span class="tile-icon">🎯</span><span class="tile-urdu">قرآن پڑھنے کا ہدف</span><span class="tile-english">Quran Reading Goal</span></button>
         </div>
         <div class="home-bottom-actions">
           
@@ -1454,7 +1456,6 @@
           <button class="home-bottom-action" data-home-view="prayer-times"><span>🕌</span><b>اوقات نماز</b><small>Prayer Times</small></button>
           <button class="home-bottom-action" data-home-view="alarm"><span>⏰</span><b>الارم</b><small>Namaz Alarm</small></button>
           <button class="home-bottom-action" data-home-view="settings"><span>⚙️</span><b>ترتیبات</b><small>Settings</small></button>
-                  <button class="home-tile" data-home-view="quran-goal"><span class="tile-icon">🎯</span><span class="tile-urdu">قرآن پڑھنے کا ہدف</span><span class="tile-english">Quran Reading Goal</span></button>
 </div>
       </section>
 
@@ -3705,6 +3706,7 @@
           n.classList.toggle('active', active);
         });
         renderAll();
+        if (viewName === 'qaza') renderQaza();
         if (viewName === 'home') renderHomePrayerSummary();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -3928,7 +3930,10 @@
         {id:'maghrib',name:'مغرب'},{id:'isha',name:'عشاء'},{id:'witr',name:'وتر'}
       ];
       function renderQaza() {
-        const counts = state.qaza.counts || {};
+        state.qaza = state.qaza || {counts:{},dailyRecords:{}};
+        state.qaza.counts = state.qaza.counts || {};
+        state.qaza.dailyRecords = state.qaza.dailyRecords || {};
+        const counts = state.qaza.counts;
         const host = document.getElementById('qazaUnifiedList');
         const totalHost = document.getElementById('qazaTotalCount');
         const dateInput = document.getElementById('qazaDailyDate');
@@ -4085,7 +4090,7 @@
         const payload = await response.json();
         if (!payload || payload.code !== 200 || !payload.data || !payload.data.timings) throw new Error('INVALID_PRAYER_DATA');
         let resolvedLocation=locationLabel;
-        if(!resolvedLocation||resolvedLocation==='میری موجودہ GPS لوکیشن'||resolvedLocation==='موجودہ لوکیشن'){
+        if(!resolvedLocation||resolvedLocation==='میری موجودہ GPS لوکیشن'||resolvedLocation==='موجودہ لوکیشن'||resolvedLocation.includes('GPS مقام کا نام حاصل ہو رہا ہے')||resolvedLocation==='ایپ کی منتخب لوکیشن'){
           try{resolvedLocation=await reverseGeocodeRamadan(coords);}catch(_){resolvedLocation='GPS مقام کا نام دستیاب نہیں';}
         }
         state.qaza.lastTimings = { timings:payload.data.timings, date:payload.data.date && payload.data.date.readable || '', dateInfo:payload.data.date || null, coords:{latitude:Number(coords.latitude),longitude:Number(coords.longitude)} };
