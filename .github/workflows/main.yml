@@ -189,14 +189,14 @@ jobs:
           import re
           p = Path("android/app/build.gradle")
           s = p.read_text()
-          s, count = re.subn(r'versionCode\s+\d+', 'versionCode 9', s, count=1)
+          s, count = re.subn(r'versionCode\s+\d+', 'versionCode 10', s, count=1)
           if count != 1:
               raise SystemExit("Could not set Android versionCode")
-          s, count = re.subn(r'versionName\s+"[^"]+"', 'versionName "1.0.9"', s, count=1)
+          s, count = re.subn(r'versionName\s+"[^"]+"', 'versionName "1.1.0"', s, count=1)
           if count != 1:
               raise SystemExit("Could not set Android versionName")
           p.write_text(s)
-          print("Android app version set to 1.0.9 (versionCode 9).")
+          print("Android app version set to 1.0.9 (versionCode 10).")
           PY
 
 
