@@ -1230,6 +1230,22 @@
     .view-pane{width:100%}
     @media(min-width:520px){.home-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.home-tile{min-height:125px}}
     @media print{body *{visibility:hidden}.ramadan-print-area,.ramadan-print-area *{visibility:visible}.ramadan-print-area{position:absolute;inset:0;width:100%}}
+  
+    /* Approved dark forest-green translucent glass theme */
+    :root{--emerald-950:#061711;--emerald-900:#09271D;--emerald-800:#104331;--emerald-700:#175943;--emerald-600:#28765B;--emerald-100:#1C3A2F;--emerald-50:#142D23;--gold-600:#B58B35;--gold-500:#D1AC52;--gold-400:#E7C96F;--gold-100:#3A301B;--ivory:#0C1D16;--surface:rgba(31,63,50,.62);--text-main:#F3F5EE;--text-muted:#B9C9BD;--border:rgba(178,201,183,.28);--shadow-sm:0 3px 12px rgba(0,0,0,.18);--shadow-md:0 8px 22px rgba(0,0,0,.25);--shadow-lg:0 16px 42px rgba(0,0,0,.42)}
+    body{background:#071810;color:var(--text-main)} .app-shell{background:#081A13;color:var(--text-main)}
+    .app-header{display:none!important}.main-content{padding:14px 12px 24px;gap:14px;background-color:#081A13;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23CFA94F' stroke-opacity='.10' stroke-width='1'%3E%3Cpath d='M36 3 69 36 36 69 3 36Z M36 15 57 36 36 57 15 36Z M36 3V15 M69 36H57 M36 69V57 M3 36H15'/%3E%3Ccircle cx='36' cy='36' r='5'/%3E%3C/g%3E%3C/svg%3E")}
+    .home-brand-card{background:rgba(4,34,23,.76);border:1px solid rgba(214,180,91,.55);border-radius:22px;padding:18px 12px 14px;color:#fff;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 22px rgba(0,0,0,.22);backdrop-filter:blur(12px)}
+    .home-brand-title{display:flex;justify-content:center;align-items:baseline;gap:10px;flex-wrap:wrap}.home-title-ur{font-size:1.8rem;font-weight:900;color:#fff}.home-title-en{font:700 1.45rem Arial,sans-serif;direction:ltr;color:#E8C96F}.home-owner{margin-top:8px;padding-top:8px;border-top:1px solid rgba(225,194,112,.4);font-size:1rem;font-weight:700;color:#F3D987}
+    .home-date-card,.home-current-prayer{border:1px solid rgba(196,211,193,.48);border-radius:20px;background:rgba(26,62,47,.56);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 6px 16px rgba(0,0,0,.18);color:#F8F6EA}
+    .home-date-card{display:flex;align-items:center;justify-content:space-around;text-align:center;padding:10px 8px;gap:8px}.home-date-card>div:not(.home-date-divider){display:flex;flex-direction:column;gap:2px;flex:1}.home-date-card small{color:#E8C96F;font-weight:700}.home-date-card strong{font:700 .98rem Arial,sans-serif}.home-date-card span{font-size:.78rem;color:#D5DFD5}.home-date-divider{height:52px;width:1px;background:#D5B75D}
+    .home-current-prayer{padding:12px}.home-current-title{text-align:center;color:#172719;background:linear-gradient(90deg,#D9B85F,#F4DB8C);border-radius:999px;font-weight:900;padding:4px 12px;margin:0 auto 10px;max-width:240px}.home-current-title span{font:700 .75rem Arial,sans-serif}.home-current-main{display:grid;grid-template-columns:66px 1fr 1.35fr;align-items:center;gap:8px}.home-mosque{font-size:2.8rem;text-align:center}.home-current-name{text-align:center;display:flex;flex-direction:column;border-inline-end:1px solid #D4B65C;padding-inline-end:7px}.home-current-name strong{font-size:1.5rem;color:#fff}.home-current-name span{font:700 .9rem Arial,sans-serif;color:#E7C96F}.home-current-times{font-size:.8rem;display:flex;flex-direction:column;gap:7px}.home-current-times div{display:flex;justify-content:space-between;gap:5px}.home-current-times b{font:700 .95rem Arial,sans-serif;color:#F4D47A}.home-next-prayer{text-align:center;margin:9px auto 0;padding:4px 8px;border:1px solid rgba(226,200,118,.65);border-radius:999px;background:rgba(12,49,35,.72);font-size:.78rem;color:#F6E9B9}
+    .home-prayer-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.home-prayer-cell{border:1px solid rgba(190,211,194,.48);border-radius:14px;background:rgba(35,70,55,.62);backdrop-filter:blur(10px);padding:8px 3px;text-align:center;color:#F4F4E9;min-width:0}.home-prayer-cell.active{background:linear-gradient(145deg,#EBD17D,#C79B3E);color:#172419;border-color:#F7E6A6}.home-prayer-cell span{display:block;font-size:.76rem}.home-prayer-cell b{display:block;font:700 .85rem Arial,sans-serif;margin-top:3px}.home-prayer-empty{grid-column:1/-1;text-align:center;color:#B9C9BD;font-size:.78rem;padding:8px}
+    .home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.home-tile{min-height:82px;border:1px solid rgba(201,219,203,.58);border-radius:17px;background:rgba(29,67,50,.58);backdrop-filter:blur(13px);color:#F7F4E8;padding:9px 7px;display:grid;grid-template-columns:42px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 4px 12px rgba(0,0,0,.2);font-family:var(--font-ui);cursor:pointer}.home-tile:active{transform:scale(.98);background:rgba(47,91,67,.72)}.tile-icon{grid-row:1/3;grid-column:1;font-size:1.8rem;line-height:1.2}.tile-urdu{font-size:.95rem;font-weight:800;text-align:center;line-height:1.5;grid-column:2}.tile-english{font:600 .72rem Arial,sans-serif;direction:ltr;color:#E8CD83;text-align:center;grid-column:2}
+    .home-bottom-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:4px 0 10px}.home-bottom-action{min-width:0;min-height:100px;border:1px solid #D2B15D;border-radius:17px;background:rgba(19,57,41,.78);color:#F8F2DE;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:var(--font-ui);box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 5px 12px rgba(0,0,0,.2)}.home-bottom-action span{font-size:1.7rem}.home-bottom-action b{font-size:.82rem}.home-bottom-action small{font:600 .62rem Arial,sans-serif;color:#E8CD83}
+    .form-card,.wazifa-card,.section-block,.modal-sheet{background:rgba(23,49,38,.94);color:#F3F5EE;border-color:rgba(183,203,185,.3)}.card-arabic{background:rgba(7,28,19,.82);color:#F7F2E4;border-color:rgba(199,173,99,.28)}.btn-outline-sm,.search-input,.select-sm,.form-control{background:rgba(28,58,44,.85);color:#F5F4E9;border-color:rgba(194,212,194,.35)}.btn-primary{background:linear-gradient(135deg,#174B35,#09271B);color:#F7E7B2;border-color:#D4B15B}.bottom-nav{background:rgba(7,25,17,.94);border-top:1px solid rgba(204,177,102,.45);backdrop-filter:blur(16px)}.nav-item{color:#D7E0D5}.nav-item.active{background:#DCC16F;color:#102317}
+    @media(max-width:390px){.home-current-main{grid-template-columns:48px 1fr 1.4fr}.home-mosque{font-size:2.2rem}.home-current-times{font-size:.7rem}.home-current-times b{font-size:.82rem}.home-tile{grid-template-columns:34px 1fr;min-height:76px}.tile-icon{font-size:1.5rem}.tile-urdu{font-size:.86rem}.home-bottom-action{min-height:88px}}
+
   </style>
 </head>
 <body>
@@ -1351,24 +1367,38 @@
         </div>
       </section>
 
-      <!-- HOME DASHBOARD: boxed navigation inspired by the user's sketch -->
+      <!-- HOME DASHBOARD: dark forest green translucent theme -->
       <section id="view-home" class="view-pane active">
         <div class="home-brand-card">
           <div class="home-brand-title"><span class="home-title-ur">میرے وظائف</span><span class="home-title-en">My Wazaif</span></div>
           <div class="home-owner">محمد حماد قاسمی دیشیاٹولی</div>
         </div>
+        <div class="home-date-card">
+          <div><small>آج کی تاریخ</small><strong id="homeGregorianDate">—</strong><span id="homeWeekday">—</span></div>
+          <div class="home-date-divider"></div>
+          <div><small>اسلامی تاریخ</small><strong id="homeHijriDate">—</strong></div>
+        </div>
+        <div class="home-current-prayer">
+          <div class="home-current-title">موجودہ نماز <span>Current Prayer</span></div>
+          <div class="home-current-main"><div class="home-mosque">🕌</div><div class="home-current-name"><strong id="homeCurrentPrayerName">اوقات حاصل ہو رہے ہیں</strong><span id="homeCurrentPrayerEnglish">Prayer times</span></div><div class="home-current-times"><div>شروع وقت <b id="homePrayerStart">--:--</b></div><div>اختتام وقت <b id="homePrayerEnd">--:--</b></div></div></div>
+          <div class="home-next-prayer" id="homeNextPrayer">اگلی نماز: —</div>
+        </div>
+        <div class="home-prayer-strip" id="homePrayerStrip"><div class="home-prayer-empty">نمازوں کے اوقات حاصل کرنے کے لیے نماز کے اوقات کھولیں۔</div></div>
         <div class="home-grid" aria-label="ایپ کے اہم حصے">
-          <button class="home-tile tile-prayer" data-home-view="qaza"><span class="tile-icon">🕌</span><span class="tile-urdu">نماز کے اوقات</span><span class="tile-english">Prayer Times</span></button>
+          <button class="home-tile tile-quran" data-home-view="quran"><span class="tile-icon">📖</span><span class="tile-urdu">قرآن مجید</span><span class="tile-english">Quran Majeed</span></button>
           <button class="home-tile tile-morning" data-home-view="morning"><span class="tile-icon">🌅</span><span class="tile-urdu">صبح کی دعائیں</span><span class="tile-english">Morning Duas</span></button>
-          <button class="home-tile tile-evening" data-home-view="evening"><span class="tile-icon">🌇</span><span class="tile-urdu">شام کی دعائیں</span><span class="tile-english">Evening Duas</span></button>
-          <button class="home-tile tile-quran" data-home-view="quran"><span class="tile-icon">📖</span><span class="tile-urdu">قرآن مجید</span><span class="tile-english">Holy Quran</span></button>
           <button class="home-tile tile-personal" data-home-view="personal"><span class="tile-icon">📿</span><span class="tile-urdu">ذاتی وظائف</span><span class="tile-english">Personal Wazaif</span></button>
-          <button class="home-tile tile-qaza" data-home-view="qaza"><span class="tile-icon">🗓️</span><span class="tile-urdu">قضا نمازوں کا حساب</span><span class="tile-english">Qaza Tracker</span></button>
-          <button class="home-tile tile-month" data-home-view="qaza"><span class="tile-icon">📅</span><span class="tile-urdu">ماہانہ نماز ٹائم ٹیبل</span><span class="tile-english">Monthly Timetable</span></button>
+          <button class="home-tile tile-evening" data-home-view="evening"><span class="tile-icon">🌇</span><span class="tile-urdu">شام کی دعائیں</span><span class="tile-english">Evening Duas</span></button>
+          <button class="home-tile tile-month" data-home-view="qaza"><span class="tile-icon">📅</span><span class="tile-urdu">دائمی جنتری</span><span class="tile-english">Daimi Jantari</span></button>
+          <button class="home-tile tile-ramadan" data-home-view="ramadan"><span class="tile-icon">🌙</span><span class="tile-urdu">رمضان ٹائم ٹیبل کارڈ</span><span class="tile-english">Ramadan Time Table Card</span></button>
           <button class="home-tile tile-city" data-home-view="qaza" data-focus-city="1"><span class="tile-icon">📍</span><span class="tile-urdu">شہر تلاش کریں</span><span class="tile-english">Search City</span></button>
-          <button class="home-tile tile-calendar" data-home-view="calendar"><span class="tile-icon">🗓️</span><span class="tile-urdu">اسلامی کیلنڈر</span><span class="tile-english">Calendar</span></button>
-          <button class="home-tile tile-ramadan" data-home-view="ramadan"><span class="tile-icon">🌙</span><span class="tile-urdu">رمضان ٹائم ٹیبل کارڈ</span><span class="tile-english">Ramadan Card</span></button>
-          <button class="home-tile tile-settings" data-home-view="settings"><span class="tile-icon">⚙️</span><span class="tile-urdu">سیٹنگ</span><span class="tile-english">Settings</span></button>
+          <button class="home-tile tile-qaza" data-home-view="qaza"><span class="tile-icon">🗓️</span><span class="tile-urdu">نمازوں کا ریکارڈ</span><span class="tile-english">Namaz Record</span></button>
+        </div>
+        <div class="home-bottom-actions">
+          <button class="home-bottom-action" data-home-view="qaza" data-focus-city="1"><span>📍</span><b>شہر تلاش</b><small>Search City</small></button>
+          <button class="home-bottom-action" data-home-view="qaza"><span>🕌</span><b>اوقات نماز</b><small>Prayer Times</small></button>
+          <button class="home-bottom-action" data-home-view="settings"><span>⏰</span><b>الارم</b><small>Namaz Alarm</small></button>
+          <button class="home-bottom-action" data-home-view="settings"><span>⚙️</span><b>ترتیبات</b><small>Settings</small></button>
         </div>
       </section>
 
@@ -3698,6 +3728,27 @@
         const updated = (state.qaza.lastLocation || 'موجودہ لوکیشن') + ' • ' + (state.qaza.lastUpdated || '—');
         if (status) status.textContent = updated;
         if (headerStatus) headerStatus.textContent = updated;
+        renderHomePrayerSummary();
+      }
+      function renderHomePrayerSummary() {
+        const saved = state.qaza && state.qaza.lastTimings;
+        const dateNow = new Date();
+        const greg = new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',year:'numeric'}).format(dateNow);
+        const weekday = new Intl.DateTimeFormat('en-US',{weekday:'long'}).format(dateNow);
+        const hijri = new Intl.DateTimeFormat('ur-PK-u-ca-islamic',{day:'numeric',month:'long',year:'numeric'}).format(dateNow);
+        const set = (id,value) => { const el=document.getElementById(id); if(el) el.textContent=value; };
+        set('homeGregorianDate',greg); set('homeWeekday',weekday); set('homeHijriDate',hijri);
+        const strip=document.getElementById('homePrayerStrip');
+        if(!strip) return;
+        if(!saved || !saved.timings){strip.innerHTML='<div class="home-prayer-empty">نمازوں کے اوقات حاصل کرنے کے لیے نیچے اوقاتِ نماز کھولیں۔</div>';return;}
+        const rows=[['Fajr','فجر','Fajr'],['Dhuhr','ظہر','Zuhr'],['Asr','عصر','Asr'],['Maghrib','مغرب','Maghrib'],['Isha','عشاء','Isha']];
+        const mins=key=>{const m=String(saved.timings[key]||'').match(/(\\d{1,2}):(\\d{2})/);return m?Number(m[1])*60+Number(m[2]):null;};
+        const fmt=key=>{const m=String(saved.timings[key]||'').match(/(\\d{1,2}):(\\d{2})/);if(!m)return'--:--';let h=Number(m[1]),ap=h>=12?'PM':'AM';h=h%12||12;return String(h).padStart(2,'0')+':'+m[2]+' '+ap;};
+        const now=dateNow.getHours()*60+dateNow.getMinutes();
+        let active=-1; rows.forEach((r,i)=>{const start=mins(r[0]),end=i===4?(mins('Fajr')===null?null:mins('Fajr')+1440):mins(rows[i+1][0]);if(start!==null&&end!==null&&now>=start&&(now<end||(i===4&&now<end)))active=i;});
+        strip.innerHTML=rows.map((r,i)=>'<div class="home-prayer-cell '+(i===active?'active':'')+'"><span>'+r[1]+'</span><b>'+fmt(r[0])+'</b></div>').join('');
+        if(active>=0){const next=rows[(active+1)%5];set('homeCurrentPrayerName',rows[active][1]);set('homeCurrentPrayerEnglish',rows[active][2]);set('homePrayerStart',fmt(rows[active][0]));set('homePrayerEnd',fmt(rows[(active+1)%5][0]));set('homeNextPrayer','اگلی نماز: '+next[1]+' • '+fmt(next[0]));}
+        else {let nextIndex=rows.findIndex(r=>mins(r[0])!==null&&mins(r[0])>now);if(nextIndex<0)nextIndex=0;set('homeCurrentPrayerName','نماز کا درمیانی وقت');set('homeCurrentPrayerEnglish','Between prayers');set('homePrayerStart','—');set('homePrayerEnd','—');set('homeNextPrayer','اگلی نماز: '+rows[nextIndex][1]+' • '+fmt(rows[nextIndex][0]));}
       }
       function showPrayerDate(data) {
         const host = document.getElementById('qazaDateInfo');
