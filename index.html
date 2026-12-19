@@ -1426,7 +1426,7 @@
 
       <!-- HOME DASHBOARD: dark forest green translucent theme -->
       <section id="view-home" class="view-pane active">
-        <div class="home-date-card">
+        <div class="home-date-card" role="button" tabindex="0" data-open-calendar="1" aria-label="کیلنڈر کھولیں">
           <div><small>آج کی تاریخ</small><strong id="homeGregorianDate">—</strong><span id="homeWeekday">—</span></div>
           <div class="home-date-divider"></div>
           <div><small>ہجری تاریخ</small><strong id="homeHijriDate">—</strong></div>
@@ -1445,14 +1445,12 @@
           <button class="home-tile tile-personal" data-home-view="personal"><span class="tile-icon">📿</span><span class="tile-urdu">ذاتی وظائف</span><span class="tile-english">Personal Wazaif</span></button>
           <button class="home-tile tile-evening" data-home-view="evening"><span class="tile-icon">🌇</span><span class="tile-urdu">شام کی دعائیں</span><span class="tile-english">Evening Duas</span></button>
           <button class="home-tile tile-month" data-home-view="annual-calendar"><span class="tile-icon">📅</span><span class="tile-urdu">دائمی جنتری</span><span class="tile-english">Annual Prayer Calendar</span></button>
-          <button class="home-tile" data-home-view="calendar"><span class="tile-icon">🗓️</span><span class="tile-urdu">اسلامی و انگریزی کیلنڈر</span><span class="tile-english">Hijri & Gregorian Calendar</span></button>
           <button class="home-tile tile-ramadan" data-home-view="ramadan"><span class="tile-icon">🌙</span><span class="tile-urdu">رمضان ٹائم ٹیبل کارڈ</span><span class="tile-english">Ramadan Time Table Card</span></button>
           <button class="home-tile tile-qaza" data-home-view="qaza"><span class="tile-icon">🗓️</span><span class="tile-urdu">نمازوں کا ریکارڈ</span><span class="tile-english">Namaz Record</span></button>
           <button class="home-tile" data-home-view="quran-goal"><span class="tile-icon">🎯</span><span class="tile-urdu">قرآن پڑھنے کا ہدف</span><span class="tile-english">Quran Reading Goal</span></button>
         </div>
         <div class="home-bottom-actions">
-          
-          
+          <button class="home-bottom-action" data-home-view="prayer-times" data-focus-city="1"><span>📍</span><b>شہر تلاش</b><small>Search City</small></button>
           <button class="home-bottom-action" data-home-view="prayer-times"><span>🕌</span><b>اوقات نماز</b><small>Prayer Times</small></button>
           <button class="home-bottom-action" data-home-view="alarm"><span>⏰</span><b>الارم</b><small>Namaz Alarm</small></button>
           <button class="home-bottom-action" data-home-view="settings"><span>⚙️</span><b>ترتیبات</b><small>Settings</small></button>
@@ -1807,7 +1805,7 @@
       </section>
       <section id="view-qaza" class="view-pane">
         <div class="form-card">
-          <h2 style="margin:0 0 6px;color:var(--emerald-900);font-size:1.05rem;">📿 قضا نمازوں کا حساب</h2>
+          <h2 style="margin:0 0 6px;color:var(--text-main);font-size:1.05rem;">📿 قضا نمازوں کا حساب</h2>
           <p style="font-size:.82rem;color:var(--text-muted);margin:0;">تاریخ منتخب کریں، جس نماز کی قضا ہوئی اسے نشان لگائیں۔ اسی فہرست میں باقی تعداد بھی نظر آئے گی۔</p>
           <div style="padding:12px;border:1px solid var(--border);border-radius:12px;">
             <label for="qazaDailyDate" style="display:block;font-weight:700;margin-bottom:7px;">📅 تاریخ منتخب کریں</label>
@@ -3706,7 +3704,7 @@
           n.classList.toggle('active', active);
         });
         renderAll();
-        if (viewName === 'qaza') renderQaza();
+        if (viewName === 'qaza') { requestAnimationFrame(() => renderQaza()); }
         if (viewName === 'home') renderHomePrayerSummary();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -3729,6 +3727,9 @@
         if (btn.dataset.focusCity === '1') setTimeout(() => document.getElementById('prayerCitySearch')?.focus(), 150);
         if (btn.dataset.focusQuranGoal === '1') setTimeout(() => document.getElementById('quranGoalPanel')?.scrollIntoView({behavior:'smooth',block:'start'}), 180);
       }));
+      const openCalendarFromDate = () => switchView('calendar');
+      document.querySelector('[data-open-calendar]')?.addEventListener('click', openCalendarFromDate);
+      document.querySelector('[data-open-calendar]')?.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){e.preventDefault();openCalendarFromDate();} });
       const calDate = document.getElementById('appCalendarDate');
       const calResult = document.getElementById('appCalendarResult');
       if (calDate) {
@@ -3954,7 +3955,7 @@
           total += n;
           const checked = !!record[p.id];
           const row = document.createElement('div');
-          row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 10px;border:1px solid var(--border);border-radius:12px;background:var(--surface);';
+          row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 10px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text-main);';
           row.innerHTML = '<div style="display:flex;align-items:center;gap:8px;min-width:0;"><input type="checkbox" data-qaza-daily="'+p.id+'" '+(checked?'checked':'')+' style="width:20px;height:20px;flex-shrink:0;"><div><strong style="display:block;">'+p.name+'</strong><small style="color:var(--text-muted);">'+(checked?'منتخب تاریخ کو قضا ہوئی':'اس تاریخ کو قضا نہیں ہوئی')+'</small></div></div><div style="display:flex;align-items:center;gap:7px;flex-shrink:0;"><button type="button" data-qaza-change="-1" data-qaza-id="'+p.id+'" class="btn-outline-sm" aria-label="'+p.name+' کی قضا ایک کم کریں">−</button><strong style="min-width:25px;text-align:center;font-family:var(--font-latin);">'+n+'</strong><button type="button" data-qaza-change="1" data-qaza-id="'+p.id+'" class="btn-outline-sm" aria-label="'+p.name+' کی قضا ایک بڑھائیں">＋</button></div>';
           host.appendChild(row);
         });
