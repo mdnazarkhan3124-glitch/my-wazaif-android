@@ -1578,9 +1578,15 @@
       <section id="view-qaza" class="view-pane">
         <div class="form-card" style="margin-bottom:14px;">
           <h2 style="margin:0 0 8px;color:var(--emerald-900);font-size:1.05rem;">🕌 آپ کی موجودہ جگہ کے نماز کے اوقات</h2>
-          <div id="qazaLocationStatus" style="font-size:.82rem;color:var(--text-muted);margin-bottom:10px;">لوکیشن حاصل کی جا رہی ہے…</div>
+          <div id="qazaLocationStatus" style="font-size:.82rem;color:var(--text-muted);margin-bottom:8px;">لوکیشن حاصل کی جا رہی ہے…</div>
+          <div id="qazaDateInfo" style="font-size:.82rem;line-height:1.8;margin-bottom:10px;color:var(--text);">انگریزی تاریخ: — | اسلامی تاریخ: —</div>
           <div id="qazaPrayerTimes" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;"></div>
-          <button type="button" id="qazaRefreshLocation" class="btn-outline-sm" style="width:100%;justify-content:center;margin-top:12px;">📍 موجودہ لوکیشن اور اوقات اپڈیٹ کریں</button>
+          <button type="button" id="qazaRefreshLocation" class="btn-outline-sm" style="width:100%;justify-content:center;margin-top:12px;">📍 میری موجودہ لوکیشن کے اوقات</button>
+          <div style="display:flex;gap:8px;margin-top:12px;align-items:stretch;">
+            <input id="prayerCitySearch" type="search" placeholder="دوسرے شہر کا نام لکھیں، مثلاً دہلی یا مکہ" aria-label="شہر تلاش کریں" style="min-width:0;flex:1;padding:11px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);">
+            <button type="button" id="prayerCitySearchBtn" class="btn-outline-sm" style="white-space:nowrap;">شہر تلاش کریں</button>
+          </div>
+          <div style="font-size:.72rem;color:var(--text-muted);margin-top:8px;">کسی دوسرے شہر کا نام تلاش کرکے وہاں کے اوقات دیکھیں؛ واپس اپنی جگہ کے اوقات کے لیے اوپر والا بٹن دبائیں۔ درست تازہ اوقات کے لیے انٹرنیٹ ضروری ہے۔
           <div style="font-size:.72rem;color:var(--text-muted);margin-top:8px;">درست اوقات کے لیے لوکیشن کی اجازت اور انٹرنیٹ ضروری ہے۔ آف لائن ہونے پر آخری محفوظ اوقات دکھائے جائیں گے۔</div>
         </div>
         <div class="form-card">
@@ -3532,67 +3538,96 @@
         if (status) status.textContent = updated;
         if (headerStatus) headerStatus.textContent = updated;
       }
+      function showPrayerDate(data) {
+        const host = document.getElementById('qazaDateInfo');
+        if (!host) return;
+        const gregorian = data && data.date && data.date.gregorian;
+        const hijri = data && data.date && data.date.hijri;
+        const englishDate = gregorian && gregorian.date
+          ? gregorian.date + (gregorian.month && gregorian.month.en ? ' ' + gregorian.month.en : '') + (gregorian.year ? ' ' + gregorian.year : '')
+          : new Date().toLocaleDateString('en-IN', { day:'numeric', month:'long', year:'numeric' });
+        const islamicDate = hijri && hijri.date
+          ? hijri.date + (hijri.month && hijri.month.ar ? ' ' + hijri.month.ar : '') + (hijri.year ? ' ' + hijri.year + 'ھ' : '')
+          : new Intl.DateTimeFormat('ur-PK-u-ca-islamic', { day:'numeric', month:'long', year:'numeric' }).format(new Date());
+        host.textContent = 'انگریزی تاریخ: ' + englishDate + '  |  اسلامی تاریخ: ' + islamicDate;
+      }
+      async function getCoordsFromPhone() {
+        const capacitor = window.Capacitor;
+        const nativeGeo = window.AppGeolocation || (capacitor && capacitor.Plugins && capacitor.Plugins.Geolocation);
+        if (capacitor && typeof capacitor.isNativePlatform === 'function' && capacitor.isNativePlatform() && nativeGeo) {
+          let permission = await nativeGeo.checkPermissions();
+          if (permission.location !== 'granted' && permission.coarseLocation !== 'granted') {
+            permission = await nativeGeo.requestPermissions();
+          }
+          if (permission.location !== 'granted' && permission.coarseLocation !== 'granted') throw new Error('LOCATION_PERMISSION_DENIED');
+          const position = await nativeGeo.getCurrentPosition({ enableHighAccuracy:true, timeout:30000, maximumAge:0 });
+          return position.coords;
+        }
+        if (!navigator.geolocation) throw new Error('GEOLOCATION_UNAVAILABLE');
+        const position = await new Promise((resolve,reject) => navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:30000,maximumAge:0}));
+        return position.coords;
+      }
+      async function loadPrayerTimesForCoords(coords, locationLabel) {
+        if (!coords || !Number.isFinite(Number(coords.latitude)) || !Number.isFinite(Number(coords.longitude))) throw new Error('GEOLOCATION_UNAVAILABLE');
+        const url = 'https://api.aladhan.com/v1/timings?latitude=' + encodeURIComponent(coords.latitude) +
+          '&longitude=' + encodeURIComponent(coords.longitude) + '&method=1&school=1';
+        const response = await fetch(url, { headers:{'Accept':'application/json'} });
+        if (!response.ok) throw new Error('PRAYER_API_FAILED');
+        const payload = await response.json();
+        if (!payload || payload.code !== 200 || !payload.data || !payload.data.timings) throw new Error('INVALID_PRAYER_DATA');
+        state.qaza.lastTimings = { timings:payload.data.timings, date:payload.data.date && payload.data.date.readable || '', dateInfo:payload.data.date || null };
+        state.qaza.lastLocation = locationLabel;
+        state.qaza.lastUpdated = new Date().toLocaleString();
+        saveState();
+        renderPrayerTimes();
+        showPrayerDate(payload.data);
+      }
       async function refreshPrayerTimes() {
         const status = document.getElementById('qazaLocationStatus');
         const headerStatus = document.getElementById('headerPrayerStatus');
-        const refreshButtons = [document.getElementById('qazaRefreshLocation'), document.getElementById('headerPrayerRefresh')].filter(Boolean);
-        const setStatus = message => {
-          if (status) status.textContent = message;
-          if (headerStatus) headerStatus.textContent = message;
-        };
-        refreshButtons.forEach(button => { button.disabled = true; button.textContent = 'حاصل ہو رہا ہے…'; });
-        setStatus('فون سے موجودہ لوکیشن حاصل کی جا رہی ہے…');
+        const refreshButtons = [document.getElementById('qazaRefreshLocation'),document.getElementById('headerPrayerRefresh')].filter(Boolean);
+        const setStatus = message => { if(status) status.textContent=message; if(headerStatus) headerStatus.textContent=message; };
+        refreshButtons.forEach(button => { button.disabled=true; button.textContent='حاصل ہو رہا ہے…'; });
+        setStatus('فون کی موجودہ لوکیشن حاصل کی جا رہی ہے…');
         try {
-          let coords;
-          const capacitor = window.Capacitor;
-          const nativeGeo = window.AppGeolocation || (capacitor && capacitor.Plugins && capacitor.Plugins.Geolocation);
-          if (capacitor && typeof capacitor.isNativePlatform === 'function' && capacitor.isNativePlatform() && nativeGeo) {
-            let permission = await nativeGeo.checkPermissions();
-            if (permission.location !== 'granted' && permission.coarseLocation !== 'granted') {
-              permission = await nativeGeo.requestPermissions();
-            }
-            if (permission.location !== 'granted' && permission.coarseLocation !== 'granted') {
-              throw new Error('LOCATION_PERMISSION_DENIED');
-            }
-            const position = await nativeGeo.getCurrentPosition({ enableHighAccuracy: true, timeout: 30000, maximumAge: 300000 });
-            coords = position.coords;
-          } else {
-            if (!navigator.geolocation) throw new Error('GEOLOCATION_UNAVAILABLE');
-            const position = await new Promise((resolve, reject) => {
-              navigator.geolocation.getCurrentPosition(resolve, reject, {
-                enableHighAccuracy: true, timeout: 30000, maximumAge: 300000
-              });
-            });
-            coords = position.coords;
-          }
-          if (!coords || !Number.isFinite(Number(coords.latitude)) || !Number.isFinite(Number(coords.longitude))) {
-            throw new Error('GEOLOCATION_UNAVAILABLE');
-          }
-          setStatus('لوکیشن مل گئی؛ نماز کے اوقات حاصل ہو رہے ہیں…');
-          const url = 'https://api.aladhan.com/v1/timings?latitude=' + encodeURIComponent(coords.latitude) +
-            '&longitude=' + encodeURIComponent(coords.longitude) + '&method=1&school=1';
-          const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
-          if (!response.ok) throw new Error('PRAYER_API_FAILED');
-          const payload = await response.json();
-          if (!payload || payload.code !== 200 || !payload.data || !payload.data.timings) throw new Error('INVALID_PRAYER_DATA');
-          state.qaza.lastTimings = { timings: payload.data.timings, date: payload.data.date && payload.data.date.readable || '' };
-          state.qaza.lastLocation = 'موجودہ GPS لوکیشن';
-          state.qaza.lastUpdated = new Date().toLocaleString();
-          saveState();
-          renderPrayerTimes();
-          setStatus('اوقاتِ نماز تازہ ہوگئے • ' + state.qaza.lastUpdated);
-        } catch (err) {
-          console.error('Prayer location update failed:', err);
-          let message = 'لوکیشن یا نماز کے اوقات حاصل نہیں ہو سکے۔ فون کی Location اور انٹرنیٹ آن کرکے دوبارہ کوشش کریں۔';
-          if (err.message === 'LOCATION_PERMISSION_DENIED' || err.code === 1) message = 'لوکیشن کی اجازت بند ہے۔ فون Settings میں My Wazaif کو Location کی اجازت دیں، پھر اپڈیٹ دبائیں۔';
-          else if (err.message === 'GEOLOCATION_UNAVAILABLE' || err.code === 2) message = 'فون کی موجودہ لوکیشن نہیں مل رہی۔ GPS/Location آن کرکے دوبارہ کوشش کریں۔';
-          else if (err.code === 3) message = 'لوکیشن حاصل کرنے میں وقت لگ گیا۔ GPS آن کرکے دوبارہ اپڈیٹ کریں۔';
-          else if (err.message === 'PRAYER_API_FAILED' || err.message === 'INVALID_PRAYER_DATA') message = 'لوکیشن مل گئی، لیکن نماز کے اوقات کا سرور جواب نہیں دے رہا۔ انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔';
+          const coords = await getCoordsFromPhone();
+          setStatus('لوکیشن مل گئی؛ نمازوں کے اوقات حاصل ہو رہے ہیں…');
+          await loadPrayerTimesForCoords(coords,'میری موجودہ GPS لوکیشن');
+          setStatus('اوقاتِ نماز اور دونوں تاریخیں تازہ ہوگئیں • ' + state.qaza.lastUpdated);
+        } catch(err) {
+          console.error('Prayer location update failed:',err);
+          let message='لوکیشن یا نماز کے اوقات حاصل نہیں ہو سکے۔ Location اور انٹرنیٹ آن کرکے دوبارہ کوشش کریں۔';
+          if(err.message==='LOCATION_PERMISSION_DENIED'||err.code===1) message='My Wazaif کو فون Settings میں Location کی اجازت دیں، پھر دوبارہ کوشش کریں۔';
+          else if(err.message==='GEOLOCATION_UNAVAILABLE'||err.code===2) message='فون کی لوکیشن دستیاب نہیں۔ GPS/Location آن کرکے دوبارہ کوشش کریں۔';
+          else if(err.code===3) message='لوکیشن حاصل کرنے میں وقت لگ گیا۔ دوبارہ کوشش کریں۔';
+          else if(err.message==='PRAYER_API_FAILED'||err.message==='INVALID_PRAYER_DATA') message='لوکیشن مل گئی، مگر نمازوں کے سرور سے جواب نہیں ملا۔ انٹرنیٹ چیک کریں۔';
           setStatus(message);
-          renderPrayerTimes();
         } finally {
-          refreshButtons.forEach(button => { button.disabled = false; button.textContent = button.id === 'headerPrayerRefresh' ? '⟳ اپڈیٹ' : 'لوکیشن اپڈیٹ کریں'; });
+          refreshButtons.forEach(button=>{button.disabled=false;button.textContent=button.id==='headerPrayerRefresh'?'⟳ اپڈیٹ':'میری لوکیشن اپڈیٹ کریں';});
         }
+      }
+      async function searchPrayerCity() {
+        const input=document.getElementById('prayerCitySearch');
+        const button=document.getElementById('prayerCitySearchBtn');
+        const city=(input && input.value || '').trim();
+        const status=document.getElementById('qazaLocationStatus');
+        const headerStatus=document.getElementById('headerPrayerStatus');
+        const setStatus=message=>{if(status)status.textContent=message;if(headerStatus)headerStatus.textContent=message;};
+        if(!city){setStatus('پہلے شہر کا نام لکھیں، مثلاً دہلی، پٹنہ یا مکہ۔');return;}
+        button.disabled=true; button.textContent='تلاش…'; setStatus('شہر تلاش کیا جا رہا ہے…');
+        try {
+          const geoUrl='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(city);
+          const geoResponse=await fetch(geoUrl,{headers:{'Accept':'application/json'}});
+          if(!geoResponse.ok) throw new Error('CITY_SEARCH_FAILED');
+          const places=await geoResponse.json();
+          if(!Array.isArray(places)||!places.length) throw new Error('CITY_NOT_FOUND');
+          const place=places[0];
+          await loadPrayerTimesForCoords({latitude:Number(place.lat),longitude:Number(place.lon)},place.display_name.split(',').slice(0,2).join(','));
+          setStatus('منتخب شہر کے نماز کے اوقات • '+state.qaza.lastUpdated);
+        } catch(err) {
+          console.error('City prayer search failed:',err);
+          setStatus(err.message==='CITY_NOT_FOUND'?'یہ شہر نہیں ملا۔ شہر کا نام اور ملک لکھ کر دوبارہ تلاش کریں۔':'شہر تلاش نہیں ہو سکا۔ انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔');
+        } finally {button.disabled=false;button.textContent='شہر تلاش کریں';}
       }
       document.getElementById('qazaPrayerCounts').addEventListener('click', e => {
         const btn = e.target.closest('[data-qaza-change]');
@@ -3609,6 +3644,8 @@
       });
       document.getElementById('qazaRefreshLocation').addEventListener('click', refreshPrayerTimes);
       document.getElementById('headerPrayerRefresh').addEventListener('click', refreshPrayerTimes);
+      document.getElementById('prayerCitySearchBtn').addEventListener('click', searchPrayerCity);
+      document.getElementById('prayerCitySearch').addEventListener('keydown', e => { if(e.key==='Enter'){e.preventDefault();searchPrayerCity();} });
       document.getElementById('headerQazaBtn').addEventListener('click', () => switchView('qaza'));
       // Populate the header timetable as soon as the app starts.
       setTimeout(refreshPrayerTimes, 700);
