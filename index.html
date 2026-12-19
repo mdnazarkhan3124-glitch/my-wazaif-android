@@ -1323,14 +1323,9 @@
         <div class="header-prayer-head">
           <span>🕌 آج کے نماز کے اوقات</span>
           <div class="header-prayer-actions">
-            <button type="button" class="header-prayer-btn" id="headerPrayerSearchToggle" aria-label="دوسرا شہر تلاش کریں" aria-expanded="false" aria-controls="headerPrayerSearchPanel" title="شہر یا گاؤں تلاش کریں" style="display:inline-flex;align-items:center;justify-content:center;min-width:38px;padding:6px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.3 4.3"/></svg></button>
             <button type="button" class="header-prayer-btn" id="headerQazaBtn">قضا نمازیں</button>
             <button type="button" class="header-prayer-btn" id="headerPrayerRefresh">⟳ اپڈیٹ</button>
           </div>
-        </div>
-        <div id="headerPrayerSearchPanel" style="display:none;gap:7px;margin:0 0 9px;align-items:stretch;">
-          <input id="headerPrayerCitySearch" type="search" placeholder="شہر یا گاؤں لکھیں، مثلاً دیشیا ٹولی، بہار" aria-label="شہر یا گاؤں تلاش کریں" style="min-width:0;flex:1;padding:9px 10px;border:1px solid rgba(255,255,255,.35);border-radius:8px;background:rgba(255,255,255,.12);color:#fff;font: .78rem var(--font-ui);">
-          <button type="button" class="header-prayer-btn" id="headerPrayerCitySearchBtn">تلاش</button>
         </div>
         <div class="header-prayer-grid" id="headerPrayerTimes">
           <div class="header-prayer-time"><span>فجر</span><strong>--:--</strong></div>
@@ -1436,6 +1431,7 @@
         <div class="home-prayer-strip" id="homePrayerStrip"><div class="home-prayer-empty">نمازوں کے اوقات حاصل کرنے کے لیے نماز کے اوقات کھولیں۔</div></div>
         <div class="home-grid" aria-label="ایپ کے اہم حصے">
           <button class="home-tile tile-quran" data-home-view="quran"><span class="tile-icon">📖</span><span class="tile-urdu">قرآن مجید</span><span class="tile-english">Quran Majeed</span></button>
+          <button class="home-tile tile-quran-goal" data-home-view="quran" data-focus-quran-goal="1"><span class="tile-icon">🎯</span><span class="tile-urdu">قرآن پڑھنے کا روٹین اور ہدف مقرر کریں</span><span class="tile-english">Set Quran Reading Routine & Goal</span></button>
           <button class="home-tile tile-morning" data-home-view="morning"><span class="tile-icon">🌅</span><span class="tile-urdu">صبح کی دعائیں</span><span class="tile-english">Morning Duas</span></button>
           <button class="home-tile tile-personal" data-home-view="personal"><span class="tile-icon">📿</span><span class="tile-urdu">ذاتی وظائف</span><span class="tile-english">Personal Wazaif</span></button>
           <button class="home-tile tile-evening" data-home-view="evening"><span class="tile-icon">🌇</span><span class="tile-urdu">شام کی دعائیں</span><span class="tile-english">Evening Duas</span></button>
@@ -1762,7 +1758,6 @@
           <div id="annualCalendarStatus" role="status" style="font-size:.8rem;color:var(--text-muted);">پہلے اوقات نماز میں اپنا شہر یا لوکیشن منتخب کریں، پھر پورا سال دکھائیں۔</div>
           <div id="annualCalendarControls" class="annual-print-controls" style="display:none;gap:8px;flex-wrap:wrap;"><button type="button" id="minimizeAnnualCalendarBtn" class="btn-outline-sm" style="flex:1;justify-content:center;">− جنتری چھوٹی کریں</button><button type="button" id="hideAnnualCalendarBtn" class="btn-outline-sm" style="flex:1;justify-content:center;">✕ جنتری ہٹائیں</button></div>
           <div id="annualCalendarMonths" class="annual-print-area" style="display:flex;flex-direction:column;gap:14px;"></div>
-          <button type="button" id="printAnnualCalendarBtn" class="btn-outline-sm annual-print-controls" style="width:100%;justify-content:center;display:none;">PDF محفوظ / پرنٹ کریں</button>
           <button type="button" class="btn-outline-sm" data-home-view="prayer-times" style="width:100%;justify-content:center;">شہر یا لوکیشن تبدیل کریں</button>
         </div>
       </section>
@@ -4203,7 +4198,6 @@
           status.textContent='مکمل سالانہ جنتری تیار ہے • '+(state.qaza.lastLocation||'منتخب مقام')+' • '+year;
           container.classList.remove('annual-minimized');
           document.getElementById('annualCalendarControls').style.display='flex';
-          document.getElementById('printAnnualCalendarBtn').style.display='flex';
           document.getElementById('minimizeAnnualCalendarBtn').textContent='− جنتری چھوٹی کریں';
         } catch(e) {
           console.error('Annual prayer calendar failed:',e);
@@ -4212,28 +4206,9 @@
       }
       document.getElementById('loadAnnualCalendarBtn').addEventListener('click',loadAnnualPrayerCalendar);
       document.getElementById('minimizeAnnualCalendarBtn').addEventListener('click',()=>{const box=document.getElementById('annualCalendarMonths');const minimized=box.classList.toggle('annual-minimized');document.getElementById('minimizeAnnualCalendarBtn').textContent=minimized?'＋ جنتری دوبارہ کھولیں':'− جنتری چھوٹی کریں';});
-      document.getElementById('hideAnnualCalendarBtn').addEventListener('click',()=>{if(!confirm('کیا آپ موجودہ سال کی جنتری ہٹانا چاہتے ہیں؟'))return;document.getElementById('annualCalendarMonths').innerHTML='';document.getElementById('annualCalendarMonths').classList.remove('annual-minimized');document.getElementById('annualCalendarControls').style.display='none';document.getElementById('printAnnualCalendarBtn').style.display='none';document.getElementById('annualCalendarStatus').textContent='جنتری ہٹا دی گئی ہے۔ اب نیا سال منتخب کرکے دوبارہ تیار کریں۔';});
-      document.getElementById('printAnnualCalendarBtn').addEventListener('click',()=>{const box=document.getElementById('annualCalendarMonths');if(!box.children.length){showToast('پہلے سالانہ جنتری تیار کریں');return;}box.classList.remove('annual-minimized');window.print();});
+      document.getElementById('hideAnnualCalendarBtn').addEventListener('click',()=>{if(!confirm('کیا آپ موجودہ سال کی جنتری ہٹانا چاہتے ہیں؟'))return;document.getElementById('annualCalendarMonths').innerHTML='';document.getElementById('annualCalendarMonths').classList.remove('annual-minimized');document.getElementById('annualCalendarControls').style.display='none';document.getElementById('annualCalendarStatus').textContent='جنتری ہٹا دی گئی ہے۔ اب نیا سال منتخب کرکے دوبارہ تیار کریں۔';});
 
       document.getElementById('headerPrayerRefresh').addEventListener('click', refreshPrayerTimes);
-      const headerSearchToggle = document.getElementById('headerPrayerSearchToggle');
-      const headerSearchPanel = document.getElementById('headerPrayerSearchPanel');
-      headerSearchToggle.addEventListener('click', () => {
-        const opening = headerSearchPanel.style.display === 'none';
-        headerSearchPanel.style.display = opening ? 'flex' : 'none';
-        headerSearchToggle.setAttribute('aria-expanded', String(opening));
-        if (opening) document.getElementById('headerPrayerCitySearch').focus();
-      });
-      async function submitHeaderPrayerCitySearch() {
-        const headerInput = document.getElementById('headerPrayerCitySearch');
-        const mainInput = document.getElementById('prayerCitySearch');
-        mainInput.value = headerInput.value;
-        await searchPrayerCity();
-      }
-      document.getElementById('headerPrayerCitySearchBtn').addEventListener('click', submitHeaderPrayerCitySearch);
-      document.getElementById('headerPrayerCitySearch').addEventListener('keydown', e => {
-        if (e.key === 'Enter') { e.preventDefault(); submitHeaderPrayerCitySearch(); }
-      });
       document.getElementById('prayerCitySearchBtn').addEventListener('click', searchPrayerCity);
       document.getElementById('prayerCitySearch').addEventListener('keydown', e => { if(e.key==='Enter'){e.preventDefault();searchPrayerCity();} });
       document.getElementById('headerQazaBtn').addEventListener('click', () => switchView('qaza'));
