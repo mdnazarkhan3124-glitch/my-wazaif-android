@@ -1277,21 +1277,12 @@
     <div id="sideMenuBackdrop" class="side-menu-backdrop" aria-hidden="true">
       <aside class="side-menu" aria-label="Main menu">
         <div class="side-menu-head"><strong>My Wazaif</strong><button type="button" id="menuCloseBtn" class="icon-btn" aria-label="Close menu">✕</button></div>
-        <div class="side-menu-label">وظائف</div>
-        <button type="button" class="side-menu-item" data-menu-view="home">🏠　تمام وظائف</button>
-        <button type="button" class="side-menu-item" data-menu-view="personal">📿　میرے وظائف</button>
-        <button type="button" class="side-menu-item" data-menu-view="explore">📚　اضافی وظائف و اذکار</button>
-        <div class="side-menu-label">دعائیں اور اذکار</div>
-        <button type="button" class="side-menu-item" data-menu-collection="morning">🌅　صبح کے اذکار</button>
-        <button type="button" class="side-menu-item" data-menu-collection="evening">🌇　شام کے اذکار</button>
-        <button type="button" class="side-menu-item" data-menu-collection="durood">ﷺ　چہل درود</button>
-        <button type="button" class="side-menu-item" data-menu-collection="rabbana">📖　چہل ربّنا</button>
-        <button type="button" class="side-menu-item" data-menu-collection="istighfar">🤲　چہل استغفار</button>
-        <button type="button" class="side-menu-item" data-menu-collection="hadith">📚　چہل حدیث</button>
-        <button type="button" class="side-menu-item" data-menu-collection="allahumma">🤲　چہل اللّٰہم</button>
-        <button type="button" class="side-menu-item" data-menu-collection="masnoon">📜　مسنون دعائیں</button>
-        <div class="side-menu-label">دیگر</div>
-        <button type="button" class="side-menu-item" data-menu-view="qaza">🕌　قضا نمازوں کا حساب</button>
+        <div class="side-menu-label">میرے وظائف</div>
+        <button type="button" class="side-menu-item" data-menu-view="personal">📿　ذاتی وظائف</button>
+        <button type="button" class="side-menu-item" data-menu-view="morning">🌅　صبح کی دعائیں</button>
+        <button type="button" class="side-menu-item" data-menu-view="evening">🌇　شام کی دعائیں</button>
+        <div class="side-menu-label">دیگر سہولتیں</div>
+        <button type="button" class="side-menu-item" data-menu-view="qaza">🕌　نماز کے اوقات اور قضا نمازیں</button>
         <button type="button" class="side-menu-item" data-menu-view="quran">📖　قرآن مجید</button>
         <button type="button" class="side-menu-item" data-menu-view="settings">⚙️　سیٹنگ</button>
       </aside>
@@ -3734,7 +3725,7 @@
       }));
       menuBackdrop.querySelectorAll('[data-menu-collection]').forEach(btn=>btn.addEventListener('click',()=>{
         closeSideMenu(); currentCollectionFilter=btn.dataset.menuCollection; currentCategoryFilter='all'; currentFavFilter=false;
-        switchView('explore');
+        switchView(btn.dataset.menuCollection === 'morning' || btn.dataset.menuCollection === 'evening' ? btn.dataset.menuCollection : 'personal');
       }));
       document.getElementById('topSearchBtn').addEventListener('click',()=>{
         currentCollectionFilter='all'; currentCategoryFilter='all'; switchView('explore');
