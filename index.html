@@ -1593,6 +1593,21 @@
           </div>
           <div style="font-size:.72rem;color:var(--text-muted);margin-top:8px;">کسی دوسرے شہر کا نام تلاش کرکے وہاں کے اوقات دیکھیں؛ واپس اپنی جگہ کے اوقات کے لیے اوپر والا بٹن دبائیں۔ درست تازہ اوقات کے لیے انٹرنیٹ ضروری ہے۔
           <div style="font-size:.72rem;color:var(--text-muted);margin-top:8px;">درست اوقات کے لیے لوکیشن کی اجازت اور انٹرنیٹ ضروری ہے۔ آف لائن ہونے پر آخری محفوظ اوقات دکھائے جائیں گے۔</div>
+          <div class="form-card" style="margin-top:14px;padding:12px;background:var(--surface);">
+            <h3 style="margin:0 0 8px;color:var(--emerald-900);font-size:.98rem;">📅 ماہانہ نماز ٹائم ٹیبل</h3>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input id="prayerMonthPicker" type="month" aria-label="مہینہ منتخب کریں" style="min-width:0;flex:1;padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--card-bg);color:var(--text);">
+              <button type="button" id="loadPrayerMonthBtn" class="btn-outline-sm">دکھائیں</button>
+            </div>
+            <div id="monthlyPrayerStatus" style="font-size:.75rem;color:var(--text-muted);margin:8px 0;"></div>
+            <div style="overflow-x:auto;">
+              <table id="monthlyPrayerTable" style="width:100%;border-collapse:collapse;font-size:.76rem;white-space:nowrap;">
+                <thead><tr><th>تاریخ</th><th>فجر</th><th>طلوع</th><th>ظہر</th><th>عصر</th><th>مغرب</th><th>عشاء</th></tr></thead>
+                <tbody><tr><td colspan="7" style="padding:10px;text-align:center;color:var(--text-muted);">مہینہ منتخب کرکے دکھائیں۔</td></tr></tbody>
+              </table>
+            </div>
+            <button type="button" id="printPrayerMonthBtn" class="btn-outline-sm" style="width:100%;justify-content:center;margin-top:10px;">ماہانہ ٹائم ٹیبل پرنٹ / PDF محفوظ کریں</button>
+          </div>
         </div>
         <div class="form-card">
           <h2 style="margin:0 0 6px;color:var(--emerald-900);font-size:1.05rem;">📿 قضا نمازوں کا حساب</h2>
@@ -3581,7 +3596,7 @@
         if (!response.ok) throw new Error('PRAYER_API_FAILED');
         const payload = await response.json();
         if (!payload || payload.code !== 200 || !payload.data || !payload.data.timings) throw new Error('INVALID_PRAYER_DATA');
-        state.qaza.lastTimings = { timings:payload.data.timings, date:payload.data.date && payload.data.date.readable || '', dateInfo:payload.data.date || null };
+        state.qaza.lastTimings = { timings:payload.data.timings, date:payload.data.date && payload.data.date.readable || '', dateInfo:payload.data.date || null, coords:{latitude:Number(coords.latitude),longitude:Number(coords.longitude)} };
         state.qaza.lastLocation = locationLabel;
         state.qaza.lastUpdated = new Date().toLocaleString();
         saveState();
@@ -3649,6 +3664,44 @@
         saveState(); renderQaza();
       });
       document.getElementById('qazaRefreshLocation').addEventListener('click', refreshPrayerTimes);
+      const monthPicker = document.getElementById('prayerMonthPicker');
+      if (monthPicker) {
+        const nowForMonth = new Date();
+        monthPicker.value = nowForMonth.getFullYear() + '-' + String(nowForMonth.getMonth()+1).padStart(2,'0');
+      }
+      async function loadMonthlyPrayerTimes() {
+        const saved = state.qaza.lastTimings;
+        const status = document.getElementById('monthlyPrayerStatus');
+        const body = document.querySelector('#monthlyPrayerTable tbody');
+        const monthValue = monthPicker && monthPicker.value;
+        if (!saved || !saved.coords) { status.textContent='پہلے اپنی لوکیشن یا شہر کے اوقات حاصل کریں۔'; return; }
+        if (!monthValue) { status.textContent='مہینہ منتخب کریں۔'; return; }
+        const [year,month] = monthValue.split('-').map(Number);
+        const button = document.getElementById('loadPrayerMonthBtn');
+        button.disabled=true; button.textContent='حاصل ہو رہا ہے…'; status.textContent='ماہانہ اوقات حاصل کیے جا رہے ہیں…';
+        try {
+          const c=saved.coords;
+          const url='https://api.aladhan.com/v1/calendar/'+year+'/'+month+'?latitude='+encodeURIComponent(c.latitude)+'&longitude='+encodeURIComponent(c.longitude)+'&method=1&school=1';
+          const response=await fetch(url,{headers:{'Accept':'application/json'}});
+          if(!response.ok) throw new Error('MONTH_FAILED');
+          const payload=await response.json();
+          if(payload.code!==200||!Array.isArray(payload.data)) throw new Error('MONTH_INVALID');
+          const keys=['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];
+          body.innerHTML=payload.data.map(day=>{
+            const d=day.date.gregorian;
+            const date=(d.day||'')+' '+(d.month&&d.month.en?d.month.en:'');
+            const cells=keys.map(k=>'<td style="padding:8px 5px;border-bottom:1px solid var(--border);text-align:center;">'+escapeHtml(String(day.timings[k]||'').split(' ')[0])+'</td>').join('');
+            return '<tr><td style="padding:8px 5px;border-bottom:1px solid var(--border);">'+escapeHtml(date)+'</td>'+cells+'</tr>';
+          }).join('');
+          status.textContent='ماہانہ ٹائم ٹیبل: '+(state.qaza.lastLocation||'منتخب مقام')+' • '+payload.data.length+' دن';
+        } catch(err) {
+          console.error('Monthly prayer timetable failed:',err);
+          status.textContent='ماہانہ ٹائم ٹیبل حاصل نہیں ہو سکا۔ انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔';
+        } finally {button.disabled=false;button.textContent='دکھائیں';}
+      }
+      document.getElementById('loadPrayerMonthBtn').addEventListener('click',loadMonthlyPrayerTimes);
+      document.getElementById('printPrayerMonthBtn').addEventListener('click',()=>window.print());
+
       document.getElementById('headerPrayerRefresh').addEventListener('click', refreshPrayerTimes);
       const headerSearchToggle = document.getElementById('headerPrayerSearchToggle');
       const headerSearchPanel = document.getElementById('headerPrayerSearchPanel');
