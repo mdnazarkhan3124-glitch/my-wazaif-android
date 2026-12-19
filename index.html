@@ -1263,6 +1263,7 @@
         <button type="button" class="side-menu-item" data-menu-collection="masnoon">📜　مسنون دعائیں</button>
         <div class="side-menu-label">ذاتی حصہ</div>
         <button type="button" class="side-menu-item" data-menu-view="personal">📿　ذاتی وظائف</button>
+        <button type="button" class="side-menu-item" data-menu-view="qaza">🕌　قضا نمازوں کا حساب</button>
         <button type="button" class="side-menu-item" data-menu-view="explore">🔎　تمام وظائف تلاش کریں</button>
       </aside>
     </div>
@@ -1527,6 +1528,22 @@
           </div>
         </div>
 
+      </section>
+      <section id="view-qaza" class="view-pane">
+        <div class="form-card" style="margin-bottom:14px;">
+          <h2 style="margin:0 0 8px;color:var(--emerald-900);font-size:1.05rem;">🕌 آپ کی موجودہ جگہ کے نماز کے اوقات</h2>
+          <div id="qazaLocationStatus" style="font-size:.82rem;color:var(--text-muted);margin-bottom:10px;">لوکیشن حاصل کی جا رہی ہے…</div>
+          <div id="qazaPrayerTimes" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;"></div>
+          <button type="button" id="qazaRefreshLocation" class="btn-outline-sm" style="width:100%;justify-content:center;margin-top:12px;">📍 موجودہ لوکیشن اور اوقات اپڈیٹ کریں</button>
+          <div style="font-size:.72rem;color:var(--text-muted);margin-top:8px;">درست اوقات کے لیے لوکیشن کی اجازت اور انٹرنیٹ ضروری ہے۔ آف لائن ہونے پر آخری محفوظ اوقات دکھائے جائیں گے۔</div>
+        </div>
+        <div class="form-card">
+          <h2 style="margin:0 0 6px;color:var(--emerald-900);font-size:1.05rem;">📿 قضا نمازوں کا حساب</h2>
+          <p style="font-size:.8rem;color:var(--text-muted);margin:0 0 12px;">ہر نماز کے سامنے اپنی باقی قضا نمازوں کی تعداد درج کریں۔ + اور − سے تعداد بڑھائیں یا کم کریں۔</p>
+          <div id="qazaTotalCount" style="padding:12px;border-radius:12px;background:var(--success-bg);font-weight:800;text-align:center;margin-bottom:12px;">کل باقی قضا: 0</div>
+          <div id="qazaPrayerCounts" style="display:flex;flex-direction:column;gap:9px;"></div>
+          <button type="button" id="qazaResetCounts" class="btn-outline-sm" style="width:100%;justify-content:center;margin-top:14px;">تمام تعداد صفر کریں</button>
+        </div>
       </section>
     </main>
 
@@ -2480,7 +2497,8 @@
           // Keep only the bundled morning/evening adhkar in addition to personal entries.
           wazaif: STARTER_WAZAIF.filter(w => ['morning','evening','after_fajr','after_maghrib'].includes(w.timing) || (Array.isArray(w.timingsExtra) && w.timingsExtra.some(x => ['morning','evening','after_fajr','after_maghrib'].includes(x)))),
           dailyLogs: {},
-          lastNotified: {}
+          lastNotified: {},
+          qaza: { counts: { fajr:0, dhuhr:0, asr:0, maghrib:0, isha:0, witr:0 }, lastTimings:null, lastLocation:null, lastUpdated:null }
         };
       }
 
@@ -2521,7 +2539,8 @@
               return migrated;
             })(),
             dailyLogs: parsed.dailyLogs && typeof parsed.dailyLogs === 'object' ? parsed.dailyLogs : {},
-            lastNotified: parsed.lastNotified && typeof parsed.lastNotified === 'object' ? parsed.lastNotified : {}
+            lastNotified: parsed.lastNotified && typeof parsed.lastNotified === 'object' ? parsed.lastNotified : {},
+            qaza: Object.assign({}, def.qaza, parsed.qaza || {}, { counts: Object.assign({}, def.qaza.counts, parsed.qaza && parsed.qaza.counts || {}) })
           };
         } catch (e) {
           return defaultState();
@@ -3393,10 +3412,12 @@
         else if (currentView === 'add') renderFormLabels();
         else if (currentView === 'progress') renderProgress();
         else if (currentView === 'settings') renderSettings();
+        else if (currentView === 'qaza') renderQaza();
       }
 
       function switchView(viewName) {
         currentView = viewName;
+        if (viewName === 'qaza') refreshPrayerTimes();
         const paneName = (viewName === 'morning' || viewName === 'evening') ? 'personal' : viewName;
         document.querySelectorAll('.view-pane').forEach(p => p.classList.remove('active'));
         const pane = document.getElementById('view-' + paneName);
@@ -3421,6 +3442,96 @@
       document.getElementById('navEvening').addEventListener('click', () => switchView('evening'));
       document.getElementById('navPersonal').addEventListener('click', () => switchView('personal'));
       document.getElementById('navSettings').addEventListener('click', () => switchView('settings'));
+
+
+      // Location-aware prayer timetable and persistent qaza tracker.
+      const QAZA_PRAYERS = [
+        {id:'fajr',name:'فجر'},{id:'dhuhr',name:'ظہر'},{id:'asr',name:'عصر'},
+        {id:'maghrib',name:'مغرب'},{id:'isha',name:'عشاء'},{id:'witr',name:'وتر'}
+      ];
+      function renderQaza() {
+        const counts = state.qaza.counts || {};
+        let total = 0;
+        const host = document.getElementById('qazaPrayerCounts');
+        if (!host) return;
+        host.innerHTML = '';
+        QAZA_PRAYERS.forEach(p => {
+          const n = Math.max(0, Number(counts[p.id]) || 0);
+          total += n;
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border:1px solid var(--border);border-radius:12px;';
+          row.innerHTML = '<strong>'+p.name+'</strong><div style="display:flex;align-items:center;gap:8px;"><button type="button" data-qaza-change="-1" data-qaza-id="'+p.id+'" class="btn-outline-sm">−</button><input type="number" min="0" step="1" inputmode="numeric" data-qaza-input="'+p.id+'" value="'+n+'" style="width:76px;text-align:center;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--card-bg);color:var(--text-main);"><button type="button" data-qaza-change="1" data-qaza-id="'+p.id+'" class="btn-outline-sm">＋</button></div>';
+          host.appendChild(row);
+        });
+        document.getElementById('qazaTotalCount').textContent = 'کل باقی قضا نمازیں: ' + total;
+        renderPrayerTimes();
+      }
+      function renderPrayerTimes() {
+        const host = document.getElementById('qazaPrayerTimes');
+        const status = document.getElementById('qazaLocationStatus');
+        if (!host || !status) return;
+        const saved = state.qaza.lastTimings;
+        if (!saved || !saved.timings) {
+          host.innerHTML = '<div style="grid-column:1/-1;color:var(--text-muted);font-size:.85rem;">ابھی نماز کے اوقات دستیاب نہیں۔</div>';
+          status.textContent = state.qaza.lastLocation ? 'آخری لوکیشن: '+state.qaza.lastLocation : 'لوکیشن کی اجازت درکار ہے۔';
+          return;
+        }
+        const labels = [['Fajr','فجر'],['Sunrise','طلوعِ آفتاب'],['Dhuhr','ظہر'],['Asr','عصر'],['Maghrib','مغرب'],['Isha','عشاء']];
+        host.innerHTML = labels.map(([key,label]) => {
+          const time = String(saved.timings[key] || '').split(' ')[0];
+          return '<div style="padding:10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);"><div style="font-size:.76rem;color:var(--text-muted);">'+label+'</div><strong style="font-family:var(--font-latin);font-size:1.05rem;">'+escapeHtml(time || '--:--')+'</strong></div>';
+        }).join('');
+        status.textContent = (state.qaza.lastLocation || 'موجودہ لوکیشن') + ' • آخری اپڈیٹ: ' + (state.qaza.lastUpdated || '—');
+      }
+      async function refreshPrayerTimes() {
+        const status = document.getElementById('qazaLocationStatus');
+        if (!status) return;
+        if (!navigator.geolocation) {
+          status.textContent = 'اس ڈیوائس میں لوکیشن کی سہولت دستیاب نہیں۔';
+          renderPrayerTimes(); return;
+        }
+        status.textContent = 'آپ کی موجودہ لوکیشن حاصل کی جا رہی ہے…';
+        navigator.geolocation.getCurrentPosition(async pos => {
+          const lat = pos.coords.latitude, lon = pos.coords.longitude;
+          status.textContent = 'لوکیشن مل گئی؛ نماز کے اوقات حاصل ہو رہے ہیں…';
+          try {
+            const url = 'https://api.aladhan.com/v1/timings?latitude='+encodeURIComponent(lat)+'&longitude='+encodeURIComponent(lon)+'&method=1';
+            const response = await fetch(url);
+            if (!response.ok) throw new Error('Prayer times request failed');
+            const payload = await response.json();
+            if (!payload || payload.code !== 200 || !payload.data || !payload.data.timings) throw new Error('Invalid prayer times');
+            state.qaza.lastTimings = {timings:payload.data.timings, date:payload.data.date && payload.data.date.readable || ''};
+            state.qaza.lastLocation = 'آپ کی موجودہ لوکیشن';
+            state.qaza.lastUpdated = new Date().toLocaleString();
+            saveState(); renderPrayerTimes();
+          } catch (err) {
+            status.textContent = 'نئے اوقات حاصل نہیں ہو سکے؛ آخری محفوظ اوقات دکھائے جا رہے ہیں۔';
+            renderPrayerTimes();
+          }
+        }, err => {
+          status.textContent = err.code === 1 ? 'لوکیشن کی اجازت نہیں ملی؛ فون کی App Permissions میں Location کی اجازت دیں۔' : 'لوکیشن حاصل نہیں ہو سکی؛ آخری محفوظ اوقات دکھائے جا رہے ہیں۔';
+          renderPrayerTimes();
+        }, {enableHighAccuracy:true, timeout:15000, maximumAge:300000});
+      }
+      document.getElementById('qazaPrayerCounts').addEventListener('click', e => {
+        const btn = e.target.closest('[data-qaza-change]');
+        if (!btn) return;
+        const id = btn.dataset.qazaId;
+        state.qaza.counts[id] = Math.max(0, (Number(state.qaza.counts[id]) || 0) + Number(btn.dataset.qazaChange));
+        saveState(); renderQaza();
+      });
+      document.getElementById('qazaPrayerCounts').addEventListener('change', e => {
+        const input = e.target.closest('[data-qaza-input]');
+        if (!input) return;
+        state.qaza.counts[input.dataset.qazaInput] = Math.max(0, Math.floor(Number(input.value) || 0));
+        saveState(); renderQaza();
+      });
+      document.getElementById('qazaRefreshLocation').addEventListener('click', refreshPrayerTimes);
+      document.getElementById('qazaResetCounts').addEventListener('click', () => {
+        if (!confirm('کیا آپ واقعی تمام قضا نمازوں کی تعداد صفر کرنا چاہتے ہیں؟')) return;
+        QAZA_PRAYERS.forEach(p => state.qaza.counts[p.id] = 0);
+        saveState(); renderQaza();
+      });
 
       // Quiet Hours Checker (handles overnight spans like 22:30 -> 04:30)
       function isInsideQuietHours(nowHHMM) {
