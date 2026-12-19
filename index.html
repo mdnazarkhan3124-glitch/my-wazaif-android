@@ -4298,6 +4298,66 @@
         });
       });
 
+      // Native Android reminder scheduler: works even when the app is closed.
+      const REMINDER_CHANNEL_ID = 'daily-reminders-v2';
+      const REMINDER_ID_MORNING = 6201;
+      const REMINDER_ID_EVENING = 6202;
+      function nativeLocalNotifications() {
+        return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+      }
+      function timeIsQuiet(time) {
+        const settings = state.settings;
+        if (!settings.quietHoursEnabled) return false;
+        const start = settings.quietStart || '22:30';
+        const end = settings.quietEnd || '04:30';
+        return start <= end ? (time >= start && time <= end) : (time >= start || time <= end);
+      }
+      async function syncDailyReminderNotifications(askPermissions) {
+        const plugin = nativeLocalNotifications();
+        if (!plugin) return {ok:false, message:'اس APK میں Android نوٹیفکیشن سروس دستیاب نہیں۔'};
+        try {
+          let permission = await plugin.checkPermissions();
+          if (permission.display !== 'granted' && askPermissions) permission = await plugin.requestPermissions();
+          if (permission.display !== 'granted') return {ok:false, message:'یاد دہانی کے لیے فون کی Notifications اجازت دیں۔'};
+          if (askPermissions && plugin.checkExactNotificationSetting) {
+            let exact = await plugin.checkExactNotificationSetting();
+            if (exact.exact_alarm !== 'granted' && plugin.changeExactNotificationSetting) {
+              await plugin.changeExactNotificationSetting();
+              exact = await plugin.checkExactNotificationSetting();
+            }
+            if (exact.exact_alarm !== 'granted') return {ok:false, message:'درست وقت کی یاد دہانی کے لیے فون میں Alarms & reminders کی اجازت آن کریں۔'};
+          }
+          await plugin.createChannel({id:REMINDER_CHANNEL_ID,name:'روزانہ یاد دہانیاں',description:'صبح، شام اور ذاتی وظائف کی یاد دہانیاں',importance:5,visibility:1,vibration:true,sound:'default'});
+          const ids = [REMINDER_ID_MORNING, REMINDER_ID_EVENING, ...state.wazaif.map((w,i)=>6300+i)];
+          await plugin.cancel({notifications:ids.map(id=>({id}))});
+          const notifications = [];
+          const settings = state.settings;
+          if (settings.remindersEnabled) {
+            const morning = settings.morningTime || '05:30';
+            const evening = settings.eveningTime || '19:30';
+            if (morning && !timeIsQuiet(morning)) {
+              const [hour,minute] = morning.split(':').map(Number);
+              notifications.push({id:REMINDER_ID_MORNING,title:'صبح کے اذکار کا وقت',body:'صبح کے مسنون اذکار پڑھنے کا وقت ہوگیا ہے۔',schedule:{on:{hour,minute},allowWhileIdle:true},channelId:REMINDER_CHANNEL_ID,autoCancel:true});
+            }
+            if (evening && !timeIsQuiet(evening)) {
+              const [hour,minute] = evening.split(':').map(Number);
+              notifications.push({id:REMINDER_ID_EVENING,title:'شام کے اذکار کا وقت',body:'شام کے مسنون اذکار پڑھنے کا وقت ہوگیا ہے۔',schedule:{on:{hour,minute},allowWhileIdle:true},channelId:REMINDER_CHANNEL_ID,autoCancel:true});
+            }
+          }
+          state.wazaif.forEach((w,i)=>{
+            if (!w.reminderEnabled || !w.reminderTime || timeIsQuiet(w.reminderTime)) return;
+            const [hour,minute] = w.reminderTime.split(':').map(Number);
+            if (!Number.isFinite(hour) || !Number.isFinite(minute)) return;
+            notifications.push({id:6300+i,title:getWazifaName(w),body:'آپ کے محفوظ کردہ وظیفے کا وقت ہوگیا ہے۔',schedule:{on:{hour,minute},allowWhileIdle:true},channelId:REMINDER_CHANNEL_ID,autoCancel:true});
+          });
+          if (notifications.length) await plugin.schedule({notifications});
+          return {ok:true,count:notifications.length};
+        } catch(error) {
+          console.error('Daily reminder scheduling failed:',error);
+          return {ok:false,message:'یاد دہانیاں شیڈول نہیں ہو سکیں: '+(error && error.message ? error.message : 'نامعلوم خرابی')};
+        }
+      }
+
       // Individual prayer alarm settings (saved locally on this device).
       const NAMAZ_ALARMS = [
         {id:'fajr', label:'فجر', time:'05:00'},
@@ -4343,12 +4403,13 @@
             }
           }
           await plugin.createChannel({
-            id:'namaz-alarms',
+            id:'namaz-alarms-v2',
             name:'نماز کے الارم',
             description:'پانچوں نمازوں کے روزانہ الارم',
             importance:5,
             visibility:1,
-            vibration:true
+            vibration:true,
+            sound:'default'
           });
           await plugin.registerActionTypes({
             types:[{
@@ -4375,7 +4436,7 @@
                     title:(notification.title || 'نماز کا وقت')+' — دوبارہ یاد دہانی',
                     body:'5 منٹ پہلے آپ نے یاد دہانی ملتوی کی تھی۔',
                     schedule:{at:new Date(Date.now()+5*60*1000),allowWhileIdle:true},
-                    channelId:'namaz-alarms',
+                    channelId:'namaz-alarms-v2',
                     actionTypeId:'NAMAZ_ALARM_ACTIONS',
                     autoCancel:true
                   }]});
@@ -4445,26 +4506,32 @@
       document.getElementById('sRemindersEnabled').addEventListener('change', (e) => {
         state.settings.remindersEnabled = e.target.checked;
         saveState();
+        syncDailyReminderNotifications(true).then(r=>{if(!r.ok) showToast(r.message);});
       });
       document.getElementById('sMorningTime').addEventListener('change', (e) => {
         state.settings.morningTime = e.target.value;
         saveState();
+        syncDailyReminderNotifications(false).then(r=>{if(!r.ok) showToast(r.message);});
       });
       document.getElementById('sEveningTime').addEventListener('change', (e) => {
         state.settings.eveningTime = e.target.value;
         saveState();
+        syncDailyReminderNotifications(false).then(r=>{if(!r.ok) showToast(r.message);});
       });
       document.getElementById('sQuietEnabled').addEventListener('change', (e) => {
         state.settings.quietHoursEnabled = e.target.checked;
         saveState();
+        syncDailyReminderNotifications(false);
       });
       document.getElementById('sQuietStart').addEventListener('change', (e) => {
         state.settings.quietStart = e.target.value;
         saveState();
+        syncDailyReminderNotifications(false);
       });
       document.getElementById('sQuietEnd').addEventListener('change', (e) => {
         state.settings.quietEnd = e.target.value;
         saveState();
+        syncDailyReminderNotifications(false);
       });
       document.getElementById('sFontSize').addEventListener('input', (e) => {
         state.settings.fontSize = parseInt(e.target.value, 10) || 23;
@@ -4499,6 +4566,8 @@
           return;
         }
         dispatchReminder(t().title, t().toastRemTest);
+        const plugin = nativeLocalNotifications();
+        if (plugin) plugin.schedule({notifications:[{id:6401,title:t().title,body:t().toastRemTest,channelId:REMINDER_CHANNEL_ID, schedule:{at:new Date(Date.now()+1000),allowWhileIdle:true},autoCancel:true}]}).catch(e=>console.error('Test reminder failed:',e));
       });
 
       // Backup, Restore & Export
@@ -4639,6 +4708,7 @@
         }
       }, 1200);
       setInterval(checkScheduledReminders, 30000);
+      setTimeout(() => syncDailyReminderNotifications(false), 1500);
     })();
   </script>
 </body>
