@@ -92,6 +92,8 @@
       current.start=$('quranReminderStart').value||'08:00';
       current.interval=Number($('quranReminderInterval').value)||2;
       current.enabled=$('quranReminderEnabled').checked;
+      const today=todayKey(),todayData=current.days[today]||{pages:[],done:false};
+      todayData.done=todayData.pages.length>=goalTarget(current);current.days[today]=todayData;
       saveGoal(current);
       const result=await scheduleQuranReminders(true);
       updateGoalUI();
