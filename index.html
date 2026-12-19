@@ -3698,12 +3698,19 @@
       const ramadanCityInput = document.getElementById('ramadanCity');
       const ramadanCityBox = document.getElementById('ramadanCitySuggestions');
       const ramadanLocationNote = document.getElementById('ramadanSelectedLocation');
+      function photonPlaceLabel(properties) {
+        const p=properties||{}, parts=[];
+        const locality=p.name||p.city||p.town||p.village||p.suburb||p.county;
+        [locality,p.city||p.town||p.village,p.state,p.country].forEach(v=>{if(v&&!parts.includes(v))parts.push(v);});
+        return parts.join(', ')||p.name||'منتخب مقام';
+      }
       async function reverseGeocodeRamadan(coords) {
-        const url='https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(coords.latitude)+'&lon='+encodeURIComponent(coords.longitude)+'&zoom=10&addressdetails=1';
-        const response=await fetch(url,{headers:{'Accept':'application/json','Accept-Language':'ur,en'}});
+        const url='https://photon.komoot.io/reverse?lat='+encodeURIComponent(coords.latitude)+'&lon='+encodeURIComponent(coords.longitude)+'&lang=en';
+        const response=await fetch(url,{headers:{'Accept':'application/json'}});
         if(!response.ok) throw new Error('موجودہ مقام کا نام حاصل نہیں ہوا۔');
-        const data=await response.json(), a=data.address||{};
-        return [a.village||a.town||a.city||a.municipality||a.suburb||a.county,a.state,a.country].filter(Boolean).join(', ') || data.display_name || 'میری موجودہ GPS لوکیشن';
+        const data=await response.json(), feature=data.features&&data.features[0];
+        if(!feature) throw new Error('قریبی گاؤں یا شہر نہیں ملا۔');
+        return photonPlaceLabel(feature.properties);
       }
       async function setRamadanGpsLocation() {
         ramadanLocationNote.textContent='فون کی موجودہ لوکیشن حاصل کی جا رہی ہے…';
@@ -3726,14 +3733,15 @@
       async function searchRamadanCity(query) {
         const q=String(query||'').trim();
         if(q.length<2){ramadanCityBox.style.display='none';return;}
-        ramadanCityBox.style.display='block';ramadanCityBox.innerHTML='<div style="padding:10px">شہر تلاش ہو رہا ہے…</div>';
+        ramadanCityBox.style.display='block';ramadanCityBox.innerHTML='<div style="padding:10px">شہر / گاؤں تلاش ہو رہا ہے…</div>';
         try {
-          const url='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&countrycodes=in&q='+encodeURIComponent(q);
-          const response=await fetch(url,{headers:{'Accept':'application/json','Accept-Language':'ur,en'}});
+          const url='https://photon.komoot.io/api/?q='+encodeURIComponent(q+', India')+'&lang=en&limit=10&lat=20.5937&lon=78.9629';
+          const response=await fetch(url,{headers:{'Accept':'application/json'}});
           if(!response.ok) throw new Error('search failed');
-          ramadanCityResults=await response.json();
-          if(!ramadanCityResults.length){ramadanCityBox.innerHTML='<div style="padding:10px">مقام نہیں ملا۔ گاؤں کے ساتھ ضلع یا ریاست بھی لکھیں۔</div>';return;}
-          ramadanCityBox.innerHTML=ramadanCityResults.map((p,i)=>'<button type="button" data-ramadan-city-index="'+i+'" style="display:block;width:100%;padding:11px;text-align:right;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);font:inherit">📍 '+escapeHtml(String(p.display_name||'').split(',').slice(0,5).join(', '))+'</button>').join('');
+          const data=await response.json();
+          ramadanCityResults=(data.features||[]).filter(f=>f.geometry&&f.geometry.coordinates&&f.properties);
+          if(!ramadanCityResults.length){ramadanCityBox.innerHTML='<div style="padding:10px">مقام نہیں ملا۔ شہر کے ساتھ ضلع یا ریاست بھی لکھیں۔</div>';return;}
+          ramadanCityBox.innerHTML=ramadanCityResults.map((p,i)=>'<button type="button" data-ramadan-city-index="'+i+'" style="display:block;width:100%;padding:11px;text-align:right;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);font:inherit">📍 '+escapeHtml(photonPlaceLabel(p.properties))+'</button>').join('');
         } catch(e) { ramadanCityBox.innerHTML='<div style="padding:10px">تلاش نہیں ہو سکی؛ انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔</div>'; }
       }
       ramadanCityInput.addEventListener('input',e=>{
@@ -3744,8 +3752,10 @@
       ramadanCityBox.addEventListener('click',e=>{
         const b=e.target.closest('[data-ramadan-city-index]');if(!b)return;
         const p=ramadanCityResults[Number(b.dataset.ramadanCityIndex)];if(!p)return;
-        ramadanSelectedCoords={latitude:Number(p.lat),longitude:Number(p.lon)};
-        ramadanSelectedLabel=String(p.display_name||'').split(',').slice(0,4).join(', ');
+        const xy=p.geometry&&p.geometry.coordinates;
+        if(!xy||!Number.isFinite(Number(xy[0]))||!Number.isFinite(Number(xy[1])))return;
+        ramadanSelectedCoords={latitude:Number(xy[1]),longitude:Number(xy[0])};
+        ramadanSelectedLabel=photonPlaceLabel(p.properties);
         ramadanCityInput.value=ramadanSelectedLabel;ramadanCityBox.style.display='none';
         ramadanLocationNote.textContent='منتخب مقام: '+ramadanSelectedLabel;
       });
@@ -3760,6 +3770,9 @@
         ramadanSelectedLabel=state.qaza.lastLocation||'ایپ کی منتخب لوکیشن';
         ramadanCityInput.value=ramadanSelectedLabel;
         ramadanLocationNote.textContent='ایپ کی پہلے سے منتخب لوکیشن: '+ramadanSelectedLabel;
+        if(!state.qaza.lastLocation||state.qaza.lastLocation==='میری موجودہ GPS لوکیشن'||state.qaza.lastLocation==='ایپ کی منتخب لوکیشن'){
+          reverseGeocodeRamadan(c).then(label=>{ramadanSelectedLabel=label;ramadanCityInput.value=label;ramadanLocationNote.textContent='ایپ کی GPS لوکیشن: '+label;}).catch(()=>{});
+        }
       } else {
         setRamadanGpsLocation();
       }
@@ -3921,9 +3934,12 @@
         if (!response.ok) throw new Error('PRAYER_API_FAILED');
         const payload = await response.json();
         if (!payload || payload.code !== 200 || !payload.data || !payload.data.timings) throw new Error('INVALID_PRAYER_DATA');
+        let resolvedLocation=locationLabel;
+        if(!resolvedLocation||resolvedLocation==='میری موجودہ GPS لوکیشن'||resolvedLocation==='موجودہ لوکیشن'){
+          try{resolvedLocation=await reverseGeocodeRamadan(coords);}catch(_){resolvedLocation='GPS مقام کا نام دستیاب نہیں';}
+        }
         state.qaza.lastTimings = { timings:payload.data.timings, date:payload.data.date && payload.data.date.readable || '', dateInfo:payload.data.date || null, coords:{latitude:Number(coords.latitude),longitude:Number(coords.longitude)} };
-        state.qaza.lastLocation = locationLabel;
-        state.qaza.lastUpdated = new Date().toLocaleString();
+        state.qaza.lastLocation = resolvedLocation;
         saveState();
         renderPrayerTimes();
         showPrayerDate(payload.data);
@@ -3937,8 +3953,8 @@
         setStatus('فون کی موجودہ لوکیشن حاصل کی جا رہی ہے…');
         try {
           const coords = await getCoordsFromPhone();
-          setStatus('لوکیشن مل گئی؛ نمازوں کے اوقات حاصل ہو رہے ہیں…');
-          await loadPrayerTimesForCoords(coords,'میری موجودہ GPS لوکیشن');
+          setStatus('لوکیشن مل گئی؛ گاؤں / شہر کا نام اور نمازوں کے اوقات حاصل ہو رہے ہیں…');
+          await loadPrayerTimesForCoords(coords,'GPS مقام کا نام حاصل ہو رہا ہے…');
           setStatus('اوقاتِ نماز اور دونوں تاریخیں تازہ ہوگئیں • ' + state.qaza.lastUpdated);
         } catch(err) {
           console.error('Prayer location update failed:',err);
@@ -3956,19 +3972,21 @@
       async function showPrayerCitySuggestions(query){
         const box=document.getElementById('prayerCitySuggestions');if(!box)return;
         if(query.length<2){box.style.display='none';box.innerHTML='';return;}
-        box.style.display='block';box.innerHTML='<div style="padding:10px">تلاش جاری ہے…</div>';
+        box.style.display='block';box.innerHTML='<div style="padding:10px">شہر / گاؤں تلاش ہو رہا ہے…</div>';
         try{
-          const url='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&countrycodes=in&q='+encodeURIComponent(query+', India');
-          const response=await fetch(url,{headers:{'Accept':'application/json','Accept-Language':'ur,en'}});if(!response.ok)throw Error('search');
-          citySuggestResults=await response.json();
-          if(!citySuggestResults.length){box.innerHTML='<div style="padding:10px">کوئی نتیجہ نہیں ملا؛ گاؤں کے ساتھ ضلع یا بہار بھی لکھیں۔</div>';return;}
-          box.innerHTML=citySuggestResults.map((p,i)=>'<button type="button" data-city-index="'+i+'" style="display:block;width:100%;padding:11px;text-align:right;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);font:inherit">📍 '+escapeHtml(String(p.display_name).split(',').slice(0,5).join(', '))+'</button>').join('');
+          const url='https://photon.komoot.io/api/?q='+encodeURIComponent(query+', India')+'&lang=en&limit=10&lat=20.5937&lon=78.9629';
+          const response=await fetch(url,{headers:{'Accept':'application/json'}});if(!response.ok)throw Error('search');
+          const data=await response.json();
+          citySuggestResults=(data.features||[]).filter(f=>f.geometry&&f.geometry.coordinates&&f.properties);
+          if(!citySuggestResults.length){box.innerHTML='<div style="padding:10px">کوئی نتیجہ نہیں ملا؛ گاؤں کے ساتھ ضلع یا ریاست بھی لکھیں۔</div>';return;}
+          box.innerHTML=citySuggestResults.map((p,i)=>'<button type="button" data-city-index="'+i+'" style="display:block;width:100%;padding:11px;text-align:right;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);font:inherit">📍 '+escapeHtml(photonPlaceLabel(p.properties))+'</button>').join('');
         }catch(e){box.innerHTML='<div style="padding:10px">تجاویز نہیں آ سکیں؛ انٹرنیٹ چیک کریں۔</div>';}
       }
       async function selectPrayerCity(place){
         const box=document.getElementById('prayerCitySuggestions'),input=document.getElementById('prayerCitySearch'),button=document.getElementById('prayerCitySearchBtn');
-        const label=String(place.display_name||'').split(',').slice(0,4).join(', ');input.value=label;box.style.display='none';box.innerHTML='';button.disabled=true;button.textContent='اوقات حاصل ہو رہے ہیں…';
-        try{await loadPrayerTimesForCoords({latitude:Number(place.lat),longitude:Number(place.lon)},label);}
+        const xy=place.geometry&&place.geometry.coordinates;if(!xy)return;
+        const label=photonPlaceLabel(place.properties);input.value=label;box.style.display='none';box.innerHTML='';button.disabled=true;button.textContent='اوقات حاصل ہو رہے ہیں…';
+        try{await loadPrayerTimesForCoords({latitude:Number(xy[1]),longitude:Number(xy[0])},label);}
         catch(e){const st=document.getElementById('qazaLocationStatus');if(st)st.textContent='اس مقام کے اوقات حاصل نہیں ہو سکے؛ انٹرنیٹ چیک کریں۔';}
         finally{button.disabled=false;button.textContent='شہر تلاش کریں';}
       }
