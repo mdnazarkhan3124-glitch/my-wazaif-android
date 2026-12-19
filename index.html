@@ -855,16 +855,23 @@
     .day-cell.today { outline: 2px solid var(--gold-500); }
 
 
-    /* Ensure settings labels remain visible in Android WebView */
-    #view-settings .setting-row > div,
-    #view-settings .setting-row > div > div,
-    #view-settings label:not(.switch),
-    #view-settings h2,
-    #view-settings p { color: var(--emerald-900) !important; }
+    /* Settings readability: use theme-aware colors instead of forcing dark green text. */
     #view-settings .setting-row { min-height:58px; align-items:center; }
     #view-settings .setting-row > div { flex:1; min-width:0; line-height:1.65; }
-    #view-settings input[type="time"], #view-settings select.form-control { color:var(--emerald-900) !important; background:#fff !important; min-height:48px; }
+    #view-settings input[type="time"], #view-settings select.form-control { color:var(--text-main) !important; background:var(--surface) !important; min-height:48px; }
     #view-settings .form-card { gap:12px; }
+    html[data-theme="dark"] #view-settings .setting-row > div,
+    html[data-theme="dark"] #view-settings .setting-row > div > div,
+    html[data-theme="dark"] #view-settings label:not(.switch),
+    html[data-theme="dark"] #view-settings h2,
+    html[data-theme="dark"] #view-settings p { color:#E7F3EE !important; }
+    @media (prefers-color-scheme: dark) {
+      html:not([data-theme="light"]) #view-settings .setting-row > div,
+      html:not([data-theme="light"]) #view-settings .setting-row > div > div,
+      html:not([data-theme="light"]) #view-settings label:not(.switch),
+      html:not([data-theme="light"]) #view-settings h2,
+      html:not([data-theme="light"]) #view-settings p { color:#E7F3EE !important; }
+    }
 
     /* Settings & Toggle Switch */
     .setting-row {
