@@ -1236,7 +1236,7 @@
     .tile-english{font:600 .68rem Arial,sans-serif;direction:ltr;color:#416b88;text-align:center}
     .view-pane{width:100%}
     @media(min-width:520px){.home-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.home-tile{min-height:125px}}
-    @media print{body *{visibility:hidden}.ramadan-print-area,.ramadan-print-area *{visibility:visible}.ramadan-print-area{position:absolute;inset:0;width:100%}}
+    @media print{body *{visibility:hidden!important}.ramadan-print-area,.ramadan-print-area *,.annual-print-area,.annual-print-area *{visibility:visible!important}.ramadan-print-area,.annual-print-area{position:absolute;left:0;top:0;width:100%;background:#fff!important;color:#111!important}.annual-print-area .annual-month-card{background:#fff!important;color:#111!important;border:0!important;break-inside:avoid}.annual-print-area h2,.annual-print-area h3,.annual-print-area th,.annual-print-area td,.annual-print-area div{color:#111!important}.annual-print-controls{display:none!important}.annual-print-area table{font-size:9pt!important}}#annualCalendarMonths.annual-minimized{display:none!important}#annualCalendarMonths .annual-month-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;overflow-x:auto}#annualCalendarMonths .annual-month-title{color:var(--gold-400)!important;background:rgba(209,172,82,.12);border:1px solid rgba(209,172,82,.35);border-radius:9px;padding:9px 10px;margin:0 0 9px;font-size:1rem;font-weight:800;text-align:center}#annualCalendarMonths th{color:var(--gold-400);padding:7px 4px;border-bottom:1px solid var(--border)}#annualCalendarMonths td{color:var(--text-main);}
   
     /* Approved dark forest-green translucent glass theme */
     :root{--emerald-950:#061711;--emerald-900:#09271D;--emerald-800:#104331;--emerald-700:#175943;--emerald-600:#28765B;--emerald-100:#1C3A2F;--emerald-50:#142D23;--gold-600:#B58B35;--gold-500:#D1AC52;--gold-400:#E7C96F;--gold-100:#3A301B;--ivory:#0C1D16;--surface:rgba(31,63,50,.62);--text-main:#F3F5EE;--text-muted:#B9C9BD;--border:rgba(178,201,183,.28);--shadow-sm:0 3px 12px rgba(0,0,0,.18);--shadow-md:0 8px 22px rgba(0,0,0,.25);--shadow-lg:0 16px 42px rgba(0,0,0,.42)}
@@ -1721,8 +1721,9 @@
             <button type="button" id="loadAnnualCalendarBtn" class="btn-primary">پورا سال دکھائیں</button>
           </div>
           <div id="annualCalendarStatus" role="status" style="font-size:.8rem;color:var(--text-muted);">پہلے اوقات نماز میں اپنا شہر یا لوکیشن منتخب کریں، پھر پورا سال دکھائیں۔</div>
-          <div id="annualCalendarMonths" style="display:flex;flex-direction:column;gap:14px;"></div>
-          <button type="button" id="printAnnualCalendarBtn" class="btn-outline-sm" style="width:100%;justify-content:center;">سالانہ جنتری پرنٹ / PDF محفوظ کریں</button>
+          <div id="annualCalendarControls" class="annual-print-controls" style="display:none;gap:8px;flex-wrap:wrap;"><button type="button" id="minimizeAnnualCalendarBtn" class="btn-outline-sm" style="flex:1;justify-content:center;">− جنتری چھوٹی کریں</button><button type="button" id="hideAnnualCalendarBtn" class="btn-outline-sm" style="flex:1;justify-content:center;">✕ جنتری ہٹائیں</button></div>
+          <div id="annualCalendarMonths" class="annual-print-area" style="display:flex;flex-direction:column;gap:14px;"></div>
+          <button type="button" id="printAnnualCalendarBtn" class="btn-outline-sm annual-print-controls" style="width:100%;justify-content:center;display:none;">PDF محفوظ / پرنٹ کریں</button>
           <button type="button" class="btn-outline-sm" data-home-view="prayer-times" style="width:100%;justify-content:center;">شہر یا لوکیشن تبدیل کریں</button>
         </div>
       </section>
@@ -4096,16 +4097,22 @@
               const cells=keys.map(k=>'<td style="padding:7px 4px;border-bottom:1px solid var(--border);text-align:center;">'+escapeHtml(String(day.timings[k]||'').split(' ')[0])+'</td>').join('');
               return '<tr><td style="padding:7px 4px;border-bottom:1px solid var(--border);">'+escapeHtml(String(d.day||''))+'</td>'+cells+'</tr>';
             }).join('');
-            return '<section class="form-card" style="padding:12px;overflow-x:auto;"><h3 style="margin:0 0 8px;color:var(--emerald-900);">'+escapeHtml(monthName)+' '+year+'</h3><table style="width:100%;border-collapse:collapse;font-size:.72rem;white-space:nowrap;"><thead><tr><th>دن</th><th>فجر</th><th>طلوع</th><th>ظہر</th><th>عصر</th><th>مغرب</th><th>عشاء</th></tr></thead><tbody>'+rows+'</tbody></table></section>';
+            return '<section class="annual-month-card"><h3 class="annual-month-title">'+escapeHtml(monthName)+' '+year+'</h3><table style="width:100%;border-collapse:collapse;font-size:.72rem;white-space:nowrap;"><thead><tr><th>دن</th><th>فجر</th><th>طلوع</th><th>ظہر</th><th>عصر</th><th>مغرب</th><th>عشاء</th></tr></thead><tbody>'+rows+'</tbody></table></section>';
           }).join('');
           status.textContent='مکمل سالانہ جنتری تیار ہے • '+(state.qaza.lastLocation||'منتخب مقام')+' • '+year;
+          container.classList.remove('annual-minimized');
+          document.getElementById('annualCalendarControls').style.display='flex';
+          document.getElementById('printAnnualCalendarBtn').style.display='flex';
+          document.getElementById('minimizeAnnualCalendarBtn').textContent='− جنتری چھوٹی کریں';
         } catch(e) {
           console.error('Annual prayer calendar failed:',e);
           status.textContent='سالانہ جنتری حاصل نہیں ہو سکی۔ انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔';
         } finally {btn.disabled=false;btn.textContent='پورا سال دکھائیں';}
       }
       document.getElementById('loadAnnualCalendarBtn').addEventListener('click',loadAnnualPrayerCalendar);
-      document.getElementById('printAnnualCalendarBtn').addEventListener('click',()=>window.print());
+      document.getElementById('minimizeAnnualCalendarBtn').addEventListener('click',()=>{const box=document.getElementById('annualCalendarMonths');const minimized=box.classList.toggle('annual-minimized');document.getElementById('minimizeAnnualCalendarBtn').textContent=minimized?'＋ جنتری دوبارہ کھولیں':'− جنتری چھوٹی کریں';});
+      document.getElementById('hideAnnualCalendarBtn').addEventListener('click',()=>{if(!confirm('کیا آپ موجودہ سال کی جنتری ہٹانا چاہتے ہیں؟'))return;document.getElementById('annualCalendarMonths').innerHTML='';document.getElementById('annualCalendarMonths').classList.remove('annual-minimized');document.getElementById('annualCalendarControls').style.display='none';document.getElementById('printAnnualCalendarBtn').style.display='none';document.getElementById('annualCalendarStatus').textContent='جنتری ہٹا دی گئی ہے۔ اب نیا سال منتخب کرکے دوبارہ تیار کریں۔';});
+      document.getElementById('printAnnualCalendarBtn').addEventListener('click',()=>{const box=document.getElementById('annualCalendarMonths');if(!box.children.length){showToast('پہلے سالانہ جنتری تیار کریں');return;}box.classList.remove('annual-minimized');window.print();});
       document.getElementById('loadPrayerMonthBtn').addEventListener('click',loadMonthlyPrayerTimes);
       document.getElementById('printPrayerMonthBtn').addEventListener('click',()=>window.print());
 
