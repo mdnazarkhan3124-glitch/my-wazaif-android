@@ -54,10 +54,12 @@
       const pdfPage=await pdf.getPage(page);
       const base=pdfPage.getViewport({scale:1});
       const dpr=Math.min(window.devicePixelRatio||1,2);
-      const fitScale=(window.innerWidth||base.width)/base.width;
+      const canvas=$('quranCanvas'),wrap=$('quranCanvasWrap');
+      const availableWidth=Math.max(240,(wrap&&wrap.clientWidth?wrap.clientWidth:window.innerWidth)-16);
+      const fitScale=availableWidth/base.width;
       const cssScale=fitScale*zoomFactor;
       const viewport=pdfPage.getViewport({scale:cssScale*dpr});
-      const canvas=$('quranCanvas'),ctx=canvas.getContext('2d');
+      const ctx=canvas.getContext('2d');
       canvas.width=Math.floor(viewport.width);
       canvas.height=Math.floor(viewport.height);
       canvas.style.width=Math.round(base.width*cssScale)+'px';
