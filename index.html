@@ -1347,9 +1347,7 @@
           <h2 style="margin:0 0 8px;color:var(--emerald-900);text-align:center;">📖 قرآن مجید — 15 سطری</h2>
           <p style="margin:0 0 12px;text-align:center;color:var(--text-muted);">مکمل 15 سطری قرآن ایپ کے اندر شامل ہے؛ پہلی بار کھلنے کے بعد ہمیشہ آف لائن پڑھیں۔</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
-            <button class="btn-outline-sm" id="quranChooseBtn" type="button">اپنی PDF منتخب کریں</button>
-            <button class="btn-outline-sm" id="quranDownloadBtn" type="button">PDF ڈاؤن لوڈ کریں</button>
-            <input id="quranFileInput" type="file" accept="application/pdf,.pdf" hidden>
+            <span style="font-size:.82rem;color:var(--text-muted);">مکمل قرآن ایپ کے اندر محفوظ ہے۔</span>
           </div>
           <p id="quranStatus" role="status" style="text-align:center;font-size:.85rem;color:var(--text-muted);margin:10px 0;"></p>
           <div id="quranControls" style="display:none;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0;">
@@ -1389,14 +1387,14 @@
           <button class="home-tile tile-morning" data-home-view="morning"><span class="tile-icon">🌅</span><span class="tile-urdu">صبح کی دعائیں</span><span class="tile-english">Morning Duas</span></button>
           <button class="home-tile tile-personal" data-home-view="personal"><span class="tile-icon">📿</span><span class="tile-urdu">ذاتی وظائف</span><span class="tile-english">Personal Wazaif</span></button>
           <button class="home-tile tile-evening" data-home-view="evening"><span class="tile-icon">🌇</span><span class="tile-urdu">شام کی دعائیں</span><span class="tile-english">Evening Duas</span></button>
-          <button class="home-tile tile-month" data-home-view="qaza"><span class="tile-icon">📅</span><span class="tile-urdu">دائمی جنتری</span><span class="tile-english">Daimi Jantari</span></button>
+          <button class="home-tile tile-month" data-home-view="prayer-times"><span class="tile-icon">📅</span><span class="tile-urdu">دائمی جنتری</span><span class="tile-english">Daimi Jantari</span></button>
           <button class="home-tile tile-ramadan" data-home-view="ramadan"><span class="tile-icon">🌙</span><span class="tile-urdu">رمضان ٹائم ٹیبل کارڈ</span><span class="tile-english">Ramadan Time Table Card</span></button>
-          <button class="home-tile tile-city" data-home-view="qaza" data-focus-city="1"><span class="tile-icon">📍</span><span class="tile-urdu">شہر تلاش کریں</span><span class="tile-english">Search City</span></button>
+          <button class="home-tile tile-city" data-home-view="prayer-times" data-focus-city="1"><span class="tile-icon">📍</span><span class="tile-urdu">شہر تلاش کریں</span><span class="tile-english">Search City</span></button>
           <button class="home-tile tile-qaza" data-home-view="qaza"><span class="tile-icon">🗓️</span><span class="tile-urdu">نمازوں کا ریکارڈ</span><span class="tile-english">Namaz Record</span></button>
         </div>
         <div class="home-bottom-actions">
-          <button class="home-bottom-action" data-home-view="qaza" data-focus-city="1"><span>📍</span><b>شہر تلاش</b><small>Search City</small></button>
-          <button class="home-bottom-action" data-home-view="qaza"><span>🕌</span><b>اوقات نماز</b><small>Prayer Times</small></button>
+          <button class="home-bottom-action" data-home-view="prayer-times" data-focus-city="1"><span>📍</span><b>شہر تلاش</b><small>Search City</small></button>
+          <button class="home-bottom-action" data-home-view="prayer-times"><span>🕌</span><b>اوقات نماز</b><small>Prayer Times</small></button>
           <button class="home-bottom-action" data-home-view="settings"><span>⏰</span><b>الارم</b><small>Namaz Alarm</small></button>
           <button class="home-bottom-action" data-home-view="settings"><span>⚙️</span><b>ترتیبات</b><small>Settings</small></button>
         </div>
@@ -1669,7 +1667,8 @@
         </div>
 
       </section>
-      <section id="view-qaza" class="view-pane">
+      <section id="view-prayer-times" class="view-pane">
+
         <div class="form-card" style="margin-bottom:14px;">
           <h2 style="margin:0 0 8px;color:var(--emerald-900);font-size:1.05rem;">🕌 آپ کی موجودہ جگہ کے نماز کے اوقات</h2>
           <div id="qazaLocationStatus" style="font-size:.82rem;color:var(--text-muted);margin-bottom:8px;">لوکیشن حاصل کی جا رہی ہے…</div>
@@ -1698,7 +1697,10 @@
             <button type="button" id="printPrayerMonthBtn" class="btn-outline-sm" style="width:100%;justify-content:center;margin-top:10px;">ماہانہ ٹائم ٹیبل پرنٹ / PDF محفوظ کریں</button>
           </div>
         </div>
-        <div class="form-card">
+
+      </section>
+      <section id="view-qaza" class="view-pane">
+                <div class="form-card">
           <h2 style="margin:0 0 6px;color:var(--emerald-900);font-size:1.05rem;">📿 قضا نمازوں کا حساب</h2>
           <p style="font-size:.8rem;color:var(--text-muted);margin:0 0 12px;">جس تاریخ کی نمازیں رہ گئی ہوں، وہ تاریخ منتخب کرکے نشان لگائیں۔</p>
           <div style="padding:12px;border:1px solid var(--border);border-radius:12px;margin-bottom:14px;">
@@ -1713,13 +1715,14 @@
           <div id="qazaPrayerCounts" style="display:flex;flex-direction:column;gap:9px;"></div>
           <button type="button" id="qazaResetCounts" class="btn-outline-sm" style="width:100%;justify-content:center;margin-top:14px;">تمام تعداد صفر کریں</button>
         </div>
+      
       </section>
     </main>
 
     <!-- Four fixed navigation actions -->
     <nav class="bottom-nav" aria-label="اہم حصے">
-      <button class="nav-item" type="button" data-view="qaza" id="navSearchCity"><span style="font-size:1.35rem">📍</span><span>شہر تلاش</span><small>Search City</small></button>
-      <button class="nav-item" type="button" data-view="qaza" id="navPrayerTimes"><span style="font-size:1.35rem">🕌</span><span>اوقات نماز</span><small>Prayer Times</small></button>
+      <button class="nav-item" type="button" data-view="qaza" id="navSearchCity" data-view="prayer-times"><span style="font-size:1.35rem">📍</span><span>شہر تلاش</span><small>Search City</small></button>
+      <button class="nav-item" type="button" data-view="qaza" id="navPrayerTimes" data-view="prayer-times"><span style="font-size:1.35rem">🕌</span><span>اوقات نماز</span><small>Prayer Times</small></button>
       <button class="nav-item" type="button" data-view="settings" id="navNamazAlarm"><span style="font-size:1.35rem">⏰</span><span>الارم</span><small>Namaz Alarm</small></button>
       <button class="nav-item" type="button" data-view="settings" id="navSettings"><span style="font-size:1.35rem">⚙️</span><span>ترتیبات</span><small>Settings</small></button>
     </nav>  </div>
@@ -3572,11 +3575,15 @@
         else if (currentView === 'progress') renderProgress();
         else if (currentView === 'settings') renderSettings();
         else if (currentView === 'qaza') renderQaza();
+        else if (currentView === 'prayer-times') renderPrayerTimes();
       }
 
       function switchView(viewName) {
+        if (viewName !== currentView) {
+          try { history.pushState({myWazaifView:viewName}, '', '#'+viewName); } catch(e) {}
+        }
         currentView = viewName;
-        if (viewName === 'qaza') refreshPrayerTimes();
+        if (viewName === 'prayer-times') refreshPrayerTimes();
         const paneName = (viewName === 'morning' || viewName === 'evening') ? 'personal' : viewName;
         document.querySelectorAll('.view-pane').forEach(p => p.classList.remove('active'));
         const pane = document.getElementById('view-' + paneName);
@@ -3595,6 +3602,18 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
+      function returnToHomeFromBack() {
+        if (currentView !== 'home') { switchView('home'); return true; }
+        return false;
+      }
+      window.addEventListener('popstate', () => { if (currentView !== 'home') switchView('home'); });
+      window.addEventListener('nativeBack', returnToHomeFromBack);
+      document.addEventListener('backbutton', e => { if (returnToHomeFromBack()) { e.preventDefault?.(); } });
+      document.addEventListener('keydown', e => {
+        if ((e.key === 'Escape' || e.key === 'BrowserBack') && currentView !== 'home') {
+          e.preventDefault(); returnToHomeFromBack();
+        }
+      });
       document.querySelectorAll('[data-home-view]').forEach(btn => btn.addEventListener('click', () => {
         const target = btn.dataset.homeView;
         switchView(target);
@@ -3642,8 +3661,8 @@
       document.getElementById('ramadanPrintBtn')?.addEventListener('click',()=>window.print());
       // Bottom navigation handlers: morning/evening share the content pane,
       // while personal entries and settings remain independently accessible.
-      document.getElementById('navPrayerTimes').addEventListener('click', () => switchView('qaza'));
-      document.getElementById('navSearchCity').addEventListener('click', () => { switchView('qaza'); setTimeout(()=>document.getElementById('prayerCitySearch')?.focus(),120); });
+      document.getElementById('navPrayerTimes').addEventListener('click', () => switchView('prayer-times'));
+      document.getElementById('navSearchCity').addEventListener('click', () => { switchView('prayer-times'); setTimeout(()=>document.getElementById('prayerCitySearch')?.focus(),120); });
       document.getElementById('navNamazAlarm').addEventListener('click', () => switchView('settings'));
       document.getElementById('navSettings').addEventListener('click', () => switchView('settings'));
 
@@ -3674,7 +3693,6 @@
           dateInput.value = today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
         }
         renderQazaDailyLog();
-        renderPrayerTimes();
       }
       function renderQazaDailyLog() {
         const dateInput = document.getElementById('qazaDailyDate');
