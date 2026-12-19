@@ -1294,6 +1294,7 @@
         <button type="button" class="side-menu-item" data-menu-collection="masnoon">📜　مسنون دعائیں</button>
         <div class="side-menu-label">دیگر</div>
         <button type="button" class="side-menu-item" data-menu-view="qaza">🕌　قضا نمازوں کا حساب</button>
+        <button type="button" class="side-menu-item" data-menu-view="quran">📖　قرآن مجید</button>
         <button type="button" class="side-menu-item" data-menu-view="settings">⚙️　سیٹنگ</button>
       </aside>
     </div>
@@ -3526,54 +3527,63 @@
       async function refreshPrayerTimes() {
         const status = document.getElementById('qazaLocationStatus');
         const headerStatus = document.getElementById('headerPrayerStatus');
+        const refreshButtons = [document.getElementById('qazaRefreshLocation'), document.getElementById('headerPrayerRefresh')].filter(Boolean);
         const setStatus = message => {
           if (status) status.textContent = message;
           if (headerStatus) headerStatus.textContent = message;
         };
-        setStatus('آپ کی موجودہ لوکیشن حاصل کی جا رہی ہے…');
+        refreshButtons.forEach(button => { button.disabled = true; button.textContent = 'حاصل ہو رہا ہے…'; });
+        setStatus('فون سے موجودہ لوکیشن حاصل کی جا رہی ہے…');
         try {
           let coords;
-          // Use the native Capacitor plugin on Android so runtime permission is requested correctly.
-          if (window.AppGeolocation && window.Capacitor && window.Capacitor.isNativePlatform()) {
-            let permission = await window.AppGeolocation.checkPermissions();
+          const capacitor = window.Capacitor;
+          const nativeGeo = window.AppGeolocation || (capacitor && capacitor.Plugins && capacitor.Plugins.Geolocation);
+          if (capacitor && typeof capacitor.isNativePlatform === 'function' && capacitor.isNativePlatform() && nativeGeo) {
+            let permission = await nativeGeo.checkPermissions();
             if (permission.location !== 'granted' && permission.coarseLocation !== 'granted') {
-              permission = await window.AppGeolocation.requestPermissions();
+              permission = await nativeGeo.requestPermissions();
             }
             if (permission.location !== 'granted' && permission.coarseLocation !== 'granted') {
               throw new Error('LOCATION_PERMISSION_DENIED');
             }
-            const position = await window.AppGeolocation.getCurrentPosition({
-              enableHighAccuracy: false, timeout: 25000, maximumAge: 0
-            });
+            const position = await nativeGeo.getCurrentPosition({ enableHighAccuracy: true, timeout: 30000, maximumAge: 300000 });
             coords = position.coords;
           } else {
             if (!navigator.geolocation) throw new Error('GEOLOCATION_UNAVAILABLE');
-            const position = await new Promise((resolve,reject) =>
-              navigator.geolocation.getCurrentPosition(resolve,reject,
-                {enableHighAccuracy:false, timeout:25000, maximumAge:0})
-            );
+            const position = await new Promise((resolve, reject) => {
+              navigator.geolocation.getCurrentPosition(resolve, reject, {
+                enableHighAccuracy: true, timeout: 30000, maximumAge: 300000
+              });
+            });
             coords = position.coords;
           }
+          if (!coords || !Number.isFinite(Number(coords.latitude)) || !Number.isFinite(Number(coords.longitude))) {
+            throw new Error('GEOLOCATION_UNAVAILABLE');
+          }
           setStatus('لوکیشن مل گئی؛ نماز کے اوقات حاصل ہو رہے ہیں…');
-          const url = 'https://api.aladhan.com/v1/timings?latitude='+encodeURIComponent(coords.latitude)+'&longitude='+encodeURIComponent(coords.longitude)+'&method=1';
-          const response = await fetch(url);
+          const url = 'https://api.aladhan.com/v1/timings?latitude=' + encodeURIComponent(coords.latitude) +
+            '&longitude=' + encodeURIComponent(coords.longitude) + '&method=1&school=1';
+          const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
           if (!response.ok) throw new Error('PRAYER_API_FAILED');
           const payload = await response.json();
           if (!payload || payload.code !== 200 || !payload.data || !payload.data.timings) throw new Error('INVALID_PRAYER_DATA');
-          state.qaza.lastTimings = {timings:payload.data.timings, date:payload.data.date && payload.data.date.readable || ''};
-          state.qaza.lastLocation = 'آپ کی موجودہ لوکیشن';
+          state.qaza.lastTimings = { timings: payload.data.timings, date: payload.data.date && payload.data.date.readable || '' };
+          state.qaza.lastLocation = 'موجودہ GPS لوکیشن';
           state.qaza.lastUpdated = new Date().toLocaleString();
           saveState();
           renderPrayerTimes();
+          setStatus('اوقاتِ نماز تازہ ہوگئے • ' + state.qaza.lastUpdated);
         } catch (err) {
           console.error('Prayer location update failed:', err);
-          const message = err.message === 'LOCATION_PERMISSION_DENIED'
-            ? 'لوکیشن کی اجازت نہیں ملی۔ اپڈیٹ دبائیں اور اجازت دیں۔'
-            : err.message === 'GEOLOCATION_UNAVAILABLE'
-              ? 'اس ڈیوائس میں لوکیشن دستیاب نہیں۔'
-              : 'لوکیشن یا نماز کے اوقات حاصل نہیں ہو سکے۔ فون کی Location اور انٹرنیٹ آن کرکے دوبارہ اپڈیٹ کریں۔';
+          let message = 'لوکیشن یا نماز کے اوقات حاصل نہیں ہو سکے۔ فون کی Location اور انٹرنیٹ آن کرکے دوبارہ کوشش کریں۔';
+          if (err.message === 'LOCATION_PERMISSION_DENIED' || err.code === 1) message = 'لوکیشن کی اجازت بند ہے۔ فون Settings میں My Wazaif کو Location کی اجازت دیں، پھر اپڈیٹ دبائیں۔';
+          else if (err.message === 'GEOLOCATION_UNAVAILABLE' || err.code === 2) message = 'فون کی موجودہ لوکیشن نہیں مل رہی۔ GPS/Location آن کرکے دوبارہ کوشش کریں۔';
+          else if (err.code === 3) message = 'لوکیشن حاصل کرنے میں وقت لگ گیا۔ GPS آن کرکے دوبارہ اپڈیٹ کریں۔';
+          else if (err.message === 'PRAYER_API_FAILED' || err.message === 'INVALID_PRAYER_DATA') message = 'لوکیشن مل گئی، لیکن نماز کے اوقات کا سرور جواب نہیں دے رہا۔ انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔';
           setStatus(message);
           renderPrayerTimes();
+        } finally {
+          refreshButtons.forEach(button => { button.disabled = false; button.textContent = button.id === 'headerPrayerRefresh' ? '⟳ اپڈیٹ' : 'لوکیشن اپڈیٹ کریں'; });
         }
       }
       document.getElementById('qazaPrayerCounts').addEventListener('click', e => {
