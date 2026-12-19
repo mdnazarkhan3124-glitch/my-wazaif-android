@@ -3516,6 +3516,7 @@
         const headerHost = document.getElementById('headerPrayerTimes');
         const headerStatus = document.getElementById('headerPrayerStatus');
         const saved = state.qaza.lastTimings;
+        if (saved && saved.dateInfo) showPrayerDate(saved.dateInfo);
         const labels = [['Fajr','فجر'],['Dhuhr','ظہر'],['Asr','عصر'],['Maghrib','مغرب'],['Isha','عشاء'],['Sunrise','طلوعِ آفتاب']];
         if (!saved || !saved.timings) {
           const empty = '<div style="grid-column:1/-1;color:var(--text-muted);font-size:.85rem;">ابھی نماز کے اوقات دستیاب نہیں۔</div>';
