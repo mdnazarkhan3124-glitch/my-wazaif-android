@@ -44,7 +44,7 @@ jobs:
           ]
           for permission in permissions:
               if permission not in s:
-                  s = s.replace('<application', permission + '\\n    <application', 1)
+                  s = s.replace('<application', permission + '\n    <application', 1)
           p.write_text(s)
           PY
 
@@ -127,7 +127,7 @@ jobs:
           import re
           p = Path("android/app/build.gradle")
           s = p.read_text()
-          s, count = re.subn(r'versionCode\s+\d+', 'versionCode 4', s, count=1)
+          s, count = re.subn(r'versionCode\s+\d+', 'versionCode 5', s, count=1)
           if count != 1:
               raise SystemExit("Could not set Android versionCode")
           p.write_text(s)
