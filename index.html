@@ -1258,16 +1258,16 @@
     body.quran-reading { overflow:hidden !important; }
     body.quran-reading .app-header, body.quran-reading .bottom-nav, body.quran-reading .side-menu-overlay { display:none !important; }
     body.quran-reading .main-content { padding:0 !important; margin:0 !important; gap:0 !important; }
-    #view-quran.quran-fullscreen { position:fixed !important; inset:0 !important; z-index:9999 !important; display:flex !important; flex-direction:column !important; gap:0 !important; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom) !important; margin:0 !important; background:var(--emerald-950) !important; overflow-y:auto !important; }
-    #view-quran.quran-fullscreen > .form-card { width:100% !important; max-width:none !important; min-height:100% !important; margin:0 !important; padding:0 !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; background:var(--emerald-950) !important; }
-    #view-quran.quran-fullscreen h2, #view-quran.quran-fullscreen > .form-card > p:not(#quranStatus), #view-quran.quran-fullscreen > .form-card > div:not(#quranControls):not(#quranCanvasWrap) { display:none !important; }
-    #view-quran.quran-fullscreen #quranStatus { display:none !important; }
-    #view-quran.quran-fullscreen #quranControls { position:sticky; top:0; z-index:2; margin:0 !important; padding:8px 5px !important; background:rgba(5,32,24,.96); border-bottom:1px solid rgba(223,188,91,.35); gap:5px !important; }
-    #view-quran.quran-fullscreen #quranControls button { min-height:38px; padding:6px 9px; font-size:.76rem; }
-    #view-quran.quran-fullscreen #quranPageLabel { color:#fff; }
-    #view-quran.quran-fullscreen #quranCanvasWrap { display:block !important; width:100% !important; max-height:none !important; height:auto !important; overflow:auto !important; padding:0 !important; margin:0 !important; border:0 !important; border-radius:0 !important; background:#fff !important; }
-    #view-quran.quran-fullscreen #quranCanvas { display:block; width:100% !important; max-width:none !important; height:auto !important; margin:0 auto !important; box-shadow:none !important; }
-    #view-quran.quran-fullscreen #quranDeleteBtn { display:none !important; }
+    body.quran-reading #view-quran.quran-fullscreen { position:fixed !important; inset:0 !important; z-index:9999 !important; display:flex !important; flex-direction:column !important; gap:0 !important; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom) !important; margin:0 !important; background:var(--emerald-950) !important; overflow-y:auto !important; }
+    body.quran-reading #view-quran.quran-fullscreen > .form-card { width:100% !important; max-width:none !important; min-height:100% !important; margin:0 !important; padding:0 !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; background:var(--emerald-950) !important; }
+    body.quran-reading #view-quran.quran-fullscreen h2, body.quran-reading #view-quran.quran-fullscreen > .form-card > p:not(#quranStatus), body.quran-reading #view-quran.quran-fullscreen > .form-card > div:not(#quranControls):not(#quranCanvasWrap) { display:none !important; }
+    body.quran-reading #view-quran.quran-fullscreen #quranStatus { display:none !important; }
+    body.quran-reading #view-quran.quran-fullscreen #quranControls { position:sticky; top:0; z-index:2; margin:0 !important; padding:8px 5px !important; background:rgba(5,32,24,.96); border-bottom:1px solid rgba(223,188,91,.35); gap:5px !important; }
+    body.quran-reading #view-quran.quran-fullscreen #quranControls button { min-height:38px; padding:6px 9px; font-size:.76rem; }
+    body.quran-reading #view-quran.quran-fullscreen #quranPageLabel { color:#fff; }
+    body.quran-reading #view-quran.quran-fullscreen #quranCanvasWrap { display:block !important; width:100% !important; max-height:none !important; height:auto !important; overflow:auto !important; padding:0 !important; margin:0 !important; border:0 !important; border-radius:0 !important; background:#fff !important; }
+    body.quran-reading #view-quran.quran-fullscreen #quranCanvas { display:block; width:100% !important; max-width:none !important; height:auto !important; margin:0 auto !important; box-shadow:none !important; }
+    body.quran-reading #view-quran.quran-fullscreen #quranDeleteBtn { display:none !important; }
 
     /* Subtle fixed identity watermark, kept behind app content. */
     .app-watermark{position:fixed;inset:0;z-index:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;overflow:hidden;text-align:center;opacity:.055;transform:rotate(-24deg);user-select:none}
