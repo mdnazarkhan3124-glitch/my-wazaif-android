@@ -3761,7 +3761,14 @@
       });
       document.getElementById('ramadanUseGpsBtn').addEventListener('click',setRamadanGpsLocation);
       document.querySelector('[data-home-view="ramadan"]')?.addEventListener('click',()=>{
-        if(!ramadanSelectedCoords) setRamadanGpsLocation();
+        // Always use the latest location selected in Prayer Times, including a manually searched city.
+        const latest=state.qaza&&state.qaza.lastTimings&&state.qaza.lastTimings.coords;
+        if(latest){
+          ramadanSelectedCoords={latitude:Number(latest.latitude),longitude:Number(latest.longitude)};
+          ramadanSelectedLabel=state.qaza.lastLocation||'منتخب مقام';
+          ramadanCityInput.value=ramadanSelectedLabel;
+          ramadanLocationNote.textContent='منتخب مقام: '+ramadanSelectedLabel+' — اسی مقام کے اوقات استعمال ہوں گے۔';
+        } else if(!ramadanSelectedCoords) setRamadanGpsLocation();
       });
       // Fill immediately from the location already saved by Prayer Times.
       if(state.qaza && state.qaza.lastTimings && state.qaza.lastTimings.coords) {
@@ -3986,7 +3993,17 @@
         const box=document.getElementById('prayerCitySuggestions'),input=document.getElementById('prayerCitySearch'),button=document.getElementById('prayerCitySearchBtn');
         const xy=place.geometry&&place.geometry.coordinates;if(!xy)return;
         const label=photonPlaceLabel(place.properties);input.value=label;box.style.display='none';box.innerHTML='';button.disabled=true;button.textContent='اوقات حاصل ہو رہے ہیں…';
-        try{await loadPrayerTimesForCoords({latitude:Number(xy[1]),longitude:Number(xy[0])},label);}
+        try{
+          const coords={latitude:Number(xy[1]),longitude:Number(xy[0])};
+          await loadPrayerTimesForCoords(coords,label);
+          // Keep Ramadan timetable in sync with the city just selected for daily prayer times.
+          ramadanSelectedCoords={latitude:coords.latitude,longitude:coords.longitude};
+          ramadanSelectedLabel=label;
+          const ramadanInput=document.getElementById('ramadanCity');
+          const ramadanNote=document.getElementById('ramadanSelectedLocation');
+          if(ramadanInput)ramadanInput.value=label;
+          if(ramadanNote)ramadanNote.textContent='منتخب مقام: '+label+' — رمضان کارڈ بھی اسی مقام کے اوقات سے بنے گا۔';
+        }
         catch(e){const st=document.getElementById('qazaLocationStatus');if(st)st.textContent='اس مقام کے اوقات حاصل نہیں ہو سکے؛ انٹرنیٹ چیک کریں۔';}
         finally{button.disabled=false;button.textContent='شہر تلاش کریں';}
       }
