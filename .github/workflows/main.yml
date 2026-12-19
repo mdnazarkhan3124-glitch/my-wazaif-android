@@ -49,11 +49,47 @@ jobs:
           print(f"Bundled Quran PDF: {p.stat().st_size:,} bytes")
           PY
 
+      - name: Copy Quran reader into Android web assets
+        run: cp quran-reader.js www/quran-reader.js
+
       - name: Bundle native geolocation bridge
         run: npx esbuild location-bridge.js --bundle --format=iife --outfile=www/location-bridge.js
 
       - name: Add Android platform
         run: npx cap add android
+
+      - name: Route Android back button to app home screen
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          candidates = list(Path("android/app/src/main").rglob("MainActivity.java"))
+          if not candidates:
+              raise SystemExit("MainActivity.java not found")
+          p = candidates[0]
+          s = p.read_text()
+          if "window.__myWazaifHandleBack" not in s:
+              method = '''
+              @Override
+              public void onBackPressed() {
+                  if (getBridge() == null || getBridge().getWebView() == null) {
+                      super.onBackPressed();
+                      return;
+                  }
+                  getBridge().getWebView().evaluateJavascript(
+                      "window.__myWazaifHandleBack ? window.__myWazaifHandleBack() : false",
+                      result -> {
+                          if (!"true".equals(result)) {
+                              MainActivity.super.onBackPressed();
+                          }
+                      }
+                  );
+              }
+          '''
+              s = s.rsplit("}", 1)[0] + method + "\\n}\\n"
+              p.write_text(s)
+          print("Android hardware Back now returns to the app home screen.")
+          PY
 
       - name: Add Android location permissions
         run: |
