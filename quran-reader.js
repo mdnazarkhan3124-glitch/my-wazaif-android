@@ -14,9 +14,20 @@
       $('quranPageLabel').textContent=page+' / '+pdf.numPages;$('quranPrev').disabled=page<=1;$('quranNext').disabled=page>=pdf.numPages;localStorage.setItem('my_wazaif_quran_page',String(page));
     }catch(e){status('صفحہ کھولنے میں مسئلہ: '+e.message);}finally{rendering=false;if(pending){pending=false;render();}}
   }
+  function showPdf(doc, savedLabel){
+    pdf=doc;page=Math.min(Number(localStorage.getItem('my_wazif_quran_page'))||1,pdf.numPages);
+    $('quranControls').style.display='flex';$('quranCanvasWrap').style.display='block';
+    $('quranDeleteBtn').style.display=savedLabel==='saved'?'block':'none';
+    status('قرآن ایپ میں شامل ہے اور آف لائن دستیاب ہے۔ کل صفحات: '+pdf.numPages);render();
+  }
   async function useFile(file){
     if(!file||(!file.type.includes('pdf')&&!file.name.toLowerCase().endsWith('.pdf'))){status('براہِ کرم PDF فائل منتخب کریں۔');return;}
-    status('PDF محفوظ ہو رہی ہے…');try{await saveFile(file);const bytes=await file.arrayBuffer();pdf=await pdfjsLib.getDocument({data:bytes}).promise;page=Math.min(Number(localStorage.getItem('my_wazaif_quran_page'))||1,pdf.numPages);$('quranControls').style.display='flex';$('quranCanvasWrap').style.display='block';$('quranDeleteBtn').style.display='block';status('PDF فون میں محفوظ ہے؛ اب آف لائن بھی پڑھی جا سکتی ہے۔ کل صفحات: '+pdf.numPages);await render();}catch(e){status('PDF نہیں کھل سکی: '+e.message);}
+    status('PDF محفوظ ہو رہی ہے…');try{await saveFile(file);const bytes=await file.arrayBuffer();const doc=await pdfjsLib.getDocument({data:bytes}).promise;showPdf(doc,'saved');}catch(e){status('PDF نہیں کھل سکی: '+e.message);}
+  }
+  async function loadBundledQuran(){
+    status('ایپ میں شامل قرآن کھل رہا ہے…');
+    const doc=await pdfjsLib.getDocument({url:'./assets/quran.pdf'}).promise;
+    showPdf(doc,'bundled');
   }
   document.addEventListener('DOMContentLoaded',async()=>{
     if(!$('quranChooseBtn'))return;
@@ -29,6 +40,6 @@
     $('quranZoomOut').addEventListener('click',()=>{scale=Math.max(.6,scale-.2);render();});
     $('quranZoomReset').addEventListener('click',()=>{scale=1.15;render();});
     $('quranDeleteBtn').addEventListener('click',async()=>{await removeFile();pdf=null;$('quranControls').style.display='none';$('quranCanvasWrap').style.display='none';$('quranDeleteBtn').style.display='none';status('محفوظ PDF ہٹا دی گئی ہے۔');});
-    try{const saved=await loadFile();if(saved)await useFile(saved);else status('ابھی PDF محفوظ نہیں۔ ڈاؤن لوڈ کریں اور پھر PDF منتخب کریں۔');}catch(e){status('PDF اسٹوریج دستیاب نہیں: '+e.message);}
+    try{const saved=await loadFile();if(saved)await useFile(saved);else await loadBundledQuran();}catch(e){status('قرآن لوڈ نہیں ہو سکا: '+e.message);}
   });
 })();
