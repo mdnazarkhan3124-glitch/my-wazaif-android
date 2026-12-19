@@ -3641,24 +3641,29 @@
         const month = document.getElementById('ramadanMonth').value;
         const status = document.getElementById('ramadanCardStatus');
         const out = document.getElementById('ramadanCardOutput');
+        const printBtn = document.getElementById('ramadanPrintBtn');
         if (!city || !month) { status.textContent='براہ کرم شہر اور مہینہ منتخب کریں۔'; return; }
-        status.textContent='شہر کے کوآرڈینیٹس اور ماہانہ اوقات حاصل کیے جا رہے ہیں…'; out.innerHTML='';
+        status.textContent='شہر کے کوآرڈینیٹس اور ماہانہ اوقات حاصل کیے جا رہے ہیں…'; out.innerHTML=''; printBtn.style.display='none';
         try {
-          const geo = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(city)).then(r=>r.json());
-          if (!geo.length) throw new Error('شہر نہیں ملا۔');
-          const [year,mon]=month.split('-').map(Number);
-          const days=new Date(year,mon,0).getDate();
-          const rows=[];
+          const geo = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=in&q='+encodeURIComponent(city+', India'),{headers:{'Accept-Language':'ur,en'}}).then(r=>r.json());
+          if (!geo.length) throw new Error('شہر یا گاؤں نہیں ملا۔ نام کے ساتھ ضلع اور ریاست بھی لکھیں۔');
+          const place=geo[0], [year,mon]=month.split('-').map(Number);
+          const days=new Date(year,mon,0).getDate(), rows=[];
           for(let day=1;day<=days;day++){
             const stamp=String(day).padStart(2,'0')+'-'+String(mon).padStart(2,'0')+'-'+year;
-            const api=await fetch('https://api.aladhan.com/v1/timings/'+stamp+'?latitude='+geo[0].lat+'&longitude='+geo[0].lon+'&method=1').then(r=>r.json());
-            if(api.code!==200) throw new Error('نماز کے اوقات دستیاب نہیں ہوئے۔');
+            const api=await fetch('https://api.aladhan.com/v1/timings/'+stamp+'?latitude='+place.lat+'&longitude='+place.lon+'&method=1').then(r=>r.json());
+            if(api.code!==200 || !api.data) throw new Error('نماز کے اوقات دستیاب نہیں ہوئے۔');
             const t=api.data.timings, h=api.data.date.hijri;
-            rows.push({day,weekday:api.data.date.gregorian.weekday.en,hijri:h.day+' '+h.month.en,suhoor:t.Fajr,iftar:t.Maghrib});
+            rows.push({day,weekday:api.data.date.gregorian.weekday.en,hijri:h.day+' '+h.month.en+' '+h.year+'ھ',suhoor:t.Fajr,iftar:t.Maghrib});
           }
-          out.innerHTML='<div class="ramadan-print-area" style="border:2px solid #1671a8;border-radius:12px;padding:12px;margin-top:12px;background:#f2f9ff"><h2 style="text-align:center;color:#092d59">🌙 رمضان المبارک — '+city+'</h2><p style="text-align:center">سحری ختم: فجر | افطار: مغرب</p><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:center;font-size:.8rem"><thead><tr><th>دن</th><th>تاریخ</th><th>سحری</th><th>افطار</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r.day+'</td><td>'+r.hijri+'<br>'+r.weekday+'</td><td>'+r.suhoor+'</td><td>'+r.iftar+'</td></tr>').join('')+'</tbody></table></div></div>';
+          const safeCity=city.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+          const monthName=new Intl.DateTimeFormat('en',{month:'long',year:'numeric'}).format(new Date(year,mon-1,1));
+          out.innerHTML='<div class="ramadan-print-area" style="color:#17352c!important;background:#fff!important;border:2px solid #1671a8;border-radius:14px;padding:14px;margin-top:12px;box-shadow:0 3px 12px rgba(0,0,0,.12)"><style>.ramadan-print-area,.ramadan-print-area *{color:#17352c!important;opacity:1!important;text-shadow:none!important}.ramadan-print-area table{background:#fff!important}.ramadan-print-area th{background:#d9eee6!important;color:#123d32!important;font-weight:800!important}.ramadan-print-area td{background:#fff!important;color:#17352c!important}.ramadan-print-area th,.ramadan-print-area td{border:1px solid #b7cfc5!important;padding:8px 4px!important}.ramadan-print-area tbody tr:nth-child(even) td{background:#f0f7f4!important}@media print{.ramadan-print-area{break-inside:avoid}}</style><h2 style="text-align:center;color:#123d32!important;margin:4px 0 8px">🌙 رمضان المبارک — '+safeCity+'</h2><p style="text-align:center;font-weight:700;margin:4px 0">ماہانہ سحری و افطار ٹائم ٹیبل</p><p style="text-align:center;font-size:.85rem;margin:4px 0 12px">'+monthName+' | سحری ختم: فجر | افطار: مغرب</p><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:center;font-size:.82rem;direction:rtl"><thead><tr><th>دن</th><th>ہجری تاریخ</th><th>انگریزی تاریخ</th><th>سحری ختم</th><th>افطار</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r.day+'<br>'+r.weekday+'</td><td>'+r.hijri+'</td><td>'+String(r.day).padStart(2,'0')+'/'+String(mon).padStart(2,'0')+'/'+year+'</td><td>'+r.suhoor+'</td><td>'+r.iftar+'</td></tr>').join('')+'</tbody></table></div><p style="text-align:center;font-size:.72rem;margin:10px 0 0">اوقات منتخب مقام کے حساب سے ہیں؛ مقامی مسجد کے اعلان سے تصدیق کرلیں۔</p></div>';
           status.textContent='ماہانہ رمضان کارڈ تیار ہے۔';
-          document.getElementById('ramadanPrintBtn').style.display='block';
+          printBtn.style.display='block';
+        } catch(e) { status.textContent=e.message||'اوقات حاصل نہیں ہو سکے؛ انٹرنیٹ چیک کریں۔'; }
+      });
+      document.getElementById('ramadanPrintBtn').style.display='block';
         } catch(e) { status.textContent=e.message||'اوقات حاصل نہیں ہو سکے؛ انٹرنیٹ چیک کریں۔'; }
       });
       document.getElementById('ramadanPrintBtn')?.addEventListener('click',()=>window.print());
