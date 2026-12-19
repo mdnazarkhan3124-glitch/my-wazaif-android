@@ -1375,6 +1375,26 @@
           <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
             <span style="font-size:.82rem;color:var(--text-muted);">مکمل قرآن ایپ کے اندر محفوظ ہے۔</span>
           </div>
+          
+          <p id="quranStatus" role="status" style="text-align:center;font-size:.85rem;color:var(--text-muted);margin:10px 0;"></p>
+          <div id="quranControls" style="display:none;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0;">
+            <button class="btn-outline-sm" id="quranPrev">پچھلا صفحہ</button>
+            <span id="quranPageLabel" style="font-family:Arial,sans-serif;font-weight:700;">1 / 1</span>
+            <button class="btn-outline-sm" id="quranNext">اگلا صفحہ</button>
+            <button class="btn-outline-sm" id="quranZoomOut">−</button>
+            <button class="btn-outline-sm" id="quranZoomIn">＋</button>
+            <button class="btn-outline-sm" id="quranZoomReset">اصل سائز</button>
+          </div>
+          <div id="quranCanvasWrap" style="display:none;overflow:auto;background:#e9e4d8;border:1px solid #c9c1ad;border-radius:10px;text-align:center;padding:8px;max-height:70vh;">
+            <canvas id="quranCanvas" style="display:block;margin:auto;max-width:100%;height:auto;background:white;box-shadow:0 2px 12px #0002;"></canvas>
+          </div>
+          <button id="quranDeleteBtn" class="btn-outline-sm" type="button" style="display:none;margin:12px auto 0;">محفوظ PDF ہٹائیں</button>
+        </div>
+      </section>
+      <section id="view-quran-goal" class="view-pane">
+        <div class="form-card">
+          <h2 style="margin:0 0 8px;color:var(--emerald-900);">🎯 قرآن پڑھنے کا روزانہ ہدف</h2>
+          <p style="font-size:.82rem;color:var(--text-muted);margin:0 0 10px;">یہاں اپنا روزانہ ہدف اور یاد دہانی مقرر کریں۔ قرآن پڑھنے کے لیے قرآن مجید کھولیں۔</p>
           <div id="quranGoalPanel" style="margin:12px 0;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);">
             <h3 style="margin:0 0 8px;color:var(--emerald-900);font-size:.95rem;">📖 روزانہ قرآن پڑھنے کا ہدف</h3>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -1399,21 +1419,10 @@
             <button type="button" id="quranMarkPageRead" class="btn-outline-sm" style="width:100%;justify-content:center;margin-top:8px;">✓ یہ صفحہ پڑھ لیا</button>
             <div id="quranReminderStatus" role="status" style="font-size:.76rem;color:var(--text-muted);margin-top:6px;"></div>
           </div>
-          <p id="quranStatus" role="status" style="text-align:center;font-size:.85rem;color:var(--text-muted);margin:10px 0;"></p>
-          <div id="quranControls" style="display:none;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0;">
-            <button class="btn-outline-sm" id="quranPrev">پچھلا صفحہ</button>
-            <span id="quranPageLabel" style="font-family:Arial,sans-serif;font-weight:700;">1 / 1</span>
-            <button class="btn-outline-sm" id="quranNext">اگلا صفحہ</button>
-            <button class="btn-outline-sm" id="quranZoomOut">−</button>
-            <button class="btn-outline-sm" id="quranZoomIn">＋</button>
-            <button class="btn-outline-sm" id="quranZoomReset">اصل سائز</button>
-          </div>
-          <div id="quranCanvasWrap" style="display:none;overflow:auto;background:#e9e4d8;border:1px solid #c9c1ad;border-radius:10px;text-align:center;padding:8px;max-height:70vh;">
-            <canvas id="quranCanvas" style="display:block;margin:auto;max-width:100%;height:auto;background:white;box-shadow:0 2px 12px #0002;"></canvas>
-          </div>
-          <button id="quranDeleteBtn" class="btn-outline-sm" type="button" style="display:none;margin:12px auto 0;">محفوظ PDF ہٹائیں</button>
+          <button type="button" class="btn-primary" data-home-view="quran" style="width:100%;justify-content:center;">📖 قرآن مجید کھولیں</button>
         </div>
       </section>
+
 
       <!-- HOME DASHBOARD: dark forest green translucent theme -->
       <section id="view-home" class="view-pane active">
@@ -1445,7 +1454,8 @@
           <button class="home-bottom-action" data-home-view="prayer-times"><span>🕌</span><b>اوقات نماز</b><small>Prayer Times</small></button>
           <button class="home-bottom-action" data-home-view="alarm"><span>⏰</span><b>الارم</b><small>Namaz Alarm</small></button>
           <button class="home-bottom-action" data-home-view="settings"><span>⚙️</span><b>ترتیبات</b><small>Settings</small></button>
-        </div>
+                  <button class="home-tile" data-home-view="quran-goal"><span class="tile-icon">🎯</span><span class="tile-urdu">قرآن پڑھنے کا ہدف</span><span class="tile-english">Quran Reading Goal</span></button>
+</div>
       </section>
 
       <section id="view-calendar" class="view-pane">
