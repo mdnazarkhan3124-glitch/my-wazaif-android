@@ -1419,7 +1419,7 @@
         <div class="home-bottom-actions">
           <button class="home-bottom-action" data-home-view="prayer-times" data-focus-city="1"><span>📍</span><b>شہر تلاش</b><small>Search City</small></button>
           <button class="home-bottom-action" data-home-view="prayer-times"><span>🕌</span><b>اوقات نماز</b><small>Prayer Times</small></button>
-          <button class="home-bottom-action" data-home-view="settings"><span>⏰</span><b>الارم</b><small>Namaz Alarm</small></button>
+          <button class="home-bottom-action" data-home-view="alarm"><span>⏰</span><b>الارم</b><small>Namaz Alarm</small></button>
           <button class="home-bottom-action" data-home-view="settings"><span>⚙️</span><b>ترتیبات</b><small>Settings</small></button>
         </div>
       </section>
@@ -1571,6 +1571,17 @@
         </div>
 
         <div id="historyContent" class="form-card"></div>
+      </section>
+
+      <!-- VIEW: INDIVIDUAL NAMAZ ALARMS -->
+      <section id="view-alarm" class="view-pane">
+        <div class="form-card">
+          <h2 style="margin:0;font-size:1.08rem;color:var(--emerald-900);">⏰ نماز کے اذان الارم</h2>
+          <p style="margin:0;color:var(--text-muted);font-size:.82rem;line-height:1.7;">ہر نماز کا الارم الگ سے آن یا بند کریں، وقت مقرر کریں، پھر نیچے بٹن دباکر محفوظ کریں۔</p>
+          <div id="namazAlarmRows" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <button type="button" id="saveNamazAlarmsBtn" class="btn-primary" style="width:100%;justify-content:center;">الارم سیٹ کریں اور محفوظ کریں</button>
+          <div id="namazAlarmStatus" role="status" style="font-size:.8rem;color:var(--text-muted);"></div>
+        </div>
       </section>
 
       <!-- VIEW 5: REMINDERS, BACKUP & SETTINGS -->
@@ -1745,7 +1756,7 @@
     <nav class="bottom-nav" aria-label="اہم حصے">
       <button class="nav-item" type="button" data-view="qaza" id="navSearchCity" data-view="prayer-times"><span style="font-size:1.35rem">📍</span><span>شہر تلاش</span><small>Search City</small></button>
       <button class="nav-item" type="button" data-view="qaza" id="navPrayerTimes" data-view="prayer-times"><span style="font-size:1.35rem">🕌</span><span>اوقات نماز</span><small>Prayer Times</small></button>
-      <button class="nav-item" type="button" data-view="settings" id="navNamazAlarm"><span style="font-size:1.35rem">⏰</span><span>الارم</span><small>Namaz Alarm</small></button>
+      <button class="nav-item" type="button" data-view="alarm" id="navNamazAlarm"><span style="font-size:1.35rem">⏰</span><span>الارم</span><small>Namaz Alarm</small></button>
       <button class="nav-item" type="button" data-view="settings" id="navSettings"><span style="font-size:1.35rem">⚙️</span><span>ترتیبات</span><small>Settings</small></button>
     </nav>  </div>
 
@@ -3596,6 +3607,7 @@
         else if (currentView === 'add') renderFormLabels();
         else if (currentView === 'progress') renderProgress();
         else if (currentView === 'settings') renderSettings();
+        else if (currentView === 'alarm') renderNamazAlarms();
         else if (currentView === 'qaza') renderQaza();
         else if (currentView === 'prayer-times') renderPrayerTimes();
       }
@@ -3691,7 +3703,7 @@
       // while personal entries and settings remain independently accessible.
       document.getElementById('navPrayerTimes').addEventListener('click', () => switchView('prayer-times'));
       document.getElementById('navSearchCity').addEventListener('click', () => { switchView('prayer-times'); setTimeout(()=>document.getElementById('prayerCitySearch')?.focus(),120); });
-      document.getElementById('navNamazAlarm').addEventListener('click', () => switchView('settings'));
+      document.getElementById('navNamazAlarm').addEventListener('click', () => switchView('alarm'));
       document.getElementById('navSettings').addEventListener('click', () => switchView('settings'));
 
 
@@ -4225,6 +4237,40 @@
           currentHistoryTab = btn.dataset.htab;
           renderProgress();
         });
+      });
+
+      // Individual prayer alarm settings (saved locally on this device).
+      const NAMAZ_ALARMS = [
+        {id:'fajr', label:'فجر', time:'05:00'},
+        {id:'dhuhr', label:'ظہر', time:'12:30'},
+        {id:'asr', label:'عصر', time:'16:00'},
+        {id:'maghrib', label:'مغرب', time:'18:00'},
+        {id:'isha', label:'عشاء', time:'20:00'}
+      ];
+      function renderNamazAlarms() {
+        const saved = state.settings.namazAlarms || {};
+        document.getElementById('namazAlarmRows').innerHTML = NAMAZ_ALARMS.map(p => {
+          const v = saved[p.id] || {};
+          const enabled = v.enabled === true;
+          const time = v.time || p.time;
+          return '<div class="setting-row" style="border-bottom:1px solid var(--border,rgba(120,150,135,.25));padding:12px 0;">' +
+            '<div style="font-weight:800;color:var(--text-main);min-width:55px;">'+p.label+'</div>' +
+            '<input aria-label="'+p.label+' کا الارم وقت" type="time" class="form-control" data-alarm-time="'+p.id+'" value="'+time+'" style="max-width:135px;background:var(--surface);color:var(--text-main);">' +
+            '<label class="switch"><input type="checkbox" data-alarm-enabled="'+p.id+'" '+(enabled?'checked':'')+'><span class="slider"></span></label></div>';
+        }).join('');
+        document.getElementById('namazAlarmStatus').textContent = 'ہر نماز کا وقت اور آن/آف الگ سے منتخب کریں۔';
+      }
+      document.getElementById('saveNamazAlarmsBtn').addEventListener('click', () => {
+        const alarms = {};
+        NAMAZ_ALARMS.forEach(p => {
+          const timeInput = document.querySelector('[data-alarm-time="'+p.id+'"]');
+          const enabledInput = document.querySelector('[data-alarm-enabled="'+p.id+'"]');
+          alarms[p.id] = {time:timeInput ? timeInput.value : p.time, enabled:!!(enabledInput && enabledInput.checked)};
+        });
+        state.settings.namazAlarms = alarms;
+        saveState();
+        document.getElementById('namazAlarmStatus').textContent = 'نماز الارم کی ترتیبات اس فون میں محفوظ ہوگئیں۔';
+        showToast('نماز الارم کی ترتیبات محفوظ ہوگئیں۔');
       });
 
       // Settings listeners
