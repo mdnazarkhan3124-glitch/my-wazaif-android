@@ -3724,8 +3724,9 @@
       document.getElementById('prayerCitySearchBtn').addEventListener('click', searchPrayerCity);
       document.getElementById('prayerCitySearch').addEventListener('keydown', e => { if(e.key==='Enter'){e.preventDefault();searchPrayerCity();} });
       document.getElementById('headerQazaBtn').addEventListener('click', () => switchView('qaza'));
-      // Populate the header timetable as soon as the app starts.
-      setTimeout(refreshPrayerTimes, 700);
+      // Ask for location only when the user opens the Prayer Times section.
+      // This avoids a permission prompt appearing unexpectedly on app launch.
+
       document.getElementById('qazaResetCounts').addEventListener('click', () => {
         if (!confirm('کیا آپ واقعی تمام قضا نمازوں کی تعداد صفر کرنا چاہتے ہیں؟')) return;
         QAZA_PRAYERS.forEach(p => state.qaza.counts[p.id] = 0);
