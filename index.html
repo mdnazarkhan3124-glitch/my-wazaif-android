@@ -1443,7 +1443,10 @@
           <h2 style="margin:0;color:var(--emerald-900);">🌙 رمضان ٹائم ٹیبل کارڈ</h2>
           <p style="margin:0;color:var(--text-muted);font-size:.85rem;">اپنے شہر کے مطابق ماہانہ سحری اور افطار کارڈ تیار کریں۔ درست اوقات کے لیے انٹرنیٹ اور شہر کا انتخاب ضروری ہے۔</p>
           <label class="form-label" for="ramadanCity">شہر / گاؤں</label>
-          <input class="form-control" id="ramadanCity" placeholder="مثلاً دیشیا ٹولی، بہار">
+          <input class="form-control" id="ramadanCity" autocomplete="off" placeholder="موجودہ لوکیشن لوڈ ہو رہی ہے…" aria-label="رمضان کارڈ کے لیے شہر یا گاؤں تلاش کریں">
+          <div id="ramadanCitySuggestions" role="listbox" style="display:none;margin-top:8px;padding:6px;border:1px solid var(--border);border-radius:12px;background:var(--card-bg);max-height:220px;overflow:auto;"></div>
+          <button type="button" class="btn-outline-sm" id="ramadanUseGpsBtn" style="width:100%;margin-top:8px;">📍 میری موجودہ لوکیشن استعمال کریں</button>
+          <div id="ramadanSelectedLocation" style="font-size:.75rem;color:var(--text-muted);margin-top:6px;">ایپ کی منتخب لوکیشن استعمال ہوگی۔ دوسرے شہر کے لیے اوپر تلاش کریں۔</div>
           <label class="form-label" for="ramadanMonth">رمضان کا مہینہ</label>
           <input class="form-control" type="month" id="ramadanMonth">
           <button type="button" class="btn-primary" id="ramadanGenerateBtn">ماہانہ رمضان کارڈ تیار کریں</button>
@@ -3690,35 +3693,98 @@
         };
         calDate.addEventListener('change',showCalendarDate); showCalendarDate();
       }
+      // Ramadan timetable reuses the app's selected GPS/city coordinates.
+      let ramadanSelectedCoords = null, ramadanSelectedLabel = '', ramadanCityResults = [], ramadanCityTimer = null;
+      const ramadanCityInput = document.getElementById('ramadanCity');
+      const ramadanCityBox = document.getElementById('ramadanCitySuggestions');
+      const ramadanLocationNote = document.getElementById('ramadanSelectedLocation');
+      async function reverseGeocodeRamadan(coords) {
+        const url='https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(coords.latitude)+'&lon='+encodeURIComponent(coords.longitude)+'&zoom=10&addressdetails=1';
+        const response=await fetch(url,{headers:{'Accept':'application/json','Accept-Language':'ur,en'}});
+        if(!response.ok) throw new Error('موجودہ مقام کا نام حاصل نہیں ہوا۔');
+        const data=await response.json(), a=data.address||{};
+        return [a.village||a.town||a.city||a.municipality||a.suburb||a.county,a.state,a.country].filter(Boolean).join(', ') || data.display_name || 'میری موجودہ GPS لوکیشن';
+      }
+      async function setRamadanGpsLocation() {
+        ramadanLocationNote.textContent='فون کی موجودہ لوکیشن حاصل کی جا رہی ہے…';
+        try {
+          let coords = state.qaza && state.qaza.lastTimings && state.qaza.lastTimings.coords;
+          let label = state.qaza && state.qaza.lastLocation;
+          if (!coords) coords = await getCoordsFromPhone();
+          if (!label || label === 'میری موجودہ GPS لوکیشن') {
+            try { label = await reverseGeocodeRamadan(coords); } catch (_) { label = 'میری موجودہ GPS لوکیشن'; }
+          }
+          ramadanSelectedCoords={latitude:Number(coords.latitude),longitude:Number(coords.longitude)};
+          ramadanSelectedLabel=label;
+          ramadanCityInput.value=label;
+          ramadanCityBox.style.display='none';ramadanCityBox.innerHTML='';
+          ramadanLocationNote.textContent='منتخب مقام: '+label+' — اسی مقام کے اوقات استعمال ہوں گے۔';
+        } catch(e) {
+          ramadanLocationNote.textContent='GPS لوکیشن نہیں ملی۔ فون کی Location اجازت دیں یا شہر تلاش کریں۔';
+        }
+      }
+      async function searchRamadanCity(query) {
+        const q=String(query||'').trim();
+        if(q.length<2){ramadanCityBox.style.display='none';return;}
+        ramadanCityBox.style.display='block';ramadanCityBox.innerHTML='<div style="padding:10px">شہر تلاش ہو رہا ہے…</div>';
+        try {
+          const url='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&countrycodes=in&q='+encodeURIComponent(q);
+          const response=await fetch(url,{headers:{'Accept':'application/json','Accept-Language':'ur,en'}});
+          if(!response.ok) throw new Error('search failed');
+          ramadanCityResults=await response.json();
+          if(!ramadanCityResults.length){ramadanCityBox.innerHTML='<div style="padding:10px">مقام نہیں ملا۔ گاؤں کے ساتھ ضلع یا ریاست بھی لکھیں۔</div>';return;}
+          ramadanCityBox.innerHTML=ramadanCityResults.map((p,i)=>'<button type="button" data-ramadan-city-index="'+i+'" style="display:block;width:100%;padding:11px;text-align:right;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);font:inherit">📍 '+escapeHtml(String(p.display_name||'').split(',').slice(0,5).join(', '))+'</button>').join('');
+        } catch(e) { ramadanCityBox.innerHTML='<div style="padding:10px">تلاش نہیں ہو سکی؛ انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔</div>'; }
+      }
+      ramadanCityInput.addEventListener('input',e=>{
+        ramadanSelectedCoords=null;ramadanSelectedLabel='';
+        ramadanLocationNote.textContent='فہرست میں سے شہر یا گاؤں منتخب کریں؛ منتخب مقام کے درست اوقات استعمال ہوں گے۔';
+        clearTimeout(ramadanCityTimer);ramadanCityTimer=setTimeout(()=>searchRamadanCity(e.target.value),550);
+      });
+      ramadanCityBox.addEventListener('click',e=>{
+        const b=e.target.closest('[data-ramadan-city-index]');if(!b)return;
+        const p=ramadanCityResults[Number(b.dataset.ramadanCityIndex)];if(!p)return;
+        ramadanSelectedCoords={latitude:Number(p.lat),longitude:Number(p.lon)};
+        ramadanSelectedLabel=String(p.display_name||'').split(',').slice(0,4).join(', ');
+        ramadanCityInput.value=ramadanSelectedLabel;ramadanCityBox.style.display='none';
+        ramadanLocationNote.textContent='منتخب مقام: '+ramadanSelectedLabel;
+      });
+      document.getElementById('ramadanUseGpsBtn').addEventListener('click',setRamadanGpsLocation);
+      document.querySelector('[data-home-view="ramadan"]')?.addEventListener('click',()=>{
+        if(!ramadanSelectedCoords) setRamadanGpsLocation();
+      });
+      // Fill immediately from the location already saved by Prayer Times.
+      if(state.qaza && state.qaza.lastTimings && state.qaza.lastTimings.coords) {
+        const c=state.qaza.lastTimings.coords;
+        ramadanSelectedCoords={latitude:Number(c.latitude),longitude:Number(c.longitude)};
+        ramadanSelectedLabel=state.qaza.lastLocation||'ایپ کی منتخب لوکیشن';
+        ramadanCityInput.value=ramadanSelectedLabel;
+        ramadanLocationNote.textContent='ایپ کی پہلے سے منتخب لوکیشن: '+ramadanSelectedLabel;
+      } else {
+        setRamadanGpsLocation();
+      }
       document.getElementById('ramadanGenerateBtn')?.addEventListener('click', async () => {
-        const city=document.getElementById('ramadanCity').value.trim();
-        const month=document.getElementById('ramadanMonth').value;
-        const status=document.getElementById('ramadanCardStatus');
-        const out=document.getElementById('ramadanCardOutput');
-        const printBtn=document.getElementById('ramadanPrintBtn');
-        if(!city||!month){status.textContent='براہ کرم شہر اور مہینہ منتخب کریں۔';return;}
-        status.textContent='شہر اور اوقات حاصل کیے جا رہے ہیں…';out.innerHTML='';printBtn.style.display='none';
-        try{
-          const geo=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=in&q='+encodeURIComponent(city+', India'),{headers:{'Accept-Language':'ur,en'}}).then(r=>r.json());
-          if(!geo.length)throw new Error('شہر یا گاؤں نہیں ملا۔ نام کے ساتھ ضلع اور ریاست بھی لکھیں۔');
-          const place=geo[0],[year,mon]=month.split('-').map(Number);
-          const days=new Date(year,mon,0).getDate(),rows=[];let rozaCount=0;
+        const city=ramadanCityInput.value.trim(), month=document.getElementById('ramadanMonth').value;
+        const status=document.getElementById('ramadanCardStatus'),out=document.getElementById('ramadanCardOutput'),printBtn=document.getElementById('ramadanPrintBtn');
+        if(!month){status.textContent='براہ کرم رمضان کا مہینہ منتخب کریں۔';return;}
+        if(!ramadanSelectedCoords) { status.textContent='اپنی موجودہ لوکیشن استعمال کریں یا سرچ کی فہرست سے شہر منتخب کریں۔';return; }
+        status.textContent='منتخب مقام کے ماہانہ اوقات حاصل کیے جا رہے ہیں…';out.innerHTML='';printBtn.style.display='none';
+        try {
+          const [year,mon]=month.split('-').map(Number),days=new Date(year,mon,0).getDate(),rows=[];let rozaCount=0;
           const weekdays=['اتوار','پیر','منگل','بدھ','جمعرات','جمعہ','ہفتہ'];
           for(let day=1;day<=days;day++){
             const stamp=String(day).padStart(2,'0')+'-'+String(mon).padStart(2,'0')+'-'+year;
-            const api=await fetch('https://api.aladhan.com/v1/timings/'+stamp+'?latitude='+place.lat+'&longitude='+place.lon+'&method=1').then(r=>r.json());
+            const api=await fetch('https://api.aladhan.com/v1/timings/'+stamp+'?latitude='+encodeURIComponent(ramadanSelectedCoords.latitude)+'&longitude='+encodeURIComponent(ramadanSelectedCoords.longitude)+'&method=1&school=1').then(r=>r.json());
             if(api.code!==200||!api.data)throw new Error('نماز کے اوقات دستیاب نہیں ہوئے۔');
-            const t=api.data.timings,h=api.data.date.hijri;
-            const isRamadan=Number(h.month.number)===9;
+            const t=api.data.timings,h=api.data.date.hijri,isRamadan=Number(h.month.number)===9;
             if(isRamadan)rozaCount++;
             rows.push({day,weekday:weekdays[new Date(year,mon-1,day).getDay()],roza:isRamadan?rozaCount:'—',suhoor:t.Fajr,iftar:t.Maghrib});
           }
           const safeCity=city.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
           const monthName=new Intl.DateTimeFormat('ur-PK',{month:'long',year:'numeric'}).format(new Date(year,mon-1,1));
-          out.innerHTML='<div class="ramadan-print-area" style="direction:rtl;color:#17352c!important;background:#fff!important;border:2px solid #1671a8;border-radius:14px;padding:12px;margin-top:12px"><style>.ramadan-print-area,.ramadan-print-area *{color:#17352c!important;opacity:1!important;text-shadow:none!important}.ramadan-print-area table{background:#fff!important}.ramadan-print-area th{background:#b93b32!important;color:#fff!important;font-weight:800!important}.ramadan-print-area td{background:#f4edcf!important;color:#27352d!important}.ramadan-print-area th,.ramadan-print-area td{border:1px solid #9a9276!important;padding:9px 3px!important;text-align:center!important}.ramadan-print-area tbody tr:nth-child(7n) td{background:#f2d9b4!important}@media print{.ramadan-print-area{break-inside:avoid}}</style><h2 style="text-align:center;color:#8c2925!important;margin:4px 0 8px">🌙 رمضان المبارک ۱۴۴۸ھ</h2><h3 style="text-align:center;margin:4px 0 8px">'+safeCity+'</h3><p style="text-align:center;font-weight:700;margin:4px 0 12px">'+monthName+' — ماہانہ سحری و افطار اوقات</p><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:.82rem"><thead><tr><th>تاریخ</th><th>روزہ نمبر</th><th>دن</th><th>سحری</th><th>افطار</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+String(r.day).padStart(2,'0')+'-'+String(mon).padStart(2,'0')+'-'+year+'</td><td>'+r.roza+'</td><td>'+r.weekday+'</td><td>'+r.suhoor+'</td><td>'+r.iftar+'</td></tr>').join('')+'</tbody></table></div><p style="text-align:center;font-size:.72rem;margin:10px 0 0">سحری کا وقت فجر کے آغاز پر ختم ہوتا ہے اور افطار مغرب کے وقت ہے۔ مقامی مسجد کے اعلان سے اوقات کی تصدیق کرلیں۔</p></div>';
-          status.textContent='رمضان کا ماہانہ کارڈ تیار ہے۔';
-          printBtn.style.display='block';
-        }catch(e){status.textContent=e.message||'اوقات حاصل نہیں ہو سکے؛ انٹرنیٹ چیک کریں۔';}
+          out.innerHTML='<div class="ramadan-print-area" style="direction:rtl;color:#17352c!important;background:#fff!important;border:2px solid #1671a8;border-radius:14px;padding:12px;margin-top:12px"><style>.ramadan-print-area,.ramadan-print-area *{color:#17352c!important;opacity:1!important;text-shadow:none!important}.ramadan-print-area table{background:#fff!important}.ramadan-print-area th{background:#b93b32!important;color:#fff!important;font-weight:800!important}.ramadan-print-area td{background:#f4edcf!important;color:#27352d!important}.ramadan-print-area th,.ramadan-print-area td{border:1px solid #9a9276!important;padding:9px 3px!important;text-align:center!important}.ramadan-print-area tbody tr:nth-child(7n) td{background:#f2d9b4!important}@media print{.ramadan-print-area{break-inside:avoid}}</style><h2 style="text-align:center;color:#8c2925!important;margin:4px 0 8px">🌙 رمضان المبارک</h2><h3 style="text-align:center;margin:4px 0 8px">'+safeCity+'</h3><p style="text-align:center;font-weight:700;margin:4px 0 12px">'+monthName+' — ماہانہ سحری و افطار اوقات</p><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:.82rem"><thead><tr><th>تاریخ</th><th>روزہ نمبر</th><th>دن</th><th>سحری</th><th>افطار</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+String(r.day).padStart(2,'0')+'-'+String(mon).padStart(2,'0')+'-'+year+'</td><td>'+r.roza+'</td><td>'+r.weekday+'</td><td>'+r.suhoor+'</td><td>'+r.iftar+'</td></tr>').join('')+'</tbody></table></div><p style="text-align:center;font-size:.72rem;margin:10px 0 0">سحری کا وقت فجر کے آغاز پر ختم ہوتا ہے اور افطار مغرب کے وقت ہے۔ مقامی مسجد کے اعلان سے اوقات کی تصدیق کرلیں۔</p></div>';
+          status.textContent='رمضان کا ماہانہ کارڈ تیار ہے۔';printBtn.style.display='block';
+        } catch(e) { status.textContent=e.message||'اوقات حاصل نہیں ہو سکے؛ انٹرنیٹ چیک کریں۔'; }
       });
       document.getElementById('ramadanPrintBtn')?.addEventListener('click',()=>window.print());
       // Bottom navigation handlers: morning/evening share the content pane,
