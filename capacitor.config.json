@@ -1,6 +1,6 @@
 {
   "appId": "com.mywazaif.app",
-  "appName": "My Wazaif – میرے وظائف",
+  "appName": "میرے وظائف",
   "webDir": "www",
   "bundledWebRuntime": false,
   "android": {
