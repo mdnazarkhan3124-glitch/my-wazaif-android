@@ -33,7 +33,6 @@
     if(!$('quranChooseBtn'))return;
     $('quranChooseBtn').addEventListener('click',()=>$('quranFileInput').click());
     $('quranFileInput').addEventListener('change',e=>useFile(e.target.files[0]));
-    $('quranDownloadBtn').addEventListener('click',()=>window.open('https://mydeenguide.com/quran/file/indopak15-nastaleeq-pdf?download=1','_system'));
     $('quranPrev').addEventListener('click',()=>{if(page>1){page--;render();}});
     $('quranNext').addEventListener('click',()=>{if(pdf&&page<pdf.numPages){page++;render();}});
     $('quranZoomIn').addEventListener('click',()=>{scale=Math.min(2.5,scale+.2);render();});
