@@ -1380,6 +1380,30 @@
           <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
             <span style="font-size:.82rem;color:var(--text-muted);">مکمل قرآن ایپ کے اندر محفوظ ہے۔</span>
           </div>
+          <div id="quranGoalPanel" style="margin:12px 0;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);">
+            <h3 style="margin:0 0 8px;color:var(--emerald-900);font-size:.95rem;">📖 روزانہ قرآن پڑھنے کا ہدف</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <label style="font-size:.8rem;color:var(--text-muted);">روزانہ ہدف
+                <select id="quranGoalSelect" class="form-control"><option value="10">آدھا پارہ (تقریباً 10 صفحات)</option><option value="20" selected>ایک پارہ (تقریباً 20 صفحات)</option><option value="40">دو پارے (تقریباً 40 صفحات)</option><option value="custom">اپنی مرضی کے صفحات</option></select>
+              </label>
+              <label style="font-size:.8rem;color:var(--text-muted);">یاد دہانی کا وقت
+                <input id="quranReminderStart" type="time" class="form-control" value="08:00">
+              </label>
+              <label id="quranCustomWrap" style="display:none;font-size:.8rem;color:var(--text-muted);">اپنے صفحات مقرر کریں
+                <input id="quranCustomPages" type="number" min="1" max="100" value="20" class="form-control">
+              </label>
+              <label style="font-size:.8rem;color:var(--text-muted);">کتنے وقفے بعد یاد دلائے؟
+                <select id="quranReminderInterval" class="form-control"><option value="1">ہر 1 گھنٹے بعد</option><option value="2" selected>ہر 2 گھنٹے بعد</option><option value="3">ہر 3 گھنٹے بعد</option><option value="4">ہر 4 گھنٹے بعد</option><option value="6">ہر 6 گھنٹے بعد</option></select>
+              </label>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;">
+              <label style="font-size:.84rem;font-weight:700;">قرآن کی یاد دہانی آن رکھیں <input id="quranReminderEnabled" type="checkbox" checked></label>
+              <button type="button" id="saveQuranGoalBtn" class="btn-primary" style="padding:8px 12px;font-size:.82rem;">محفوظ کریں</button>
+            </div>
+            <div id="quranGoalProgress" style="font-size:.82rem;color:var(--text-muted);margin-top:8px;">آج کی پیش رفت: 0 صفحات</div>
+            <button type="button" id="quranMarkPageRead" class="btn-outline-sm" style="width:100%;justify-content:center;margin-top:8px;">✓ یہ صفحہ پڑھ لیا</button>
+            <div id="quranReminderStatus" role="status" style="font-size:.76rem;color:var(--text-muted);margin-top:6px;"></div>
+          </div>
           <p id="quranStatus" role="status" style="text-align:center;font-size:.85rem;color:var(--text-muted);margin:10px 0;"></p>
           <div id="quranControls" style="display:none;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0;">
             <button class="btn-outline-sm" id="quranPrev">پچھلا صفحہ</button>
