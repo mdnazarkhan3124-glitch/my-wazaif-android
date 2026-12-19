@@ -1279,7 +1279,10 @@
     <div id="sideMenuBackdrop" class="side-menu-backdrop" aria-hidden="true">
       <aside class="side-menu" aria-label="Main menu">
         <div class="side-menu-head"><strong>My Wazaif</strong><button type="button" id="menuCloseBtn" class="icon-btn" aria-label="Close menu">✕</button></div>
-        <button type="button" class="side-menu-item" data-menu-view="home">🏠　ہوم پیج</button>
+        <div class="side-menu-label">وظائف</div>
+        <button type="button" class="side-menu-item" data-menu-view="home">🏠　تمام وظائف</button>
+        <button type="button" class="side-menu-item" data-menu-view="personal">📿　میرے وظائف</button>
+        <button type="button" class="side-menu-item" data-menu-view="explore">📚　اضافی وظائف و اذکار</button>
         <div class="side-menu-label">دعائیں اور اذکار</div>
         <button type="button" class="side-menu-item" data-menu-collection="morning">🌅　صبح کے اذکار</button>
         <button type="button" class="side-menu-item" data-menu-collection="evening">🌇　شام کے اذکار</button>
@@ -1289,10 +1292,9 @@
         <button type="button" class="side-menu-item" data-menu-collection="hadith">📚　چہل حدیث</button>
         <button type="button" class="side-menu-item" data-menu-collection="allahumma">🤲　چہل اللّٰہم</button>
         <button type="button" class="side-menu-item" data-menu-collection="masnoon">📜　مسنون دعائیں</button>
-        <div class="side-menu-label">ذاتی حصہ</div>
-        <button type="button" class="side-menu-item" data-menu-view="personal">📿　ذاتی وظائف</button>
+        <div class="side-menu-label">دیگر</div>
         <button type="button" class="side-menu-item" data-menu-view="qaza">🕌　قضا نمازوں کا حساب</button>
-        <button type="button" class="side-menu-item" data-menu-view="explore">🔎　تمام وظائف تلاش کریں</button>
+        <button type="button" class="side-menu-item" data-menu-view="settings">⚙️　سیٹنگ</button>
       </aside>
     </div>
 
@@ -1309,6 +1311,15 @@
         </div>
         <button id="dismissReminderBtn" class="btn-outline-sm">✕</button>
       </div>
+
+      <!-- QURAN READER -->
+      <section id="view-quran" class="view-pane">
+        <div class="form-card" style="text-align:center;padding:22px 16px;">
+          <h2 style="margin:0 0 10px;color:var(--emerald-900);">📖 قرآن مجید — حافظی 15 سطری</h2>
+          <p style="line-height:1.9;color:var(--text-muted);margin:0;">حافظی قرآن کے اصل 15 سطری صفحات اور درست صفحہ بندی شامل کی جائے گی۔ اس کے لیے آپ کے مطلوبہ نسخے کی PDF درکار ہے، تاکہ قرآنِ کریم کا متن یا صفحہ بندی غلط نہ ہو۔</p>
+          <p style="font-weight:700;color:var(--emerald-800);margin:12px 0 0;">براہِ کرم اپنے 15 لائن والے حافظی قرآن شریف کی مکمل PDF یہاں چیٹ میں بھیج دیں۔ پھر اسے ایپ میں آف لائن شامل کرکے آخری پڑھے ہوئے صفحے کو خودکار محفوظ کیا جائے گا۔</p>
+        </div>
+      </section>
 
       <!-- VIEW 1: HOME DASHBOARD -->
       <section id="view-home" class="view-pane"></section>
@@ -1577,24 +1588,15 @@
 
     <!-- Bottom Navigation -->
     <nav class="bottom-nav" aria-label="اہم حصے">
-      <button class="nav-item" type="button" data-view="morning" id="navMorning">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
-        <span>صبح کی دعائیں</span>
-      </button>
-      <button class="nav-item" type="button" data-view="evening" id="navEvening">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/><path d="M16 3v4m-2-2h4"/></svg>
-        <span>شام کی دعائیں</span>
-      </button>
-      <button class="nav-item" type="button" data-view="personal" id="navPersonal">
+      <button class="nav-item" type="button" data-view="qaza" id="navPrayerTimes">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg>
-        <span>میرے وظائف</span>
+        <span>اوقاتِ نماز</span>
       </button>
-      <button class="nav-item" type="button" data-view="settings" id="navSettings">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.08-.02a1.7 1.7 0 0 0-1.74.44l-.06.06h-3.4l-.02-.08a1.7 1.7 0 0 0-1.2-1.2l-.08-.02-1.7-2.94.06-.06a1.7 1.7 0 0 0 .34-1.88l-.04-.08-2.94-1.7.02-.08a1.7 1.7 0 0 0-.44-1.74l-.06-.06V8.4l.08-.02a1.7 1.7 0 0 0 1.2-1.2l.02-.08 2.94-1.7.06.06a1.7 1.7 0 0 0 1.88.34l.08-.04 1.7-2.94.08.02a1.7 1.7 0 0 0 1.74-.44l.06-.06h3.4l.02.08a1.7 1.7 0 0 0 1.2 1.2l.08.02 1.7 2.94-.06.06a1.7 1.7 0 0 0-.34 1.88l.04.08 2.94 1.7-.02.08a1.7 1.7 0 0 0 .44 1.74l.06.06v3.4l-.08.02a1.7 1.7 0 0 0-1.2 1.2z"/></svg>
-        <span>سیٹنگ</span>
+      <button class="nav-item" type="button" data-view="quran" id="navQuran">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5.5A3.5 3.5 0 0 1 7.5 2H20v17H7.5A3.5 3.5 0 0 0 4 22z"/><path d="M4 5.5V22M8 6h8M8 10h8"/></svg>
+        <span>قرآن مجید</span>
       </button>
-    </nav>
-  </div>
+    </nav>  </div>
 
   <!-- Digital Counter & Detail Modal -->
   <div id="counterModal" class="modal-backdrop" role="dialog" aria-modal="true">
@@ -3467,10 +3469,8 @@
 
       // Bottom navigation handlers: morning/evening share the content pane,
       // while personal entries and settings remain independently accessible.
-      document.getElementById('navMorning').addEventListener('click', () => switchView('morning'));
-      document.getElementById('navEvening').addEventListener('click', () => switchView('evening'));
-      document.getElementById('navPersonal').addEventListener('click', () => switchView('personal'));
-      document.getElementById('navSettings').addEventListener('click', () => switchView('settings'));
+      document.getElementById('navPrayerTimes').addEventListener('click', () => switchView('qaza'));
+      document.getElementById('navQuran').addEventListener('click', () => switchView('quran'));
 
 
       // Location-aware prayer timetable and persistent qaza tracker.
