@@ -3924,9 +3924,8 @@
         const weekday = new Intl.DateTimeFormat('en-US',{weekday:'long'}).format(dateNow);
         const apiHijri = state.qaza && state.qaza.lastTimings && state.qaza.lastTimings.dateInfo && state.qaza.lastTimings.dateInfo.hijri;
         const hijriMonths = { 'Muharram':'محرم','Safar':'صفر','Rabi al-Awwal':'ربیع الاول','Rabi al-Thani':'ربیع الثانی','Jumada al-Ula':'جمادی الاولی','Jumada al-Akhirah':'جمادی الآخرہ','Rajab':'رجب','Shaʻban':'شعبان','Ramadan':'رمضان','Shawwal':'شوال','Dhu al-Qadah':'ذوالقعدہ','Dhu al-Hijjah':'ذوالحجہ' };
-        const hijri = apiHijri && apiHijri.day && apiHijri.month
-          ? String(apiHijri.day)+' '+(hijriMonths[apiHijri.month.en] || apiHijri.month.ar || apiHijri.month.en)+' '+(apiHijri.year || '')+'ھ'
-          : new Intl.DateTimeFormat('ur-PK-u-ca-islamic',{day:'numeric',month:'long',year:'numeric'}).format(dateNow);
+        const hijriDate = new Date(dateNow.getTime() + (Number(state.settings.hijriDateOffset)||0)*86400000);
+        const hijri = new Intl.DateTimeFormat('ur-PK-u-ca-islamic',{day:'numeric',month:'long',year:'numeric'}).format(hijriDate);
         const set = (id,value) => { const el=document.getElementById(id); if(el) el.textContent=value; };
         set('homeGregorianDate',greg); set('homeWeekday',weekday); set('homeHijriDate',hijri);
         const locationLabel=document.getElementById('homeSelectedLocation');
@@ -4072,41 +4071,6 @@
         saveState(); renderQaza();
       });
       document.getElementById('qazaRefreshLocation').addEventListener('click', refreshPrayerTimes);
-      const monthPicker = document.getElementById('prayerMonthPicker');
-      if (monthPicker) {
-        const nowForMonth = new Date();
-        monthPicker.value = nowForMonth.getFullYear() + '-' + String(nowForMonth.getMonth()+1).padStart(2,'0');
-      }
-      async function loadMonthlyPrayerTimes() {
-        const saved = state.qaza.lastTimings;
-        const status = document.getElementById('monthlyPrayerStatus');
-        const body = document.querySelector('#monthlyPrayerTable tbody');
-        const monthValue = monthPicker && monthPicker.value;
-        if (!saved || !saved.coords) { status.textContent='پہلے اپنی لوکیشن یا شہر کے اوقات حاصل کریں۔'; return; }
-        if (!monthValue) { status.textContent='مہینہ منتخب کریں۔'; return; }
-        const [year,month] = monthValue.split('-').map(Number);
-        const button = document.getElementById('loadPrayerMonthBtn');
-        button.disabled=true; button.textContent='حاصل ہو رہا ہے…'; status.textContent='ماہانہ اوقات حاصل کیے جا رہے ہیں…';
-        try {
-          const c=saved.coords;
-          const url='https://api.aladhan.com/v1/calendar/'+year+'/'+month+'?latitude='+encodeURIComponent(c.latitude)+'&longitude='+encodeURIComponent(c.longitude)+'&method=1&school=1';
-          const response=await fetch(url,{headers:{'Accept':'application/json'}});
-          if(!response.ok) throw new Error('MONTH_FAILED');
-          const payload=await response.json();
-          if(payload.code!==200||!Array.isArray(payload.data)) throw new Error('MONTH_INVALID');
-          const keys=['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];
-          body.innerHTML=payload.data.map(day=>{
-            const d=day.date.gregorian;
-            const date=(d.day||'')+' '+(d.month&&d.month.en?d.month.en:'');
-            const cells=keys.map(k=>'<td style="padding:8px 5px;border-bottom:1px solid var(--border);text-align:center;">'+escapeHtml(String(day.timings[k]||'').split(' ')[0])+'</td>').join('');
-            return '<tr><td style="padding:8px 5px;border-bottom:1px solid var(--border);">'+escapeHtml(date)+'</td>'+cells+'</tr>';
-          }).join('');
-          status.textContent='ماہانہ ٹائم ٹیبل: '+(state.qaza.lastLocation||'منتخب مقام')+' • '+payload.data.length+' دن';
-        } catch(err) {
-          console.error('Monthly prayer timetable failed:',err);
-          status.textContent='ماہانہ ٹائم ٹیبل حاصل نہیں ہو سکا۔ انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔';
-        } finally {button.disabled=false;button.textContent='دکھائیں';}
-      }
       function renderAnnualCalendarHeader() {
         const yearInput=document.getElementById('annualCalendarYear');
         if (yearInput && !yearInput.value) yearInput.value=new Date().getFullYear();
@@ -4151,8 +4115,6 @@
       document.getElementById('minimizeAnnualCalendarBtn').addEventListener('click',()=>{const box=document.getElementById('annualCalendarMonths');const minimized=box.classList.toggle('annual-minimized');document.getElementById('minimizeAnnualCalendarBtn').textContent=minimized?'＋ جنتری دوبارہ کھولیں':'− جنتری چھوٹی کریں';});
       document.getElementById('hideAnnualCalendarBtn').addEventListener('click',()=>{if(!confirm('کیا آپ موجودہ سال کی جنتری ہٹانا چاہتے ہیں؟'))return;document.getElementById('annualCalendarMonths').innerHTML='';document.getElementById('annualCalendarMonths').classList.remove('annual-minimized');document.getElementById('annualCalendarControls').style.display='none';document.getElementById('printAnnualCalendarBtn').style.display='none';document.getElementById('annualCalendarStatus').textContent='جنتری ہٹا دی گئی ہے۔ اب نیا سال منتخب کرکے دوبارہ تیار کریں۔';});
       document.getElementById('printAnnualCalendarBtn').addEventListener('click',()=>{const box=document.getElementById('annualCalendarMonths');if(!box.children.length){showToast('پہلے سالانہ جنتری تیار کریں');return;}box.classList.remove('annual-minimized');window.print();});
-      document.getElementById('loadPrayerMonthBtn').addEventListener('click',loadMonthlyPrayerTimes);
-      document.getElementById('printPrayerMonthBtn').addEventListener('click',()=>window.print());
 
       document.getElementById('headerPrayerRefresh').addEventListener('click', refreshPrayerTimes);
       const headerSearchToggle = document.getElementById('headerPrayerSearchToggle');
