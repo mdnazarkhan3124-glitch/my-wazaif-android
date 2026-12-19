@@ -1212,7 +1212,25 @@
       .bottom-nav .nav-item { min-height:54px; font-size:0.72rem; flex:1; padding-left:2px; padding-right:2px; }
       .bottom-nav .nav-item svg { width:21px; height:21px; }
       #view-settings { padding-bottom:24px; }
-    </style>
+  
+    /* New home-screen layout based on the user's hand-drawn boxed menu */
+    .app-header,.bottom-nav,.side-menu-backdrop{display:none!important}
+    .main-content{padding:16px 13px 28px!important;gap:14px}
+    .home-brand-card{background:linear-gradient(145deg,#092d59,#1268a8);color:#fff;border:2px solid #4bb5ed;border-radius:15px;padding:18px 14px;text-align:center;box-shadow:0 5px 14px #06284b25}
+    .home-brand-title{display:flex;justify-content:center;align-items:baseline;gap:10px;flex-wrap:wrap}
+    .home-title-ur{font-size:1.55rem;font-weight:900}
+    .home-title-en{font:700 1.15rem Arial,sans-serif;direction:ltr}
+    .home-owner{margin-top:7px;padding-top:7px;border-top:1px solid #ffffff55;font-size:1rem;font-weight:700;color:#e8f7ff}
+    .home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .home-tile{min-height:112px;border:1.5px solid #9bc9e8;border-radius:12px;background:linear-gradient(160deg,#fff,#edf7fc);color:#092d59;padding:12px 7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 3px 8px #092d5912;font-family:var(--font-ui);cursor:pointer}
+    .home-tile:active{transform:scale(.98);background:#e0f2ff}
+    .tile-icon{font-size:1.55rem;line-height:1.2}
+    .tile-urdu{font-size:.96rem;font-weight:800;text-align:center;line-height:1.55}
+    .tile-english{font:600 .68rem Arial,sans-serif;direction:ltr;color:#416b88;text-align:center}
+    .view-pane{width:100%}
+    @media(min-width:520px){.home-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.home-tile{min-height:125px}}
+    @media print{body *{visibility:hidden}.ramadan-print-area,.ramadan-print-area *{visibility:visible}.ramadan-print-area{position:absolute;inset:0;width:100%}}
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -1333,11 +1351,52 @@
         </div>
       </section>
 
-      <!-- VIEW 1: HOME DASHBOARD -->
-      <section id="view-home" class="view-pane"></section>
+      <!-- HOME DASHBOARD: boxed navigation inspired by the user's sketch -->
+      <section id="view-home" class="view-pane active">
+        <div class="home-brand-card">
+          <div class="home-brand-title"><span class="home-title-ur">میرے وظائف</span><span class="home-title-en">My Wazaif</span></div>
+          <div class="home-owner">محمد حماد قاسمی دیشیاٹولی</div>
+        </div>
+        <div class="home-grid" aria-label="ایپ کے اہم حصے">
+          <button class="home-tile tile-prayer" data-home-view="qaza"><span class="tile-icon">🕌</span><span class="tile-urdu">نماز کے اوقات</span><span class="tile-english">Prayer Times</span></button>
+          <button class="home-tile tile-morning" data-home-view="morning"><span class="tile-icon">🌅</span><span class="tile-urdu">صبح کی دعائیں</span><span class="tile-english">Morning Duas</span></button>
+          <button class="home-tile tile-evening" data-home-view="evening"><span class="tile-icon">🌇</span><span class="tile-urdu">شام کی دعائیں</span><span class="tile-english">Evening Duas</span></button>
+          <button class="home-tile tile-quran" data-home-view="quran"><span class="tile-icon">📖</span><span class="tile-urdu">قرآن مجید</span><span class="tile-english">Holy Quran</span></button>
+          <button class="home-tile tile-personal" data-home-view="personal"><span class="tile-icon">📿</span><span class="tile-urdu">ذاتی وظائف</span><span class="tile-english">Personal Wazaif</span></button>
+          <button class="home-tile tile-qaza" data-home-view="qaza"><span class="tile-icon">🗓️</span><span class="tile-urdu">قضا نمازوں کا حساب</span><span class="tile-english">Qaza Tracker</span></button>
+          <button class="home-tile tile-month" data-home-view="qaza"><span class="tile-icon">📅</span><span class="tile-urdu">ماہانہ نماز ٹائم ٹیبل</span><span class="tile-english">Monthly Timetable</span></button>
+          <button class="home-tile tile-city" data-home-view="qaza" data-focus-city="1"><span class="tile-icon">📍</span><span class="tile-urdu">شہر تلاش کریں</span><span class="tile-english">Search City</span></button>
+          <button class="home-tile tile-calendar" data-home-view="calendar"><span class="tile-icon">🗓️</span><span class="tile-urdu">اسلامی کیلنڈر</span><span class="tile-english">Calendar</span></button>
+          <button class="home-tile tile-ramadan" data-home-view="ramadan"><span class="tile-icon">🌙</span><span class="tile-urdu">رمضان ٹائم ٹیبل کارڈ</span><span class="tile-english">Ramadan Card</span></button>
+          <button class="home-tile tile-settings" data-home-view="settings"><span class="tile-icon">⚙️</span><span class="tile-urdu">سیٹنگ</span><span class="tile-english">Settings</span></button>
+        </div>
+      </section>
 
+      <section id="view-calendar" class="view-pane">
+        <div class="form-card">
+          <h2 style="margin:0;color:var(--emerald-900);">🗓️ اسلامی اور انگریزی کیلنڈر</h2>
+          <label class="form-label" for="appCalendarDate">تاریخ منتخب کریں</label>
+          <input class="form-control" type="date" id="appCalendarDate">
+          <div id="appCalendarResult" class="empty-box">تاریخ منتخب کریں؛ دن اور اسلامی تاریخ یہاں دکھائی جائے گی۔</div>
+          <button type="button" class="btn-outline-sm" data-home-view="qaza">نمازوں کے اوقات کھولیں</button>
+        </div>
+      </section>
+      <section id="view-ramadan" class="view-pane">
+        <div class="form-card">
+          <h2 style="margin:0;color:var(--emerald-900);">🌙 رمضان ٹائم ٹیبل کارڈ</h2>
+          <p style="margin:0;color:var(--text-muted);font-size:.85rem;">اپنے شہر کے مطابق ماہانہ سحری اور افطار کارڈ تیار کریں۔ درست اوقات کے لیے انٹرنیٹ اور شہر کا انتخاب ضروری ہے۔</p>
+          <label class="form-label" for="ramadanCity">شہر / گاؤں</label>
+          <input class="form-control" id="ramadanCity" placeholder="مثلاً دیشیا ٹولی، بہار">
+          <label class="form-label" for="ramadanMonth">رمضان کا مہینہ</label>
+          <input class="form-control" type="month" id="ramadanMonth">
+          <button type="button" class="btn-primary" id="ramadanGenerateBtn">ماہانہ رمضان کارڈ تیار کریں</button>
+          <div id="ramadanCardStatus" class="empty-box">شہر اور مہینہ منتخب کرکے کارڈ تیار کریں۔</div>
+          <div id="ramadanCardOutput"></div>
+          <button type="button" class="btn-outline-sm" id="ramadanPrintBtn" style="display:none;">کارڈ پرنٹ / PDF محفوظ کریں</button>
+        </div>
+      </section>
       <!-- PERSONAL WAZAIF -->
-      <section id="view-personal" class="view-pane active"></section>
+      <section id="view-personal" class="view-pane"></section>
 
       <!-- VIEW 2: EXPLORE / SEARCH & CATEGORIES -->
       <section id="view-explore" class="view-pane">
@@ -2635,7 +2694,7 @@
       window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => {
         if ((state.settings.themeMode || 'system') === 'system') applyTheme();
       });
-      let currentView = 'personal';
+      let currentView = 'home';
       let currentCategoryFilter = 'all';
       let currentCollectionFilter = 'all';
       let currentFavFilter = false;
@@ -3510,6 +3569,51 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
+      document.querySelectorAll('[data-home-view]').forEach(btn => btn.addEventListener('click', () => {
+        const target = btn.dataset.homeView;
+        switchView(target);
+        if (btn.dataset.focusCity === '1') setTimeout(() => document.getElementById('prayerCitySearch')?.focus(), 150);
+      }));
+      const calDate = document.getElementById('appCalendarDate');
+      const calResult = document.getElementById('appCalendarResult');
+      if (calDate) {
+        calDate.value = new Date().toISOString().slice(0,10);
+        const showCalendarDate = () => {
+          if (!calDate.value) return;
+          const d = new Date(calDate.value + 'T12:00:00');
+          const weekday = new Intl.DateTimeFormat('ur-PK',{weekday:'long'}).format(d);
+          const greg = new Intl.DateTimeFormat('ur-PK',{dateStyle:'full'}).format(d);
+          const hijri = new Intl.DateTimeFormat('ur-PK-u-ca-islamic',{dateStyle:'full'}).format(d);
+          calResult.textContent = weekday + ' — ' + greg + ' — ' + hijri;
+        };
+        calDate.addEventListener('change',showCalendarDate); showCalendarDate();
+      }
+      document.getElementById('ramadanGenerateBtn')?.addEventListener('click', async () => {
+        const city = document.getElementById('ramadanCity').value.trim();
+        const month = document.getElementById('ramadanMonth').value;
+        const status = document.getElementById('ramadanCardStatus');
+        const out = document.getElementById('ramadanCardOutput');
+        if (!city || !month) { status.textContent='براہ کرم شہر اور مہینہ منتخب کریں۔'; return; }
+        status.textContent='شہر کے کوآرڈینیٹس اور ماہانہ اوقات حاصل کیے جا رہے ہیں…'; out.innerHTML='';
+        try {
+          const geo = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(city)).then(r=>r.json());
+          if (!geo.length) throw new Error('شہر نہیں ملا۔');
+          const [year,mon]=month.split('-').map(Number);
+          const days=new Date(year,mon,0).getDate();
+          const rows=[];
+          for(let day=1;day<=days;day++){
+            const stamp=String(day).padStart(2,'0')+'-'+String(mon).padStart(2,'0')+'-'+year;
+            const api=await fetch('https://api.aladhan.com/v1/timings/'+stamp+'?latitude='+geo[0].lat+'&longitude='+geo[0].lon+'&method=1').then(r=>r.json());
+            if(api.code!==200) throw new Error('نماز کے اوقات دستیاب نہیں ہوئے۔');
+            const t=api.data.timings, h=api.data.date.hijri;
+            rows.push({day,weekday:api.data.date.gregorian.weekday.en,hijri:h.day+' '+h.month.en,suhoor:t.Fajr,iftar:t.Maghrib});
+          }
+          out.innerHTML='<div class="ramadan-print-area" style="border:2px solid #1671a8;border-radius:12px;padding:12px;margin-top:12px;background:#f2f9ff"><h2 style="text-align:center;color:#092d59">🌙 رمضان المبارک — '+city+'</h2><p style="text-align:center">سحری ختم: فجر | افطار: مغرب</p><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:center;font-size:.8rem"><thead><tr><th>دن</th><th>تاریخ</th><th>سحری</th><th>افطار</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r.day+'</td><td>'+r.hijri+'<br>'+r.weekday+'</td><td>'+r.suhoor+'</td><td>'+r.iftar+'</td></tr>').join('')+'</tbody></table></div></div>';
+          status.textContent='ماہانہ رمضان کارڈ تیار ہے۔';
+          document.getElementById('ramadanPrintBtn').style.display='block';
+        } catch(e) { status.textContent=e.message||'اوقات حاصل نہیں ہو سکے؛ انٹرنیٹ چیک کریں۔'; }
+      });
+      document.getElementById('ramadanPrintBtn')?.addEventListener('click',()=>window.print());
       // Bottom navigation handlers: morning/evening share the content pane,
       // while personal entries and settings remain independently accessible.
       document.getElementById('navPrayerTimes').addEventListener('click', () => switchView('qaza'));
