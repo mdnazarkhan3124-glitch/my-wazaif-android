@@ -1584,6 +1584,7 @@
           <h2 style="margin:0;font-size:1.08rem;color:var(--emerald-900);">⏰ نماز کے اذان الارم</h2>
           <p style="margin:0;color:var(--text-muted);font-size:.82rem;line-height:1.7;">ہر نماز کا الارم الگ سے آن یا بند کریں، وقت مقرر کریں، پھر نیچے بٹن دباکر محفوظ کریں۔</p>
           <div id="namazAlarmRows" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><button type="button" id="chooseNamazAlarmToneBtn" class="btn-secondary">اپنی پسند کی ٹون منتخب کریں</button><span id="namazAlarmToneName" style="font-size:.82rem;color:var(--text-muted);">فون کی ڈیفالٹ ٹون</span></div>
           <button type="button" id="saveNamazAlarmsBtn" class="btn-primary" style="width:100%;justify-content:center;">الارم سیٹ کریں اور محفوظ کریں</button>
           <div id="namazAlarmStatus" role="status" style="font-size:.8rem;color:var(--text-muted);"></div>
         </div>
@@ -4380,6 +4381,22 @@
         }).join('');
         document.getElementById('namazAlarmStatus').textContent = 'ہر نماز کا وقت اور آن/آف الگ سے منتخب کریں۔';
       }
+      function nativeAlarmSoundPlugin() { return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AlarmSound; }
+      function getNamazAlarmChannelId() { return state.settings.namazAlarmSoundUri ? 'namaz-tone-' + String(state.settings.namazAlarmSoundUri).split('').reduce((a,c)=>((a*31+c.charCodeAt(0))>>>0),7).toString(16) : 'namaz-alarms-v2'; }
+      document.getElementById('chooseNamazAlarmToneBtn').addEventListener('click', async () => {
+        const native = nativeAlarmSoundPlugin();
+        if (!native || !native.pickRingtone) { showToast('فون کی ٹون منتخب کرنے کے لیے نئی APK انسٹال کریں۔'); return; }
+        try {
+          const result = await native.pickRingtone({currentUri:state.settings.namazAlarmSoundUri || ''});
+          state.settings.namazAlarmSoundUri = result && result.uri ? result.uri : '';
+          state.settings.namazAlarmSoundTitle = result && result.title ? result.title : 'فون کی ڈیفالٹ ٹون';
+          saveState();
+          document.getElementById('namazAlarmToneName').textContent = state.settings.namazAlarmSoundTitle;
+          showToast('الارم کی ٹون منتخب ہوگئی۔ اب الارم دوبارہ محفوظ کریں۔');
+        } catch(error) { console.error('Ringtone selection failed:',error); showToast('فون کی ٹون منتخب نہیں ہوسکی۔'); }
+      });
+      document.getElementById('namazAlarmToneName').textContent = state.settings.namazAlarmSoundTitle || 'فون کی ڈیفالٹ ٹون';
+
       async function syncNamazAlarmNotifications(askPermissions) {
         const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
         if (!plugin) {
@@ -4403,15 +4420,13 @@
               return {ok:false, message:'درست وقت پر الارم کے لیے Alarms & reminders کی اجازت آن کریں، پھر دوبارہ محفوظ کریں۔'};
             }
           }
-          await plugin.createChannel({
-            id:'namaz-alarms-v2',
-            name:'نماز کے الارم',
-            description:'پانچوں نمازوں کے روزانہ الارم',
-            importance:5,
-            visibility:1,
-            vibration:true,
-            sound:'default'
-          });
+          const alarmChannelId = getNamazAlarmChannelId();
+          const soundBridge = nativeAlarmSoundPlugin();
+          if (state.settings.namazAlarmSoundUri && soundBridge && soundBridge.ensureChannel) {
+            await soundBridge.ensureChannel({id:alarmChannelId,name:'نماز کے الارم',soundUri:state.settings.namazAlarmSoundUri});
+          } else {
+            await plugin.createChannel({id:alarmChannelId,name:'نماز کے الارم',description:'پانچوں نمازوں کے روزانہ الارم',importance:5,visibility:1,vibration:true});
+          }
           await plugin.registerActionTypes({
             types:[{
               id:'NAMAZ_ALARM_ACTIONS',
@@ -4462,7 +4477,7 @@
               title:'نماز کا وقت — '+p.label,
               body:'نماز کا وقت ہوگیا ہے۔ اللہ تعالیٰ کی یاد اور نماز کا اہتمام کریں۔',
               schedule:{on:{hour:parts[0],minute:parts[1]},allowWhileIdle:true},
-              channelId:'namaz-alarms',
+              channelId:alarmChannelId,
               actionTypeId:'NAMAZ_ALARM_ACTIONS',
               ongoing:false,
               autoCancel:true
