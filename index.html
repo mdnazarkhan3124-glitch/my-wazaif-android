@@ -1246,6 +1246,22 @@
     .form-card,.wazifa-card,.section-block,.modal-sheet{background:rgba(23,49,38,.94);color:#F3F5EE;border-color:rgba(183,203,185,.3)}.card-arabic{background:rgba(7,28,19,.82);color:#F7F2E4;border-color:rgba(199,173,99,.28)}.btn-outline-sm,.search-input,.select-sm,.form-control{background:rgba(28,58,44,.85);color:#F5F4E9;border-color:rgba(194,212,194,.35)}.btn-primary{background:linear-gradient(135deg,#174B35,#09271B);color:#F7E7B2;border-color:#D4B15B}.bottom-nav{background:rgba(7,25,17,.94);border-top:1px solid rgba(204,177,102,.45);backdrop-filter:blur(16px)}.nav-item{color:#D7E0D5}.nav-item.active{background:#DCC16F;color:#102317}
     @media(max-width:390px){.home-current-main{grid-template-columns:48px 1fr 1.4fr}.home-mosque{font-size:2.2rem}.home-current-times{font-size:.7rem}.home-current-times b{font-size:.82rem}.home-tile{grid-template-columns:34px 1fr;min-height:76px}.tile-icon{font-size:1.5rem}.tile-urdu{font-size:.86rem}.home-bottom-action{min-height:88px}}
 
+  
+    /* Immersive full-screen Quran reading mode */
+    body.quran-reading { overflow:hidden !important; }
+    body.quran-reading .app-header, body.quran-reading .bottom-nav, body.quran-reading .side-menu-overlay { display:none !important; }
+    body.quran-reading .main-content { padding:0 !important; margin:0 !important; gap:0 !important; }
+    #view-quran.quran-fullscreen { position:fixed !important; inset:0 !important; z-index:9999 !important; display:flex !important; flex-direction:column !important; gap:0 !important; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom) !important; margin:0 !important; background:var(--emerald-950) !important; overflow-y:auto !important; }
+    #view-quran.quran-fullscreen > .form-card { width:100% !important; max-width:none !important; min-height:100% !important; margin:0 !important; padding:0 !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; background:var(--emerald-950) !important; }
+    #view-quran.quran-fullscreen h2, #view-quran.quran-fullscreen > .form-card > p:not(#quranStatus), #view-quran.quran-fullscreen > .form-card > div:not(#quranControls):not(#quranCanvasWrap) { display:none !important; }
+    #view-quran.quran-fullscreen #quranStatus { display:none !important; }
+    #view-quran.quran-fullscreen #quranControls { position:sticky; top:0; z-index:2; margin:0 !important; padding:8px 5px !important; background:rgba(5,32,24,.96); border-bottom:1px solid rgba(223,188,91,.35); gap:5px !important; }
+    #view-quran.quran-fullscreen #quranControls button { min-height:38px; padding:6px 9px; font-size:.76rem; }
+    #view-quran.quran-fullscreen #quranPageLabel { color:#fff; }
+    #view-quran.quran-fullscreen #quranCanvasWrap { display:block !important; width:100% !important; max-height:none !important; height:auto !important; overflow:auto !important; padding:0 !important; margin:0 !important; border:0 !important; border-radius:0 !important; background:#fff !important; }
+    #view-quran.quran-fullscreen #quranCanvas { display:block; width:100% !important; max-width:none !important; height:auto !important; margin:0 auto !important; box-shadow:none !important; }
+    #view-quran.quran-fullscreen #quranDeleteBtn { display:none !important; }
+
   </style>
 </head>
 <body>
@@ -1342,7 +1358,7 @@
       </div>
 
       <!-- OFFLINE QURAN READER -->
-      <section id="view-quran" class="view-pane">
+      <section id="view-quran" class="view-pane quran-fullscreen">
         <div class="form-card" style="padding:16px;">
           <h2 style="margin:0 0 8px;color:var(--emerald-900);text-align:center;">📖 قرآن مجید — 15 سطری</h2>
           <p style="margin:0 0 12px;text-align:center;color:var(--text-muted);">مکمل 15 سطری قرآن ایپ کے اندر شامل ہے؛ پہلی بار کھلنے کے بعد ہمیشہ آف لائن پڑھیں۔</p>
