@@ -1274,7 +1274,8 @@
     .app-watermark-title{font-size:clamp(2.8rem,12vw,5.2rem);font-weight:900;white-space:nowrap;color:#E8CD83}
     .app-watermark-owner{font-size:clamp(1rem,4vw,1.45rem);font-weight:800;white-space:nowrap;color:#E8CD83}
     .app-shell{position:relative;z-index:1;isolation:isolate}
-  </style>
+    #view-calendar h2, #view-calendar h3 { color:#E7C96F !important; }
+</style>
 </head>
 <body>
   <div class="app-watermark" aria-hidden="true">
@@ -3737,6 +3738,21 @@
         const card = event.target && event.target.closest ? event.target.closest('[data-open-calendar]') : null;
         if (card && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); openCalendarFromDate(); }
       });
+      // Stable Urdu Hijri formatter: numeric date parts only; avoids WebView localized month/era bugs.
+      const hijriNames=['محرم','صفر','ربیع الاول','ربیع الثانی','جمادی الاولیٰ','جمادی الآخرہ','رجب','شعبان','رمضان','شوال','ذوالقعدہ','ذوالحجہ'];
+      function formatUrduHijriDate(inputDate){
+        const d=new Date(inputDate.getFullYear(),inputDate.getMonth(),inputDate.getDate()+(Number(state.settings.hijriDateOffset)||0),12);
+        for(const locale of ['en-u-ca-islamic-umalqura-nu-latn','en-u-ca-islamic-nu-latn']){
+          try{const v={};new Intl.DateTimeFormat(locale,{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(d).forEach(p=>{if(['day','month','year'].includes(p.type))v[p.type]=Number(p.value);});
+            if(v.day>=1&&v.day<=30&&v.month>=1&&v.month<=12&&v.year>0)return v.day+' '+hijriNames[v.month-1]+' '+v.year+'ھ';
+          }catch(_){}
+        }
+        const jd=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000+2440587.5),l=jd-1948440+10632,n=Math.floor((l-1)/10631),ll=l-10631*n+354;
+        const j=Math.floor((10985-ll)/5316)*Math.floor(50*ll/17719)+Math.floor(ll/5670)*Math.floor(43*ll/15238);
+        const ll2=ll-Math.floor((30-j)/15)*Math.floor(17719*j/50)-Math.floor(j/16)*Math.floor(15238*j/43)+29;
+        const month=Math.floor(24*ll2/709),day=ll2-Math.floor(709*month/24),year=30*n+j-30;
+        return day+' '+hijriNames[Math.max(0,Math.min(11,month-1))]+' '+year+'ھ';
+      }
       const calDate = document.getElementById('appCalendarDate');
       const calResult = document.getElementById('appCalendarResult');
       if (calDate) {
@@ -3749,8 +3765,7 @@
           const weekday = new Intl.DateTimeFormat('ur-PK',{weekday:'long'}).format(d);
           const greg = new Intl.DateTimeFormat('ur-PK',{dateStyle:'full'}).format(d);
           let hijri=''; 
-          for (const locale of ['ur-PK-u-ca-islamic-umalqura','ur-PK-u-ca-islamic']) { try { hijri=new Intl.DateTimeFormat(locale,{dateStyle:'full'}).format(new Date(d.getTime()+(Number(state.settings.hijriDateOffset)||0)*86400000)); if(hijri)break; } catch(e) {} }
-          if(!hijri) hijri=greg;
+          hijri=formatUrduHijriDate(d);
           calResult.textContent = weekday + ' — ' + greg + ' — ' + hijri;
         };
         calDate.addEventListener('change',showCalendarDate); showCalendarDate();
@@ -3760,24 +3775,11 @@
         const grid=document.getElementById('monthCalendarGrid'), title=document.getElementById('monthCalendarTitle'), eventsBox=document.getElementById('monthCalendarEvents');
         if(!grid||!title||!eventsBox)return;
         let cursor=new Date(); cursor.setDate(1); let mode='gregorian';
-        const hijriNames=['محرم','صفر','ربیع الاول','ربیع الثانی','جمادی الاولٰی','جمادی الآخرہ','رجب','شعبان','رمضان','شوال','ذوالقعدہ','ذوالحجہ'];
         const weekNames=['اتوار','پیر','منگل','بدھ','جمعرات','جمعہ','ہفتہ'];
         const localISO=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
         const offsetDays=()=>Number(state.settings.hijriDateOffset)||0;
         const shifted=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+offsetDays(),12);
-        const formatHijri=d=>{
-          const date=shifted(d);
-          for(const locale of ['ur-PK-u-ca-islamic-umalqura','ur-PK-u-ca-islamic']){
-            try { const f=new Intl.DateTimeFormat(locale,{day:'numeric',month:'long',year:'numeric'}); const parts=f.formatToParts(date); if(parts.some(p=>p.type==='day')&&parts.some(p=>p.type==='month')&&parts.some(p=>p.type==='year')) return f.format(date); } catch(e) {}
-          }
-          const g=new Date(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate()));
-          const jd=Math.floor((g.getTime()/86400000)+2440587.5);
-          const l=jd-1948440+10632, n=Math.floor((l-1)/10631), ll=l-10631*n+354;
-          const j=(Math.floor((10985-ll)/5316))*(Math.floor((50*ll)/17719))+(Math.floor(ll/5670))*(Math.floor((43*ll)/15238));
-          const ll2=ll-(Math.floor((30-j)/15))*(Math.floor((17719*j)/50))-(Math.floor(j/16))*(Math.floor((15238*j)/43))+29;
-          const month=Math.floor((24*ll2)/709), day=ll2-Math.floor((709*month)/24), year=30*n+j-30;
-          return day+' '+hijriNames[Math.max(0,Math.min(11,month-1))]+' '+year+'ھ';
-        };
+        const formatHijri=d=>formatUrduHijriDate(d);
         const hijriParts=d=>{
           const date=shifted(d);
           for(const locale of ['en-u-ca-islamic-umalqura','en-u-ca-islamic']){
@@ -3829,6 +3831,17 @@
       const ramadanCityInput = document.getElementById('ramadanCity');
       const ramadanCityBox = document.getElementById('ramadanCitySuggestions');
       const ramadanLocationNote = document.getElementById('ramadanSelectedLocation');
+      async function searchIndiaPlaces(rawQuery){
+        const q=String(rawQuery||'').trim();if(q.length<2)return [];
+        const normalize=fs=>(fs||[]).filter(f=>f&&f.geometry&&f.geometry.coordinates&&f.properties).map(f=>({type:'Feature',geometry:f.geometry,properties:f.properties||{}}));
+        const photon=async term=>{const r=await fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(term)+'&lang=en&limit=10&lat=20.5937&lon=78.9629',{headers:{'Accept':'application/json'}});if(!r.ok)throw Error('Photon');return normalize((await r.json()).features);};
+        const nominatim=async term=>{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&countrycodes=in&q='+encodeURIComponent(term),{headers:{'Accept':'application/json'}});if(!r.ok)throw Error('Nominatim');return (await r.json()).map(x=>({type:'Feature',geometry:{type:'Point',coordinates:[Number(x.lon),Number(x.lat)]},properties:{name:x.name||x.display_name,city:x.address&&(x.address.city||x.address.town||x.address.village),town:x.address&&x.address.town,village:x.address&&x.address.village,state:x.address&&x.address.state,country:'India',county:x.address&&x.address.county,postcode:x.address&&x.address.postcode}}));};
+        let terms=[];
+        if(/^\\d{6}$/.test(q)){const r=await fetch('https://api.postalpincode.in/pincode/'+q,{headers:{'Accept':'application/json'}});if(!r.ok)throw Error('PIN');const data=await r.json(),offices=(data[0]&&data[0].PostOffice)||[];terms=[...new Set(offices.slice(0,8).map(o=>[o.Name,o.District,o.State].filter(Boolean).join(', ')))];if(!terms.length)return [];}
+        else terms=[q];
+        let results=[];for(const term of terms){try{results=results.concat(await photon(term));}catch(_){}if(results.length<4){try{results=results.concat(await nominatim(term));}catch(_){}}}
+        const seen=new Set();return results.filter(f=>{const xy=f.geometry.coordinates,k=xy[0]+','+xy[1];if(seen.has(k))return false;seen.add(k);return true;}).slice(0,12);
+      }
       function photonPlaceLabel(properties) {
         const p=properties||{}, parts=[];
         const locality=p.name||p.city||p.town||p.village||p.suburb||p.county;
@@ -3862,23 +3875,17 @@
         }
       }
       async function searchRamadanCity(query) {
-        const q=String(query||'').trim();
-        if(q.length<2){ramadanCityBox.style.display='none';return;}
+        const q=String(query||'').trim();if(q.length<2){ramadanCityBox.style.display='none';return;}
         ramadanCityBox.style.display='block';ramadanCityBox.innerHTML='<div style="padding:10px">شہر / گاؤں تلاش ہو رہا ہے…</div>';
-        try {
-          const url='https://photon.komoot.io/api/?q='+encodeURIComponent(q+', India')+'&lang=en&limit=10&lat=20.5937&lon=78.9629';
-          const response=await fetch(url,{headers:{'Accept':'application/json'}});
-          if(!response.ok) throw new Error('search failed');
-          const data=await response.json();
-          ramadanCityResults=(data.features||[]).filter(f=>f.geometry&&f.geometry.coordinates&&f.properties);
-          if(!ramadanCityResults.length){ramadanCityBox.innerHTML='<div style="padding:10px">مقام نہیں ملا۔ شہر کے ساتھ ضلع یا ریاست بھی لکھیں۔</div>';return;}
+        try{ramadanCityResults=await searchIndiaPlaces(q);
+          if(!ramadanCityResults.length){ramadanCityBox.innerHTML='<div style="padding:10px">مقام یا پِن کوڈ نہیں ملا۔</div>';return;}
           ramadanCityBox.innerHTML=ramadanCityResults.map((p,i)=>'<button type="button" data-ramadan-city-index="'+i+'" style="display:block;width:100%;padding:11px;text-align:right;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);font:inherit">📍 '+escapeHtml(photonPlaceLabel(p.properties))+'</button>').join('');
-        } catch(e) { ramadanCityBox.innerHTML='<div style="padding:10px">تلاش نہیں ہو سکی؛ انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔</div>'; }
+        }catch(e){ramadanCityBox.innerHTML='<div style="padding:10px">تلاش نہیں ہو سکی؛ انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔</div>';}
       }
       ramadanCityInput.addEventListener('input',e=>{
         ramadanSelectedCoords=null;ramadanSelectedLabel='';
         ramadanLocationNote.textContent='فہرست میں سے شہر یا گاؤں منتخب کریں؛ منتخب مقام کے درست اوقات استعمال ہوں گے۔';
-        clearTimeout(ramadanCityTimer);ramadanCityTimer=setTimeout(()=>searchRamadanCity(e.target.value),550);
+        clearTimeout(ramadanCityTimer);ramadanCityTimer=setTimeout(()=>searchRamadanCity(e.target.value),250);
       });
       ramadanCityBox.addEventListener('click',e=>{
         const b=e.target.closest('[data-ramadan-city-index]');if(!b)return;
@@ -4071,7 +4078,7 @@
         const apiHijri = state.qaza && state.qaza.lastTimings && state.qaza.lastTimings.dateInfo && state.qaza.lastTimings.dateInfo.hijri;
         const hijriMonths = { 'Muharram':'محرم','Safar':'صفر','Rabi al-Awwal':'ربیع الاول','Rabi al-Thani':'ربیع الثانی','Jumada al-Ula':'جمادی الاولی','Jumada al-Akhirah':'جمادی الآخرہ','Rajab':'رجب','Shaʻban':'شعبان','Ramadan':'رمضان','Shawwal':'شوال','Dhu al-Qadah':'ذوالقعدہ','Dhu al-Hijjah':'ذوالحجہ' };
         const hijriDate = new Date(dateNow.getTime() + (Number(state.settings.hijriDateOffset)||0)*86400000);
-        const hijri = new Intl.DateTimeFormat('ur-PK-u-ca-islamic',{day:'numeric',month:'long',year:'numeric'}).format(hijriDate);
+        const hijri = formatUrduHijriDate(dateNow);
         const set = (id,value) => { const el=document.getElementById(id); if(el) el.textContent=value; };
         set('homeGregorianDate',greg); set('homeWeekday',weekday); set('homeHijriDate',hijri);
         const locationLabel=document.getElementById('homeSelectedLocation');
@@ -4098,7 +4105,7 @@
           : new Date().toLocaleDateString('en-IN', { day:'numeric', month:'long', year:'numeric' });
         const islamicDate = hijri && hijri.date
           ? hijri.date + (hijri.month && hijri.month.ar ? ' ' + hijri.month.ar : '') + (hijri.year ? ' ' + hijri.year + 'ھ' : '')
-          : new Intl.DateTimeFormat('ur-PK-u-ca-islamic', { day:'numeric', month:'long', year:'numeric' }).format(new Date());
+          : formatUrduHijriDate(new Date());
         host.textContent = 'انگریزی تاریخ: ' + englishDate + '  |  اسلامی تاریخ: ' + islamicDate;
       }
       async function getCoordsFromPhone() {
@@ -4165,12 +4172,8 @@
         const box=document.getElementById('prayerCitySuggestions');if(!box)return;
         if(query.length<2){box.style.display='none';box.innerHTML='';return;}
         box.style.display='block';box.innerHTML='<div style="padding:10px">شہر / گاؤں تلاش ہو رہا ہے…</div>';
-        try{
-          const url='https://photon.komoot.io/api/?q='+encodeURIComponent(query+', India')+'&lang=en&limit=10&lat=20.5937&lon=78.9629';
-          const response=await fetch(url,{headers:{'Accept':'application/json'}});if(!response.ok)throw Error('search');
-          const data=await response.json();
-          citySuggestResults=(data.features||[]).filter(f=>f.geometry&&f.geometry.coordinates&&f.properties);
-          if(!citySuggestResults.length){box.innerHTML='<div style="padding:10px">کوئی نتیجہ نہیں ملا؛ گاؤں کے ساتھ ضلع یا ریاست بھی لکھیں۔</div>';return;}
+        try{citySuggestResults=await searchIndiaPlaces(query);
+          if(!citySuggestResults.length){box.innerHTML='<div style="padding:10px">کوئی شہر، گاؤں یا پِن کوڈ نہیں ملا۔</div>';return;}
           box.innerHTML=citySuggestResults.map((p,i)=>'<button type="button" data-city-index="'+i+'" style="display:block;width:100%;padding:11px;text-align:right;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);font:inherit">📍 '+escapeHtml(photonPlaceLabel(p.properties))+'</button>').join('');
         }catch(e){box.innerHTML='<div style="padding:10px">تجاویز نہیں آ سکیں؛ انٹرنیٹ چیک کریں۔</div>';}
       }
@@ -4193,7 +4196,7 @@
         finally{button.disabled=false;button.textContent='شہر تلاش کریں';}
       }
       async function searchPrayerCity(){const input=document.getElementById('prayerCitySearch');await showPrayerCitySuggestions((input.value||'').trim());}
-      document.getElementById('prayerCitySearch').addEventListener('input',e=>{clearTimeout(citySuggestTimer);citySuggestTimer=setTimeout(()=>showPrayerCitySuggestions(e.target.value.trim()),500);});
+      document.getElementById('prayerCitySearch').addEventListener('input',e=>{clearTimeout(citySuggestTimer);citySuggestTimer=setTimeout(()=>showPrayerCitySuggestions(e.target.value.trim()),250);});
       document.getElementById('prayerCitySuggestions').addEventListener('click',e=>{const b=e.target.closest('[data-city-index]');if(b){const p=citySuggestResults[Number(b.dataset.cityIndex)];if(p)selectPrayerCity(p);}});
       document.getElementById('qazaDailyDate').addEventListener('change', renderQaza);
       document.getElementById('qazaUnifiedList').addEventListener('change', e => {
@@ -4679,99 +4682,17 @@
       });
 
       async function syncNamazAlarmNotifications(askPermissions) {
-        const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
-        if (!plugin) {
-          return {ok:false, message:'اس APK میں Android الارم سروس دستیاب نہیں۔'};
-        }
-        try {
-          let permission = await plugin.checkPermissions();
-          if (permission.display !== 'granted' && askPermissions) {
-            permission = await plugin.requestPermissions();
-          }
-          if (permission.display !== 'granted') {
-            return {ok:false, message:'الارم کے لیے فون کی Notifications اجازت دینا ضروری ہے۔'};
-          }
-          if (askPermissions && plugin.checkExactNotificationSetting) {
-            let exact = await plugin.checkExactNotificationSetting();
-            if (exact.exact_alarm !== 'granted' && plugin.changeExactNotificationSetting) {
-              await plugin.changeExactNotificationSetting();
-              exact = await plugin.checkExactNotificationSetting();
-            }
-            if (exact.exact_alarm !== 'granted') {
-              return {ok:false, message:'درست وقت پر الارم کے لیے Alarms & reminders کی اجازت آن کریں، پھر دوبارہ محفوظ کریں۔'};
-            }
-          }
-          const alarmChannelId = getNamazAlarmChannelId();
-          const soundBridge = nativeAlarmSoundPlugin();
-          if (soundBridge && soundBridge.ensureChannel) {
-            await soundBridge.ensureChannel({id:alarmChannelId,name:'نماز کے الارم',soundUri:state.settings.namazAlarmSoundUri || ''});
-          } else {
-            await plugin.createChannel({id:alarmChannelId,name:'نماز کے الارم',description:'پانچوں نمازوں کے روزانہ الارم',importance:5,visibility:1,vibration:true});
-          }
-          await plugin.registerActionTypes({
-            types:[{
-              id:'NAMAZ_ALARM_ACTIONS',
-              actions:[
-                {id:'SNOOZE_5',title:'5 منٹ بعد دوبارہ'},
-                {id:'STOP_ALARM',title:'بند کریں',destructive:true}
-              ]
-            }]
-          });
-          if (!window.__namazAlarmActionListenerAdded) {
-            await plugin.addListener('localNotificationActionPerformed', async (event) => {
-              const actionId = event && event.actionId;
-              const notification = event && event.notification;
-              const originalId = Number(notification && notification.id);
-              if (!Number.isFinite(originalId)) return;
-              try {
-                await plugin.removeDeliveredNotifications({notifications:[{id:originalId}]});
-                if (actionId === 'SNOOZE_5') {
-                  const snoozeId = 8100 + (originalId - 7100);
-                  await plugin.cancel({notifications:[{id:snoozeId}]});
-                  await plugin.schedule({notifications:[{
-                    id:snoozeId,
-                    title:(notification.title || 'نماز کا وقت')+' — دوبارہ یاد دہانی',
-                    body:'5 منٹ پہلے آپ نے یاد دہانی ملتوی کی تھی۔',
-                    schedule:{at:new Date(Date.now()+5*60*1000),allowWhileIdle:true},
-                    channelId:'namaz-alarms-v2',
-                    actionTypeId:'NAMAZ_ALARM_ACTIONS',
-                    autoCancel:true
-                  }]});
-                } else if (actionId === 'STOP_ALARM') {
-                  const snoozeId = 8100 + (originalId - 7100);
-                  await plugin.cancel({notifications:[{id:snoozeId}]});
-                }
-              } catch (e) {
-                console.error('Namaz alarm action failed:',e);
-              }
-            });
-            window.__namazAlarmActionListenerAdded = true;
-          }
-
-          const ids = NAMAZ_ALARMS.map((p, i) => 7101 + i);
-          await plugin.cancel({notifications:ids.map(id => ({id}))});
-          const alarms = state.settings.namazAlarms || {};
-          const notifications = NAMAZ_ALARMS.filter(p => alarms[p.id] && alarms[p.id].enabled).map(p => {
-            const parts = String(alarms[p.id].time || p.time).split(':').map(Number);
-            return {
-              id:7101 + NAMAZ_ALARMS.findIndex(x => x.id === p.id),
-              title:'نماز کا وقت — '+p.label,
-              body:'نماز کا وقت ہوگیا ہے۔ اللہ تعالیٰ کی یاد اور نماز کا اہتمام کریں۔',
-              schedule:{on:{hour:parts[0],minute:parts[1]},allowWhileIdle:true},
-              channelId:alarmChannelId,
-              actionTypeId:'NAMAZ_ALARM_ACTIONS',
-              ongoing:false,
-              autoCancel:true
-            };
-          });
-          if (notifications.length) {
-            await plugin.schedule({notifications});
-          }
-          return {ok:true, count:notifications.length};
-        } catch (error) {
-          console.error('Namaz alarm scheduling failed:', error);
-          return {ok:false, message:'الارم محفوظ نہیں ہوسکا: '+(error && error.message ? error.message : 'نامعلوم خرابی')};
-        }
+        const native=nativeAlarmSoundPlugin(),plugin=nativeLocalNotifications();
+        if(!native||!native.scheduleAlarm||!native.cancelAlarm)return {ok:false,message:'اس APK میں Native Alarm سروس دستیاب نہیں؛ تازہ APK انسٹال کریں۔'};
+        try{
+          if(plugin){let permission=await plugin.checkPermissions();if(permission.display!=='granted'&&askPermissions)permission=await plugin.requestPermissions();if(permission.display!=='granted')return {ok:false,message:'الارم کے لیے Notifications اجازت دیں۔'};
+            if(askPermissions&&plugin.checkExactNotificationSetting){let exact=await plugin.checkExactNotificationSetting();if(exact.exact_alarm!=='granted'&&plugin.changeExactNotificationSetting){await plugin.changeExactNotificationSetting();exact=await plugin.checkExactNotificationSetting();}if(exact.exact_alarm!=='granted')return {ok:false,message:'Alarms & reminders کی اجازت آن کریں۔'};}}
+          const alarms=state.settings.namazAlarms||{};let count=0;
+          for(let i=0;i<NAMAZ_ALARMS.length;i++){const p=NAMAZ_ALARMS[i],id=7101+i,a=alarms[p.id]||{};await native.cancelAlarm({id});if(!a.enabled)continue;
+            const parts=String(a.time||p.time).split(':').map(Number);if(!Number.isInteger(parts[0])||!Number.isInteger(parts[1])||parts[0]<0||parts[0]>23||parts[1]<0||parts[1]>59)continue;
+            await native.scheduleAlarm({id,hour:parts[0],minute:parts[1],label:p.label,soundUri:state.settings.namazAlarmSoundUri||''});count++;}
+          return {ok:true,count};
+        }catch(error){console.error('Native namaz alarm scheduling failed:',error);return {ok:false,message:'Native الارم محفوظ نہیں ہوسکا: '+(error&&error.message?error.message:'نامعلوم خرابی')};}
       }
       document.getElementById('saveNamazAlarmsBtn').addEventListener('click', async () => {
         const alarms = {};
