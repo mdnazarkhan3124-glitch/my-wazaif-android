@@ -4588,9 +4588,9 @@
       function getNamazAlarmChannelId() { return state.settings.namazAlarmSoundUri ? 'namaz-tone-' + String(state.settings.namazAlarmSoundUri).split('').reduce((a,c)=>((a*31+c.charCodeAt(0))>>>0),7).toString(16) : 'namaz-alarm-default-v3'; }
       document.getElementById('chooseNamazAlarmToneBtn').addEventListener('click', async () => {
         const native = nativeAlarmSoundPlugin();
-        if (!native || !native.pickRingtone) { showToast('فون کی ٹون منتخب کرنے کے لیے نئی APK انسٹال کریں۔'); return; }
+        if (!native || !native.pickAudioFile) { showToast('فون کی ٹون منتخب کرنے کے لیے نئی APK انسٹال کریں۔'); return; }
         try {
-          const result = await native.pickRingtone({currentUri:state.settings.namazAlarmSoundUri || ''});
+          const result = await native.pickAudioFile();
           state.settings.namazAlarmSoundUri = result && result.uri ? result.uri : '';
           state.settings.namazAlarmSoundTitle = result && result.title ? result.title : 'فون کی ڈیفالٹ ٹون';
           saveState();
