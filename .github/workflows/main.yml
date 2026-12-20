@@ -26,6 +26,17 @@ jobs:
           distribution: temurin
           java-version: 17
 
+
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
       - name: Install dependencies
         run: npm install
 
@@ -57,6 +68,40 @@ jobs:
 
       - name: Add Android platform
         run: npx cap add android
+
+
+      - name: Configure Google Maven Central mirror for Gradle
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/mirror.gradle <<'GRADLE'
+          allprojects {
+              buildscript {
+                  repositories {
+                      maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
+                      google()
+                      mavenCentral()
+                  }
+              }
+              repositories {
+                  maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
+                  google()
+                  mavenCentral()
+              }
+          }
+
+          settingsEvaluated { settings ->
+              settings.pluginManagement.repositories {
+                  maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
+                  google()
+                  mavenCentral()
+              }
+              settings.dependencyResolutionManagement.repositories {
+                  maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
+                  google()
+                  mavenCentral()
+              }
+          }
+          GRADLE
 
       - name: Add native Android ringtone picker and custom alarm channel
         run: |
