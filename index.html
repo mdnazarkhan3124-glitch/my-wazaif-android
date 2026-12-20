@@ -242,7 +242,7 @@
     .header-prayer-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;color:#fff;font-weight:700;font-size:.9rem}
     .header-prayer-actions{display:flex;align-items:center;gap:7px}
     .header-prayer-btn{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:8px;padding:5px 9px;font:600 .72rem var(--font-ui)}
-    .header-prayer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+    .header-prayer-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
     .header-prayer-time{background:rgba(255,255,255,.11);border-radius:9px;padding:7px 5px;text-align:center;min-width:0}
     .header-prayer-time span{display:block;color:#E8EDE9;font-size:.7rem}
     .header-prayer-time strong{display:block;color:#FFE08A;font:700 .95rem var(--font-latin);direction:ltr}
@@ -1823,7 +1823,7 @@
     <!-- Four fixed navigation actions -->
     <nav class="bottom-nav" aria-label="اہم حصے">
       <button class="nav-item" type="button" data-view="prayer-times" id="navSearchCity"><span style="font-size:1.35rem">📍</span><span>شہر تلاش</span><small>Search City</small></button>
-      <button class="nav-item" type="button" data-view="qaza" id="navPrayerTimes" data-view="prayer-times"><span style="font-size:1.35rem">🕌</span><span>اوقات نماز</span><small>Prayer Times</small></button>
+      <button class="nav-item" type="button" data-view="prayer-times" id="navPrayerTimes"><span style="font-size:1.35rem">🕌</span><span>اوقات نماز</span><small>Prayer Times</small></button>
       <button class="nav-item" type="button" data-view="alarm" id="navNamazAlarm"><span style="font-size:1.35rem">⏰</span><span>الارم</span><small>Namaz Alarm</small></button>
       <button class="nav-item" type="button" data-view="settings" id="navSettings"><span style="font-size:1.35rem">⚙️</span><span>ترتیبات</span><small>Settings</small></button>
     </nav>  </div>
@@ -3921,14 +3921,14 @@
       // while personal entries and settings remain independently accessible.
       document.getElementById('navPrayerTimes').addEventListener('click', () => switchView('prayer-times'));
       document.getElementById('navSearchCity').addEventListener('click', () => { switchView('prayer-times'); setTimeout(()=>document.getElementById('prayerCitySearch')?.focus(),120); });
-      document.getElementById('navNamazAlarm').addEventListener('click', () => switchView('alarm'));
+      document.getElementById('navNamazAlarm').addEventListener('click', () => { switchView('alarm'); renderNamazAlarms(); });
       document.getElementById('navSettings').addEventListener('click', () => switchView('settings'));
 
 
       // Location-aware prayer timetable and persistent qaza tracker.
       const QAZA_PRAYERS = [
         {id:'fajr',name:'فجر'},{id:'dhuhr',name:'ظہر'},{id:'asr',name:'عصر'},
-        {id:'maghrib',name:'مغرب'},{id:'isha',name:'عشاء'},{id:'witr',name:'وتر'}
+        {id:'maghrib',name:'مغرب'},{id:'isha',name:'عشاء'}
       ];
       function renderQaza() {
         state.qaza = state.qaza || {counts:{},dailyRecords:{}};
