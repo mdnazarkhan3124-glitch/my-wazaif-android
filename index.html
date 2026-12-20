@@ -4011,6 +4011,9 @@
     .home-title-ur, .home-current-name strong, .section-title, h2, h3, strong, b {
       font-weight:800!important;
     }
+
+    /* Prayer times page heading contrast */
+    #view-prayer-times h2, #view-prayer-times h3 { color:#E7C96F !important; }
 </style><h2 style="text-align:center;color:#8c2925!important;margin:4px 0 8px">🌙 رمضان المبارک</h2><h3 style="text-align:center;margin:4px 0 8px">'+safeCity+'</h3><p style="text-align:center;font-weight:700;margin:4px 0 12px">'+monthName+' — ماہانہ سحری و افطار اوقات</p><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:.82rem"><thead><tr><th>تاریخ</th><th>روزہ نمبر</th><th>دن</th><th>سحری</th><th>افطار</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+String(r.day).padStart(2,'0')+'-'+String(mon).padStart(2,'0')+'-'+year+'</td><td>'+r.roza+'</td><td>'+r.weekday+'</td><td>'+r.suhoor+'</td><td>'+r.iftar+'</td></tr>').join('')+'</tbody></table></div><p style="text-align:center;font-size:.72rem;margin:10px 0 0">سحری کا وقت فجر کے آغاز پر ختم ہوتا ہے اور افطار مغرب کے وقت ہے۔ مقامی مسجد کے اعلان سے اوقات کی تصدیق کرلیں۔</p></div>';
           status.textContent='رمضان کا ماہانہ کارڈ تیار ہے۔';printBtn.style.display='block';
         } catch(e) { status.textContent=e.message||'اوقات حاصل نہیں ہو سکے؛ انٹرنیٹ چیک کریں۔'; }
@@ -4062,7 +4065,7 @@
       }
       function adjustedPrayerTime(key, value) {
         const raw = String(value || '').split(' ')[0];
-        const match = raw.match(/^(\\d{1,2}):(\\d{2})$/);
+        const match = raw.match(/^(\d{1,2}):(\d{2})$/);
         if (!match) return raw || '--:--';
         const offset = Number(state.settings.prayerTimeOffsets && state.settings.prayerTimeOffsets[key]) || 0;
         const total = (Number(match[1]) * 60 + Number(match[2]) + offset + 1440) % 1440;
@@ -4149,8 +4152,8 @@
         if(!strip) return;
         if(!saved || !saved.timings){strip.innerHTML='<div class="home-prayer-empty">نمازوں کے اوقات حاصل کرنے کے لیے نیچے اوقاتِ نماز کھولیں۔</div>';return;}
         const rows=[['Fajr','فجر','Fajr'],['Dhuhr','ظہر','Zuhr'],['Asr','عصر','Asr'],['Maghrib','مغرب','Maghrib'],['Isha','عشاء','Isha']];
-        const mins=key=>{const m=String(saved.timings[key]||'').match(/(\d{1,2}):(\d{2})/);return m?Number(m[1])*60+Number(m[2]):null;};
-        const fmt=key=>{const m=String(saved.timings[key]||'').match(/(\d{1,2}):(\d{2})/);if(!m)return'--:--';let h=Number(m[1]),ap=h>=12?'PM':'AM';h=h%12||12;return String(h).padStart(2,'0')+':'+m[2]+' '+ap;};
+        const mins=key=>{const m=String(adjustedPrayerTime(key,saved.timings[key])||'').match(/(\d{1,2}):(\d{2})/);return m?Number(m[1])*60+Number(m[2]):null;};
+        const fmt=key=>{const m=String(adjustedPrayerTime(key,saved.timings[key])||'').match(/(\d{1,2}):(\d{2})/);if(!m)return'--:--';let h=Number(m[1]),ap=h>=12?'PM':'AM';h=h%12||12;return String(h).padStart(2,'0')+':'+m[2]+' '+ap;};
         const now=dateNow.getHours()*60+dateNow.getMinutes();
         let active=-1; rows.forEach((r,i)=>{const start=mins(r[0]),end=i===4?(mins('Fajr')===null?null:mins('Fajr')+1440):mins(rows[i+1][0]);if(start!==null&&end!==null&&now>=start&&(now<end||(i===4&&now<end)))active=i;});
         strip.innerHTML=rows.map((r,i)=>'<div class="home-prayer-cell '+(i===active?'active':'')+'"><span>'+r[1]+'</span><b>'+fmt(r[0])+'</b></div>').join('');
@@ -4179,11 +4182,11 @@
             permission = await nativeGeo.requestPermissions();
           }
           if (permission.location !== 'granted' && permission.coarseLocation !== 'granted') throw new Error('LOCATION_PERMISSION_DENIED');
-          const position = await nativeGeo.getCurrentPosition({ enableHighAccuracy:true, timeout:30000, maximumAge:0 });
+          const position = await nativeGeo.getCurrentPosition({ enableHighAccuracy:true, timeout:7000, maximumAge:0 });
           return position.coords;
         }
         if (!navigator.geolocation) throw new Error('GEOLOCATION_UNAVAILABLE');
-        const position = await new Promise((resolve,reject) => navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:30000,maximumAge:0}));
+        const position = await new Promise((resolve,reject) => navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:7000,maximumAge:0}));
         return position.coords;
       }
       async function loadPrayerTimesForCoords(coords, locationLabel) {
@@ -4221,10 +4224,18 @@
           console.error('Prayer location update failed:',err);
           let message='لوکیشن یا نماز کے اوقات حاصل نہیں ہو سکے۔ Location اور انٹرنیٹ آن کرکے دوبارہ کوشش کریں۔';
           if(err.message==='LOCATION_PERMISSION_DENIED'||err.code===1) message='My Wazaif کو فون Settings میں Location کی اجازت دیں، پھر دوبارہ کوشش کریں۔';
-          else if(err.message==='GEOLOCATION_UNAVAILABLE'||err.code===2) message='فون کی لوکیشن دستیاب نہیں۔ GPS/Location آن کرکے دوبارہ کوشش کریں۔';
+          else if(err.message==='GEOLOCATION_UNAVAILABLE'||err.code===2) message='فون کی Location بند یا دستیاب نہیں۔ موبائل کی Location آن کریں، پھر دوبارہ کوشش کریں۔';
           else if(err.code===3) message='لوکیشن حاصل کرنے میں وقت لگ گیا۔ دوبارہ کوشش کریں۔';
           else if(err.message==='PRAYER_API_FAILED'||err.message==='INVALID_PRAYER_DATA') message='لوکیشن مل گئی، مگر نمازوں کے سرور سے جواب نہیں ملا۔ انٹرنیٹ چیک کریں۔';
           setStatus(message);
+          if(err.message==='LOCATION_PERMISSION_DENIED'||err.code===1||err.message==='GEOLOCATION_UNAVAILABLE'||err.code===2){
+            const openSettings=window.confirm(message+'\n\nکیا آپ Location Settings کھولنے کی کوشش کرنا چاہتے ہیں؟');
+            if(openSettings){
+              const nativeGeo=window.AppGeolocation||(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Geolocation);
+              if(nativeGeo&&typeof nativeGeo.openLocationSettings==='function'){try{await nativeGeo.openLocationSettings();}catch(settingsError){console.warn('Location settings could not be opened',settingsError);}}
+              else window.alert('موبائل کی Settings کھولیں، Location آن کریں اور My Wazaif کو Location کی اجازت دیں۔');
+            }
+          }
         } finally {
           refreshButtons.forEach(button=>{button.disabled=false;button.textContent=button.id==='headerPrayerRefresh'?'⟳ اپڈیٹ':'میری لوکیشن اپڈیٹ کریں';});
         }
