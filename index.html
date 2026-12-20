@@ -1460,10 +1460,10 @@
 
       <!-- HOME DASHBOARD: dark forest green translucent theme -->
       <section id="view-home" class="view-pane active">
-        <div class="home-date-card" role="button" tabindex="0" data-open-calendar="1" aria-label="کیلنڈر کھولیں">
-          <div><small>آج کی تاریخ</small><strong id="homeGregorianDate">—</strong><span id="homeWeekday">—</span></div>
+        <div class="home-date-card" aria-label="کیلنڈر">
+          <button type="button" class="home-date-action" data-open-calendar="gregorian" aria-label="انگریزی کیلنڈر کھولیں"><small>آج کی تاریخ</small><strong id="homeGregorianDate">—</strong><span id="homeWeekday">—</span></button>
           <div class="home-date-divider"></div>
-          <div><small>ہجری تاریخ</small><strong id="homeHijriDate">—</strong></div>
+          <button type="button" class="home-date-action" data-open-calendar="hijri" aria-label="اسلامی کیلنڈر کھولیں"><small>ہجری تاریخ</small><strong id="homeHijriDate">—</strong></button>
         </div>
         <div class="home-current-prayer">
           <div class="home-current-title">موجودہ نماز <span>Current Prayer</span></div>
@@ -1512,8 +1512,16 @@
             <h3 style="font-size:.95rem;color:var(--emerald-900);margin:14px 0 6px;">اہم دن اور تقریبات</h3>
             <div id="monthCalendarEvents" style="display:flex;flex-direction:column;gap:7px;"></div>
             <p style="font-size:.72rem;color:var(--text-muted);margin:10px 0 0;">اسلامی تاریخ مقامی قمری کیلنڈر کے حساب سے ہے؛ چاند نظر آنے اور مقامی رویتِ ہلال کے سبب ایک دن کا فرق ہو سکتا ہے۔ انگریزی تعطیلات میں یہاں بھارت کی اہم قومی تاریخیں درج ہیں۔</p>
+            <div class="calendar-hijri-adjust">
+              <h3>🌙 ہجری تاریخ کی درستگی</h3>
+              <p>اپنے علاقے کی رؤیتِ ہلال کے مطابق اسلامی تاریخ ایک دن آگے یا پیچھے کریں۔</p>
+              <div class="calendar-hijri-adjust-row">
+                <button type="button" id="hijriDateMinus" class="btn-outline-sm">− ایک دن</button>
+                <strong id="hijriDateOffsetLabel">کوئی تبدیلی نہیں</strong>
+                <button type="button" id="hijriDatePlus" class="btn-outline-sm">+ ایک دن</button>
+              </div>
+            </div>
           </div>
-          <button type="button" class="btn-outline-sm" data-home-view="qaza">نمازوں کے اوقات کھولیں</button>
         </div>
       </section>
       <section id="view-ramadan" class="view-pane">
@@ -1824,15 +1832,7 @@
             <p style="font-size:.76rem;color:var(--text-muted);margin:0 0 10px;">اپنی مقامی مسجد یا مستند جنتری کے مطابق ہر نماز کا وقت الگ الگ آگے یا پیچھے کریں۔ تبدیلی محفوظ رہے گی۔</p>
             <div id="prayerTimeAdjustments" style="display:grid;gap:8px;"></div>
             <button type="button" id="resetPrayerAdjustments" class="btn-outline-sm" style="width:100%;justify-content:center;margin-top:10px;">تمام تبدیلیاں صفر کریں</button>
-            <div style="border-top:1px solid var(--border);margin-top:14px;padding-top:12px;">
-              <h3 style="margin:0 0 6px;color:var(--emerald-900);font-size:.95rem;">🌙 ہجری تاریخ کی درستگی</h3>
-              <p style="font-size:.76rem;color:var(--text-muted);margin:0 0 9px;">اپنے علاقے کی رؤیتِ ہلال کے مطابق اسلامی تاریخ ایک دن آگے یا پیچھے کریں۔</p>
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                <button type="button" id="hijriDateMinus" class="btn-outline-sm">− ایک دن</button>
-                <strong id="hijriDateOffsetLabel" style="text-align:center;">کوئی تبدیلی نہیں</strong>
-                <button type="button" id="hijriDatePlus" class="btn-outline-sm">+ ایک دن</button>
-              </div>
-            </div>
+            
           </div>
         </div>
 
@@ -3776,14 +3776,9 @@
         if (btn.dataset.focusCity === '1') setTimeout(() => document.getElementById('prayerCitySearch')?.focus(), 150);
         if (btn.dataset.focusQuranGoal === '1') setTimeout(() => document.getElementById('quranGoalPanel')?.scrollIntoView({behavior:'smooth',block:'start'}), 180);
       }));
-      const openCalendarFromDate = () => switchView('calendar');
       document.addEventListener('click', event => {
-        const card = event.target && event.target.closest ? event.target.closest('[data-open-calendar]') : null;
-        if (card) openCalendarFromDate();
-      });
-      document.addEventListener('keydown', event => {
-        const card = event.target && event.target.closest ? event.target.closest('[data-open-calendar]') : null;
-        if (card && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); openCalendarFromDate(); }
+        const dateButton=event.target&&event.target.closest?event.target.closest('[data-open-calendar]'):null;
+        if(dateButton){window.setMonthCalendarMode?.(dateButton.dataset.openCalendar);switchView('calendar');}
       });
       // Stable Urdu Hijri formatter: numeric date parts only; avoids WebView localized month/era bugs.
       const hijriNames=['محرم','صفر','ربیع الاول','ربیع الثانی','جمادی الاولیٰ','جمادی الآخرہ','رجب','شعبان','رمضان','شوال','ذوالقعدہ','ذوالحجہ'];
@@ -3837,7 +3832,7 @@
         };
         const fixedEvents={'1-1':'نیا سال','1-26':'یومِ جمہوریہ (بھارت)','8-15':'یومِ آزادی (بھارت)','10-2':'گاندھی جینتی (بھارت)','12-25':'کرسمس'};
         const islamicEvents={'1-1':'اسلامی نیا سال (یکم محرم)','1-9':'تاسوعاء','1-10':'یومِ عاشوراء','3-12':'ربیع الاول (تاریخِ ولادت کے طور پر معروف؛ مختلف آراء موجود ہیں)','7-27':'شبِ معراج کے طور پر معروف','8-15':'شبِ براءت کے طور پر معروف','9-1':'رمضان المبارک کا آغاز','9-17':'غزوۂ بدر کی یاد','9-27':'ستائیسویں شبِ رمضان','10-1':'عید الفطر','12-9':'یومِ عرفہ','12-10':'عید الاضحیٰ'};
-        const dayEvents=d=>{const h=hijriParts(d),out=[];const he=islamicEvents[h.month+'-'+h.day];if(he)out.push('🌙 '+he);if([13,14,15].includes(h.day))out.push('ایامِ بیض (13، 14، 15 قمری)');const ge=fixedEvents[(d.getMonth()+1)+'-'+d.getDate()];if(ge)out.push('📌 '+ge);return out;};
+        const dayEvents=d=>{const h=hijriParts(d),out=[];if(mode==='hijri'){const he=islamicEvents[h.month+'-'+h.day];if(he)out.push('🌙 '+he);if([13,14,15].includes(h.day))out.push('ایامِ بیض (13، 14، 15 قمری)');}else{const ge=fixedEvents[(d.getMonth()+1)+'-'+d.getDate()];if(ge)out.push('📌 '+ge);}return out;};
         function updateSelected(d){
           if(!d||!calResult)return;
           if(calDate)calDate.value=localISO(d);
@@ -3853,16 +3848,16 @@
           for(let n=1;n<=last.getDate();n++){
             const d=new Date(y,m,n,12),h=hijriParts(d),cell=document.createElement('button');cell.type='button';
             const isToday=localISO(d)===localISO(new Date());
-            cell.style.cssText='min-width:0;min-height:54px;padding:4px 1px;border:1px solid '+(isToday?'#B58A22':'#B8CFC2')+';border-radius:8px;background:'+(isToday?'#FFF1C7':'#F5FAF7')+';color:#173F32;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px';
-            const main=document.createElement('strong');main.textContent=mode==='gregorian'?String(n):String(h.day);main.style.cssText='font-weight:800;font-size:.95rem;color:#173F32';
-            const sub=document.createElement('small');sub.textContent=mode==='gregorian'?String(h.day):String(n);sub.style.cssText='font-size:.66rem;color:#476B5D';
-            cell.append(main,sub);cell.title=new Intl.DateTimeFormat('ur-PK',{dateStyle:'full'}).format(d)+' — '+formatHijri(d);
+            cell.style.cssText='min-width:0;min-height:66px;padding:5px 2px;border:1px solid rgba(231,201,111,.35);border-radius:8px;background:rgba(29,67,50,.85);color:#FFFFFF;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px';
+            const main=document.createElement('strong');main.textContent=mode==='gregorian'?String(n):String(h.day);main.style.cssText='font-weight:800;font-size:1.08rem;color:#E7C96F';
+            cell.append(main);
+            const dayLabels=dayEvents(d);if(dayLabels.length){const sub=document.createElement('small');sub.textContent=dayLabels.join('، ');sub.style.cssText='font-size:.56rem;line-height:1.25;color:#FFFFFF;text-align:center';cell.append(sub);}cell.title=new Intl.DateTimeFormat('ur-PK',{dateStyle:'full'}).format(d)+' — '+formatHijri(d);
             cell.addEventListener('click',()=>updateSelected(d));
             if(dayEvents(d).length)cell.style.boxShadow='inset 0 -3px 0 #C49A36';
             grid.appendChild(cell);
           }
           const found=[];for(let n=1;n<=last.getDate();n++){const d=new Date(y,m,n,12);dayEvents(d).forEach(v=>found.push({date:d,text:v}));}
-          eventsBox.innerHTML=found.length?found.map(x=>'<div style="padding:8px 10px;border:1px solid #B8CFC2;border-radius:9px;background:#F5FAF7;color:#173F32;font-size:.82rem;"><strong>'+new Intl.DateTimeFormat('ur-PK',{day:'numeric',month:'long'}).format(x.date)+'</strong> — '+escapeHtml(x.text)+'</div>').join(''):'<div class="empty-box">اس مہینے کے لیے درج اہم مواقع نہیں ملے۔</div>';
+          eventsBox.innerHTML=found.length?found.map(x=>'<div class="calendar-event-card"><strong>'+new Intl.DateTimeFormat('ur-PK',{day:'numeric',month:'long'}).format(x.date)+'</strong> — '+escapeHtml(x.text)+'</div>').join(''):'<div class="calendar-event-card">اس مہینے کے لیے درج اہم مواقع نہیں ملے۔</div>';
           document.getElementById('showGregorianMonth').className=mode==='gregorian'?'btn-primary':'btn-outline-sm';
           document.getElementById('showHijriMonth').className=mode==='hijri'?'btn-primary':'btn-outline-sm';
         }
@@ -3870,6 +3865,7 @@
         document.getElementById('monthCalendarNext').addEventListener('click',()=>{cursor.setMonth(cursor.getMonth()+1);render();});
         document.getElementById('showGregorianMonth').addEventListener('click',()=>{mode='gregorian';render();});
         document.getElementById('showHijriMonth').addEventListener('click',()=>{mode='hijri';render();});
+        window.setMonthCalendarMode=(nextMode)=>{mode=nextMode==='hijri'?'hijri':'gregorian';render();};
         calDate?.addEventListener('change',()=>{if(!calDate.value)return;const d=new Date(calDate.value+'T12:00:00');cursor=new Date(d.getFullYear(),d.getMonth(),1);render();updateSelected(d);});
         updateSelected(new Date());render();
       })();
@@ -3987,7 +3983,35 @@
           }
           const safeCity=city.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
           const monthName=new Intl.DateTimeFormat('ur-PK',{month:'long',year:'numeric'}).format(new Date(year,mon-1,1));
-          out.innerHTML='<div class="ramadan-print-area" style="direction:rtl;color:#17352c!important;background:#fff!important;border:2px solid #1671a8;border-radius:14px;padding:12px;margin-top:12px"><style>.ramadan-print-area,.ramadan-print-area *{color:#17352c!important;opacity:1!important;text-shadow:none!important}.ramadan-print-area table{background:#fff!important}.ramadan-print-area th{background:#b93b32!important;color:#fff!important;font-weight:800!important}.ramadan-print-area td{background:#f4edcf!important;color:#27352d!important}.ramadan-print-area th,.ramadan-print-area td{border:1px solid #9a9276!important;padding:9px 3px!important;text-align:center!important}.ramadan-print-area tbody tr:nth-child(7n) td{background:#f2d9b4!important}@media print{.ramadan-print-area{break-inside:avoid}}</style><h2 style="text-align:center;color:#8c2925!important;margin:4px 0 8px">🌙 رمضان المبارک</h2><h3 style="text-align:center;margin:4px 0 8px">'+safeCity+'</h3><p style="text-align:center;font-weight:700;margin:4px 0 12px">'+monthName+' — ماہانہ سحری و افطار اوقات</p><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:.82rem"><thead><tr><th>تاریخ</th><th>روزہ نمبر</th><th>دن</th><th>سحری</th><th>افطار</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+String(r.day).padStart(2,'0')+'-'+String(mon).padStart(2,'0')+'-'+year+'</td><td>'+r.roza+'</td><td>'+r.weekday+'</td><td>'+r.suhoor+'</td><td>'+r.iftar+'</td></tr>').join('')+'</tbody></table></div><p style="text-align:center;font-size:.72rem;margin:10px 0 0">سحری کا وقت فجر کے آغاز پر ختم ہوتا ہے اور افطار مغرب کے وقت ہے۔ مقامی مسجد کے اعلان سے اوقات کی تصدیق کرلیں۔</p></div>';
+          out.innerHTML='<div class="ramadan-print-area" style="direction:rtl;color:#17352c!important;background:#fff!important;border:2px solid #1671a8;border-radius:14px;padding:12px;margin-top:12px"><style>.ramadan-print-area,.ramadan-print-area *{color:#17352c!important;opacity:1!important;text-shadow:none!important}.ramadan-print-area table{background:#fff!important}.ramadan-print-area th{background:#b93b32!important;color:#fff!important;font-weight:800!important}.ramadan-print-area td{background:#f4edcf!important;color:#27352d!important}.ramadan-print-area th,.ramadan-print-area td{border:1px solid #9a9276!important;padding:9px 3px!important;text-align:center!important}.ramadan-print-area tbody tr:nth-child(7n) td{background:#f2d9b4!important}@media print{.ramadan-print-area{break-inside:avoid}}
+    /* Calendar: dark forest green and gold theme */
+    .home-date-card{cursor:default}
+    .home-date-action{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px;border:0;background:transparent;color:#F8F6EA;font:inherit;cursor:pointer}
+    .home-date-action small{color:#E8C96F;font-weight:700}
+    .home-date-action strong{font:800 .98rem Arial,sans-serif;color:#fff}
+    .home-date-action span{font-size:.78rem;color:#D5DFD5}
+    .home-date-action:active{opacity:.75}
+    #monthCalendarGrid button{background:rgba(29,67,50,.85)!important;border:1px solid rgba(231,201,111,.35)!important;color:#fff!important}
+    #monthCalendarGrid button strong{color:#E7C96F!important;font-weight:800!important}
+    #monthCalendarGrid button small{color:#fff!important}
+    #monthCalendarEvents .calendar-event-card{padding:8px 10px;border:1px solid rgba(231,201,111,.35);border-radius:9px;background:rgba(29,67,50,.85);color:#fff;font-size:.82rem}
+    #monthCalendarEvents .calendar-event-card strong{color:#E7C96F}
+    .calendar-hijri-adjust{margin-top:14px;padding:12px;border:1px solid rgba(231,201,111,.35);border-radius:12px;background:rgba(29,67,50,.85);color:#fff}
+    .calendar-hijri-adjust h3{margin:0 0 6px;color:#E7C96F;font-size:.95rem}
+    .calendar-hijri-adjust p{font-size:.76rem;color:#fff;margin:0 0 9px}
+    .calendar-hijri-adjust-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .calendar-hijri-adjust-row strong{color:#E7C96F;text-align:center}
+    body, button, input, select, textarea,
+    .card-title, .card-translation, .card-ref, .section-title,
+    .tile-urdu, .tile-english, .home-date-card, .home-prayer-cell,
+    .home-current-times, .nav-item, .setting-row, .form-label,
+    #monthCalendarGrid button, #monthCalendarEvents div, #qazaUnifiedList {
+      font-weight:700!important;
+    }
+    .home-title-ur, .home-current-name strong, .section-title, h2, h3, strong, b {
+      font-weight:800!important;
+    }
+</style><h2 style="text-align:center;color:#8c2925!important;margin:4px 0 8px">🌙 رمضان المبارک</h2><h3 style="text-align:center;margin:4px 0 8px">'+safeCity+'</h3><p style="text-align:center;font-weight:700;margin:4px 0 12px">'+monthName+' — ماہانہ سحری و افطار اوقات</p><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:.82rem"><thead><tr><th>تاریخ</th><th>روزہ نمبر</th><th>دن</th><th>سحری</th><th>افطار</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+String(r.day).padStart(2,'0')+'-'+String(mon).padStart(2,'0')+'-'+year+'</td><td>'+r.roza+'</td><td>'+r.weekday+'</td><td>'+r.suhoor+'</td><td>'+r.iftar+'</td></tr>').join('')+'</tbody></table></div><p style="text-align:center;font-size:.72rem;margin:10px 0 0">سحری کا وقت فجر کے آغاز پر ختم ہوتا ہے اور افطار مغرب کے وقت ہے۔ مقامی مسجد کے اعلان سے اوقات کی تصدیق کرلیں۔</p></div>';
           status.textContent='رمضان کا ماہانہ کارڈ تیار ہے۔';printBtn.style.display='block';
         } catch(e) { status.textContent=e.message||'اوقات حاصل نہیں ہو سکے؛ انٹرنیٹ چیک کریں۔'; }
       });
@@ -4069,9 +4093,14 @@
         const label=document.getElementById('hijriDateOffsetLabel');
         if(label){const n=Number(state.settings.hijriDateOffset)||0;label.textContent=n===0?'کوئی تبدیلی نہیں':(n>0?'+':'')+n+' دن';}
       }
-      document.getElementById('hijriDateMinus')?.addEventListener('click',()=>{state.settings.hijriDateOffset=Math.max(-2,(Number(state.settings.hijriDateOffset)||0)-1);saveState();renderHijriDateAdjustment();renderHomePrayerSummary();});
-      document.getElementById('hijriDatePlus')?.addEventListener('click',()=>{state.settings.hijriDateOffset=Math.min(2,(Number(state.settings.hijriDateOffset)||0)+1);saveState();renderHijriDateAdjustment();renderHomePrayerSummary();});
-      renderPrayerTimeAdjustments();renderHijriDateAdjustment();
+      function applyHijriDateOffset(delta){
+        state.settings.hijriDateOffset=Math.max(-2,Math.min(2,(Number(state.settings.hijriDateOffset)||0)+delta));
+        saveState();renderHijriDateAdjustment();renderHomePrayerSummary();
+        if(typeof window.setMonthCalendarMode==='function')window.setMonthCalendarMode(document.getElementById('showHijriMonth')?.classList.contains('btn-primary')?'hijri':'gregorian');
+      }
+      document.getElementById('hijriDateMinus')?.addEventListener('click',()=>applyHijriDateOffset(-1));
+      document.getElementById('hijriDatePlus')?.addEventListener('click',()=>applyHijriDateOffset(1));
+      renderPrayerTimeAdjustments();
 
       function renderPrayerTimes() {
         const host = document.getElementById('qazaPrayerTimes');
