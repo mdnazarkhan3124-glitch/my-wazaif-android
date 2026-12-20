@@ -98,7 +98,7 @@ jobs:
                     Context c=getContext();AlarmManager am=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);
                     if(Build.VERSION.SDK_INT>=31&&!am.canScheduleExactAlarms()){call.reject("Alarms & reminders permission is required");return;}
                     String label=call.getString("label","نماز"),sound=call.getString("soundUri","");
-                    c.getSharedPreferences(NamazAlarmService.PREFS,Context.MODE_PRIVATE).edit().putString("label_"+id,label).putString("sound_"+id,sound).apply();
+                    c.getSharedPreferences(NamazAlarmService.PREFS,Context.MODE_PRIVATE).edit().putString("label_"+id,label).putString("sound_"+id,sound).putString("time_"+id,String.format(java.util.Locale.US,"%02d:%02d",hour,minute)).apply();
                     Calendar next=Calendar.getInstance();next.set(Calendar.HOUR_OF_DAY,hour);next.set(Calendar.MINUTE,minute);next.set(Calendar.SECOND,0);next.set(Calendar.MILLISECOND,0);if(next.getTimeInMillis()<=System.currentTimeMillis())next.add(Calendar.DAY_OF_YEAR,1);
                     Intent intent=new Intent(c,NamazAlarmReceiver.class).setAction(NamazAlarmReceiver.ACTION_ALARM).putExtra("alarmId",id);
                     PendingIntent pi=PendingIntent.getBroadcast(c,id,intent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
@@ -107,7 +107,7 @@ jobs:
                   }catch(Exception e){call.reject("Alarm scheduling failed: "+e.getMessage(),e);}
               }
               @PluginMethod public void cancelAlarm(PluginCall call) {
-                  try{int id=call.getInt("id",-1);if(id<0){call.reject("Invalid alarm id");return;}Context c=getContext();Intent i=new Intent(c,NamazAlarmReceiver.class).setAction(NamazAlarmReceiver.ACTION_ALARM);PendingIntent pi=PendingIntent.getBroadcast(c,id,i,PendingIntent.FLAG_NO_CREATE|PendingIntent.FLAG_IMMUTABLE);if(pi!=null){((AlarmManager)c.getSystemService(Context.ALARM_SERVICE)).cancel(pi);pi.cancel();}call.resolve();}catch(Exception e){call.reject("Alarm cancellation failed: "+e.getMessage(),e);}
+                  try{int id=call.getInt("id",-1);if(id<0){call.reject("Invalid alarm id");return;}Context c=getContext();Intent i=new Intent(c,NamazAlarmReceiver.class).setAction(NamazAlarmReceiver.ACTION_ALARM);PendingIntent pi=PendingIntent.getBroadcast(c,id,i,PendingIntent.FLAG_NO_CREATE|PendingIntent.FLAG_IMMUTABLE);if(pi!=null){((AlarmManager)c.getSystemService(Context.ALARM_SERVICE)).cancel(pi);pi.cancel();}Intent si=new Intent(c,NamazAlarmReceiver.class).setAction(NamazAlarmReceiver.ACTION_ALARM);PendingIntent snooze=PendingIntent.getBroadcast(c,id+50000,si,PendingIntent.FLAG_NO_CREATE|PendingIntent.FLAG_IMMUTABLE);if(snooze!=null){((AlarmManager)c.getSystemService(Context.ALARM_SERVICE)).cancel(snooze);snooze.cancel();}c.getSharedPreferences(NamazAlarmService.PREFS,Context.MODE_PRIVATE).edit().remove("time_"+id).remove("label_"+id).remove("sound_"+id).apply();call.resolve();}catch(Exception e){call.reject("Alarm cancellation failed: "+e.getMessage(),e);}
               }
           }
           JAVA
