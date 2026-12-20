@@ -3755,6 +3755,8 @@
         const hijriFmt=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'});
         const hijriNames=['محرم','صفر','ربیع الاول','ربیع الثانی','جمادی الاولٰی','جمادی الآخرہ','رجب','شعبان','رمضان','شوال','ذوالقعدہ','ذوالحجہ'];
         const weekNames=['اتوار','پیر','منگل','بدھ','جمعرات','جمعہ','ہفتہ'];
+        // Local date formatter must be in this closure's scope for render().
+        const localISO=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
         const fixedEvents={'1-1':'نیا سال','1-26':'یومِ جمہوریہ (بھارت)','8-15':'یومِ آزادی (بھارت)','10-2':'گاندھی جینتی (بھارت)','12-25':'کرسمس'};
         const islamicEvents={
           '1-1':'اسلامی نیا سال (یکم محرم)','1-9':'تاسوعاء','1-10':'یومِ عاشوراء',
