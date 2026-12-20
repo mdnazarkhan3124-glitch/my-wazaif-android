@@ -1,0 +1,44 @@
+name: Export My Wazaif Web Source
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Package complete web app source
+        run: |
+          mkdir -p export/my-wazaif-web-source/www
+          cp index.html location-bridge.js quran-reader.js package.json capacitor.config.json README.md export/my-wazaif-web-source/
+          cp www/index.html export/my-wazaif-web-source/www/index.html
+          cp .github/workflows/main.yml export/my-wazaif-web-source/build-workflow.yml
+          cat > export/my-wazaif-web-source/FILES-URDU.txt <<'EOF'
+          میرے وظائف — ویب ایپ سورس کوڈ
+
+          اہم فائلیں:
+          index.html — مکمل HTML، CSS اور مرکزی JavaScript اسی فائل میں موجود ہیں۔
+          location-bridge.js — مقام/Geolocation کا JavaScript پل۔
+          quran-reader.js — قرآن PDF ریڈر کا JavaScript۔
+          package.json — JavaScript dependencies اور scripts۔
+          capacitor.config.json — Capacitor Android app configuration۔
+          www/index.html — Android web assets کے لیے HTML copy۔
+          build-workflow.yml — Android APK بنانے کے GitHub Actions مراحل۔
+
+          نوٹ: PDF.js کی generated فائلیں اور قرآن PDF، APK build کے دوران www میں شامل ہوتی ہیں۔
+          node_modules اور generated Android build files اس source ZIP میں شامل نہیں۔
+          EOF
+          cd export
+          zip -r ../my-wazaif-web-source.zip my-wazaif-web-source
+
+      - name: Upload web source ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: My-Wazaif-Web-Source
+          path: my-wazaif-web-source.zip
+          if-no-files-found: error
