@@ -3935,7 +3935,6 @@
         state.qaza = state.qaza || {counts:{},dailyRecords:{}};
         state.qaza.counts = state.qaza.counts || {};
         state.qaza.dailyRecords = state.qaza.dailyRecords || {};
-        const counts = state.qaza.counts;
         const host = document.getElementById('qazaUnifiedList');
         const totalHost = document.getElementById('qazaTotalCount');
         const dateInput = document.getElementById('qazaDailyDate');
@@ -3948,18 +3947,22 @@
         const dateKey = dateInput ? dateInput.value : '';
         const date = dateKey ? new Date(dateKey+'T12:00:00') : null;
         if (weekday) weekday.textContent = date ? 'دن: ' + new Intl.DateTimeFormat('ur-PK',{weekday:'long'}).format(date) : '';
-        const record = (state.qaza.dailyRecords || {})[dateKey] || {};
-        host.innerHTML = '';
+        const record = state.qaza.dailyRecords[dateKey] || {};
+        const prayers = [
+          {id:'fajr',name:'فجر'},{id:'dhuhr',name:'ظہر'},{id:'asr',name:'عصر'},
+          {id:'maghrib',name:'مغرب'},{id:'isha',name:'عشاء'}
+        ];
         let total = 0;
-        QAZA_PRAYERS.forEach(p => {
-          const n = Math.max(0, Number(counts[p.id]) || 0);
+        const rows = prayers.map(p => {
+          const n = Math.max(0, Number(state.qaza.counts[p.id]) || 0);
           total += n;
           const checked = !!record[p.id];
-          const row = document.createElement('div');
-          row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 10px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text-main);';
-          row.innerHTML = '<div style="display:flex;align-items:center;gap:8px;min-width:0;"><input type="checkbox" data-qaza-daily="'+p.id+'" '+(checked?'checked':'')+' style="width:20px;height:20px;flex-shrink:0;"><div><strong style="display:block;">'+p.name+'</strong><small style="color:var(--text-muted);">'+(checked?'منتخب تاریخ کو قضا ہوئی':'اس تاریخ کو قضا نہیں ہوئی')+'</small></div></div><div style="display:flex;align-items:center;gap:7px;flex-shrink:0;"><button type="button" data-qaza-change="-1" data-qaza-id="'+p.id+'" class="btn-outline-sm" aria-label="'+p.name+' کی قضا ایک کم کریں">−</button><strong style="min-width:25px;text-align:center;font-family:var(--font-latin);">'+n+'</strong><button type="button" data-qaza-change="1" data-qaza-id="'+p.id+'" class="btn-outline-sm" aria-label="'+p.name+' کی قضا ایک بڑھائیں">＋</button></div>';
-          host.appendChild(row);
-        });
+          return '<div style="display:flex !important;visibility:visible !important;align-items:center;justify-content:space-between;gap:8px;padding:12px 10px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text-main);min-height:54px;">' +
+            '<div style="display:flex;align-items:center;gap:9px;min-width:0;"><input type="checkbox" data-qaza-daily="'+p.id+'" '+(checked?'checked':'')+' style="width:20px;height:20px;flex-shrink:0;"><strong style="display:block;">'+p.name+'</strong></div>' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;"><button type="button" data-qaza-change="-1" data-qaza-id="'+p.id+'" class="btn-outline-sm">−</button><strong style="min-width:25px;text-align:center;">'+n+'</strong><button type="button" data-qaza-change="1" data-qaza-id="'+p.id+'" class="btn-outline-sm">＋</button></div></div>';
+        }).join('');
+        host.style.cssText = 'display:flex !important;visibility:visible !important;flex-direction:column;gap:9px;width:100%;min-height:280px;';
+        host.innerHTML = rows;
         if (totalHost) totalHost.textContent = 'کل باقی قضا نمازیں: ' + total;
       }
       function adjustedPrayerTime(key, value) {
