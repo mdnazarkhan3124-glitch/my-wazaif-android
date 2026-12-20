@@ -1631,7 +1631,7 @@
           <h2 style="margin:0;font-size:1.08rem;color:var(--emerald-900);">⏰ نماز کے اذان الارم</h2>
           <p style="margin:0;color:var(--text-muted);font-size:.82rem;line-height:1.7;">ہر نماز کا الارم الگ سے آن یا بند کریں، وقت مقرر کریں، پھر نیچے بٹن دباکر محفوظ کریں۔</p>
           <div id="namazAlarmRows" style="display:flex;flex-direction:column;gap:8px;"><div class="setting-row" style="border-bottom:1px solid var(--border,rgba(120,150,135,.25));padding:12px 0;"><div style="font-weight:800;color:var(--text-main);min-width:55px;">فجر</div><input aria-label="فجر کا الارم وقت" type="time" class="form-control" data-alarm-time="fajr" value="05:00" style="max-width:135px;background:var(--surface);color:var(--text-main);"><label class="switch"><input type="checkbox" data-alarm-enabled="fajr"><span class="slider"></span></label></div><div class="setting-row" style="border-bottom:1px solid var(--border,rgba(120,150,135,.25));padding:12px 0;"><div style="font-weight:800;color:var(--text-main);min-width:55px;">ظہر</div><input aria-label="ظہر کا الارم وقت" type="time" class="form-control" data-alarm-time="dhuhr" value="12:30" style="max-width:135px;background:var(--surface);color:var(--text-main);"><label class="switch"><input type="checkbox" data-alarm-enabled="dhuhr"><span class="slider"></span></label></div><div class="setting-row" style="border-bottom:1px solid var(--border,rgba(120,150,135,.25));padding:12px 0;"><div style="font-weight:800;color:var(--text-main);min-width:55px;">عصر</div><input aria-label="عصر کا الارم وقت" type="time" class="form-control" data-alarm-time="asr" value="16:00" style="max-width:135px;background:var(--surface);color:var(--text-main);"><label class="switch"><input type="checkbox" data-alarm-enabled="asr"><span class="slider"></span></label></div><div class="setting-row" style="border-bottom:1px solid var(--border,rgba(120,150,135,.25));padding:12px 0;"><div style="font-weight:800;color:var(--text-main);min-width:55px;">مغرب</div><input aria-label="مغرب کا الارم وقت" type="time" class="form-control" data-alarm-time="maghrib" value="18:00" style="max-width:135px;background:var(--surface);color:var(--text-main);"><label class="switch"><input type="checkbox" data-alarm-enabled="maghrib"><span class="slider"></span></label></div><div class="setting-row" style="border-bottom:1px solid var(--border,rgba(120,150,135,.25));padding:12px 0;"><div style="font-weight:800;color:var(--text-main);min-width:55px;">عشاء</div><input aria-label="عشاء کا الارم وقت" type="time" class="form-control" data-alarm-time="isha" value="20:00" style="max-width:135px;background:var(--surface);color:var(--text-main);"><label class="switch"><input type="checkbox" data-alarm-enabled="isha"><span class="slider"></span></label></div></div>
-          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><button type="button" id="chooseNamazAlarmToneBtn" class="btn-secondary">اپنی پسند کی ٹون منتخب کریں</button><span id="namazAlarmToneName" style="font-size:.82rem;color:var(--text-muted);">فون کی ڈیفالٹ ٹون</span></div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><button type="button" id="chooseNamazAlarmToneBtn" class="btn-secondary">اپنی پسند کی ٹون منتخب کریں</button><button type="button" id="resetNamazAlarmToneBtn" class="btn-outline-sm">ڈیفالٹ ٹون</button><span id="namazAlarmToneName" style="font-size:.82rem;color:var(--text-muted);">فون کی ڈیفالٹ ٹون</span></div>
           <button type="button" id="saveNamazAlarmsBtn" class="btn-primary" style="width:100%;justify-content:center;">الارم سیٹ کریں اور محفوظ کریں</button>
           <div id="namazAlarmStatus" role="status" style="font-size:.8rem;color:var(--text-muted);"></div>
         </div>
@@ -3963,6 +3963,17 @@
         }).join('');
         host.style.cssText = 'display:flex !important;visibility:visible !important;flex-direction:column;gap:9px;width:100%;min-height:280px;';
         host.innerHTML = rows;
+        // Bind controls directly after each render so Android WebView taps are not lost.
+        host.querySelectorAll('button[data-qaza-change]').forEach(button => {
+          button.addEventListener('click', () => {
+            const id = button.dataset.qazaId;
+            const delta = Number(button.dataset.qazaChange);
+            if (!QAZA_PRAYERS.some(prayer => prayer.id === id) || !Number.isFinite(delta)) return;
+            state.qaza.counts[id] = Math.max(0, (Number(state.qaza.counts[id]) || 0) + delta);
+            saveState();
+            renderQaza();
+          });
+        });
         if (totalHost) totalHost.textContent = 'کل باقی قضا نمازیں: ' + total;
       }
       function adjustedPrayerTime(key, value) {
@@ -4176,13 +4187,6 @@
         if (input.checked && !wasChecked) state.qaza.counts[id] = Math.max(0, Number(state.qaza.counts[id]) || 0) + 1;
         if (!input.checked && wasChecked) state.qaza.counts[id] = Math.max(0, (Number(state.qaza.counts[id]) || 0) - 1);
         record[id] = input.checked;
-        saveState(); renderQaza();
-      });
-      document.getElementById('qazaUnifiedList').addEventListener('click', e => {
-        const btn = e.target.closest('[data-qaza-change]');
-        if (!btn) return;
-        const id = btn.dataset.qazaId;
-        state.qaza.counts[id] = Math.max(0, (Number(state.qaza.counts[id]) || 0) + Number(btn.dataset.qazaChange));
         saveState(); renderQaza();
       });
       document.getElementById('qazaRefreshLocation').addEventListener('click', refreshPrayerTimes);
@@ -4585,20 +4589,37 @@
         document.getElementById('namazAlarmStatus').textContent = 'ہر نماز کا وقت اور آن/آف الگ سے منتخب کریں۔';
       }
       function nativeAlarmSoundPlugin() { return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AlarmSound; }
-      function getNamazAlarmChannelId() { return state.settings.namazAlarmSoundUri ? 'namaz-tone-' + String(state.settings.namazAlarmSoundUri).split('').reduce((a,c)=>((a*31+c.charCodeAt(0))>>>0),7).toString(16) : 'namaz-alarm-default-v3'; }
+      function getNamazAlarmChannelId() { return state.settings.namazAlarmSoundUri ? 'namaz-tone-v2-' + String(state.settings.namazAlarmSoundUri).split('').reduce((a,c)=>((a*31+c.charCodeAt(0))>>>0),7).toString(16) : 'namaz-alarm-default-v4'; }
       document.getElementById('chooseNamazAlarmToneBtn').addEventListener('click', async () => {
         const native = nativeAlarmSoundPlugin();
         if (!native || !native.pickAudioFile) { showToast('فون کی ٹون منتخب کرنے کے لیے نئی APK انسٹال کریں۔'); return; }
         try {
           const result = await native.pickAudioFile();
           state.settings.namazAlarmSoundUri = result && result.uri ? result.uri : '';
-          state.settings.namazAlarmSoundTitle = result && result.title ? result.title : 'فون کی ڈیفالٹ ٹون';
+          if (!result || !result.uri) throw new Error('Audio file URI missing');
+          state.settings.namazAlarmSoundTitle = result.title || 'منتخب کردہ آڈیو';
           saveState();
           document.getElementById('namazAlarmToneName').textContent = state.settings.namazAlarmSoundTitle;
-          showToast('الارم کی ٹون منتخب ہوگئی۔ اب الارم دوبارہ محفوظ کریں۔');
+          const activeAlarms = Object.values(state.settings.namazAlarms || {}).some(a => a && a.enabled);
+          if (activeAlarms) {
+            const syncResult = await syncNamazAlarmNotifications(false);
+            if (!syncResult.ok) showToast(syncResult.message || 'ٹون منتخب ہوگئی؛ الارم دوبارہ محفوظ کریں۔');
+            else showToast('ٹون منتخب ہوگئی اور الارم دوبارہ شیڈول ہوگئے۔');
+          } else {
+            showToast('ٹون منتخب ہوگئی۔ الارم آن کرکے محفوظ کریں۔');
+          }
         } catch(error) { console.error('Ringtone selection failed:',error); showToast('فون کی ٹون منتخب نہیں ہوسکی۔'); }
       });
       document.getElementById('namazAlarmToneName').textContent = state.settings.namazAlarmSoundTitle || 'فون کی ڈیفالٹ ٹون';
+      document.getElementById('resetNamazAlarmToneBtn').addEventListener('click', async () => {
+        state.settings.namazAlarmSoundUri = '';
+        state.settings.namazAlarmSoundTitle = 'فون کی ڈیفالٹ ٹون';
+        saveState();
+        document.getElementById('namazAlarmToneName').textContent = state.settings.namazAlarmSoundTitle;
+        const result = await syncNamazAlarmNotifications(false);
+        if (!result.ok && result.message) showToast(result.message);
+        else showToast('ڈیفالٹ الارم ٹون منتخب ہوگئی۔');
+      });
 
       async function syncNamazAlarmNotifications(askPermissions) {
         const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
