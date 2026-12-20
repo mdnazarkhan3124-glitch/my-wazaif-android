@@ -63,70 +63,51 @@ jobs:
           mkdir -p android/app/src/main/java/com/mywazaif/app
           cat > android/app/src/main/java/com/mywazaif/app/AlarmSoundPlugin.java <<'JAVA'
           package com.mywazaif.app;
-          import android.app.Activity;
-          import android.app.NotificationChannel;
-          import android.app.NotificationManager;
-          import android.content.Context;
-          import android.content.Intent;
+          import android.app.*;
+          import android.content.*;
           import android.database.Cursor;
-          import android.media.AudioAttributes;
-          import android.media.RingtoneManager;
+          import android.media.*;
           import android.net.Uri;
-          import android.os.Build;
+          import android.os.*;
           import android.provider.OpenableColumns;
           import androidx.activity.result.ActivityResult;
           import com.getcapacitor.*;
           import com.getcapacitor.annotation.*;
           @CapacitorPlugin(name = "AlarmSound")
           public class AlarmSoundPlugin extends Plugin {
-              @PluginMethod
-              public void pickAudioFile(PluginCall call) {
-                  Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                  intent.addCategory(Intent.CATEGORY_OPENABLE);
-                  intent.setType("audio/*");
-                  intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-                  startActivityForResult(call, intent, "handleAudioFilePicker");
+              @PluginMethod public void pickAudioFile(PluginCall call) {
+                  Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);intent.addCategory(Intent.CATEGORY_OPENABLE);intent.setType("audio/*");
+                  intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);startActivityForResult(call,intent,"handleAudioFilePicker");
               }
-              @ActivityCallback
-              private void handleAudioFilePicker(PluginCall call, ActivityResult result) {
-                  if (call == null) return;
-                  if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null || result.getData().getData() == null) {
-                      call.reject("آڈیو فائل منتخب نہیں کی گئی۔"); return;
-                  }
-                  Uri uri = result.getData().getData();
-                  try {
-                      int flags = result.getData().getFlags() & Intent.FLAG_GRANT_READ_URI_PERMISSION;
-                      getContext().getContentResolver().takePersistableUriPermission(uri, flags);
-                  } catch (Exception ignored) {}
-                  String title = "منتخب کردہ آڈیو";
-                  Cursor cursor = null;
-                  try {
-                      cursor = getContext().getContentResolver().query(uri, null, null, null, null);
-                      if (cursor != null && cursor.moveToFirst()) {
-                          int nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
-                          if (nameIndex >= 0) title = cursor.getString(nameIndex);
-                      }
-                  } catch (Exception ignored) {
-                  } finally {
-                      if (cursor != null) cursor.close();
-                  }
-                  JSObject ret = new JSObject();
-                  ret.put("uri", uri.toString());
-                  ret.put("title", title);
-                  call.resolve(ret);
+              @ActivityCallback private void handleAudioFilePicker(PluginCall call,ActivityResult result) {
+                  if(call==null)return;if(result.getResultCode()!=Activity.RESULT_OK||result.getData()==null||result.getData().getData()==null){call.reject("آڈیو فائل منتخب نہیں کی گئی۔");return;}
+                  Uri uri=result.getData().getData();try{getContext().getContentResolver().takePersistableUriPermission(uri,result.getData().getFlags()&Intent.FLAG_GRANT_READ_URI_PERMISSION);}catch(Exception ignored){}
+                  String title="منتخب کردہ آڈیو";try(Cursor c=getContext().getContentResolver().query(uri,null,null,null,null)){if(c!=null&&c.moveToFirst()){int ix=c.getColumnIndex(OpenableColumns.DISPLAY_NAME);if(ix>=0)title=c.getString(ix);}}catch(Exception ignored){}
+                  JSObject out=new JSObject();out.put("uri",uri.toString());out.put("title",title);call.resolve(out);
               }
-              @PluginMethod
-              public void ensureChannel(PluginCall call) {
-                  if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) { call.resolve(); return; }
-                  String id = call.getString("id"), name = call.getString("name", "نماز کے الارم"), sound = call.getString("soundUri", "");
-                  if (id == null || id.isEmpty()) { call.reject("Channel ID missing"); return; }
-                  NotificationManager manager = (NotificationManager)getContext().getSystemService(Context.NOTIFICATION_SERVICE);
-                  if (manager.getNotificationChannel(id) != null) { call.resolve(); return; }
-                  NotificationChannel channel = new NotificationChannel(id, name, NotificationManager.IMPORTANCE_HIGH);
-                  channel.enableVibration(true);
-                  Uri soundUri = sound.isEmpty() ? RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM) : Uri.parse(sound);
-                  AudioAttributes attrs = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build();
-                  channel.setSound(soundUri, attrs); manager.createNotificationChannel(channel); call.resolve();
+              @PluginMethod public void ensureChannel(PluginCall call) {
+                  if(Build.VERSION.SDK_INT<26){call.resolve();return;}String id=call.getString("id"),name=call.getString("name","نماز کے الارم");
+                  if(id==null||id.isEmpty()){call.reject("Channel ID missing");return;}
+                  NotificationManager nm=(NotificationManager)getContext().getSystemService(Context.NOTIFICATION_SERVICE);
+                  if(nm.getNotificationChannel(id)==null){NotificationChannel ch=new NotificationChannel(id,name,NotificationManager.IMPORTANCE_HIGH);ch.enableVibration(true);nm.createNotificationChannel(ch);}call.resolve();
+              }
+              @PluginMethod public void scheduleAlarm(PluginCall call) {
+                  try{
+                    int id=call.getInt("id",-1),hour=call.getInt("hour",-1),minute=call.getInt("minute",-1);
+                    if(id<0||hour<0||hour>23||minute<0||minute>59){call.reject("Invalid alarm values");return;}
+                    Context c=getContext();AlarmManager am=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);
+                    if(Build.VERSION.SDK_INT>=31&&!am.canScheduleExactAlarms()){call.reject("Alarms & reminders permission is required");return;}
+                    String label=call.getString("label","نماز"),sound=call.getString("soundUri","");
+                    c.getSharedPreferences(NamazAlarmService.PREFS,Context.MODE_PRIVATE).edit().putString("label_"+id,label).putString("sound_"+id,sound).apply();
+                    Calendar next=Calendar.getInstance();next.set(Calendar.HOUR_OF_DAY,hour);next.set(Calendar.MINUTE,minute);next.set(Calendar.SECOND,0);next.set(Calendar.MILLISECOND,0);if(next.getTimeInMillis()<=System.currentTimeMillis())next.add(Calendar.DAY_OF_YEAR,1);
+                    Intent intent=new Intent(c,NamazAlarmReceiver.class).setAction(NamazAlarmReceiver.ACTION_ALARM).putExtra("alarmId",id);
+                    PendingIntent pi=PendingIntent.getBroadcast(c,id,intent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+                    if(Build.VERSION.SDK_INT>=23)am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,next.getTimeInMillis(),pi);else am.setExact(AlarmManager.RTC_WAKEUP,next.getTimeInMillis(),pi);
+                    JSObject out=new JSObject();out.put("scheduledAt",next.getTimeInMillis());call.resolve(out);
+                  }catch(Exception e){call.reject("Alarm scheduling failed: "+e.getMessage(),e);}
+              }
+              @PluginMethod public void cancelAlarm(PluginCall call) {
+                  try{int id=call.getInt("id",-1);if(id<0){call.reject("Invalid alarm id");return;}Context c=getContext();Intent i=new Intent(c,NamazAlarmReceiver.class).setAction(NamazAlarmReceiver.ACTION_ALARM);PendingIntent pi=PendingIntent.getBroadcast(c,id,i,PendingIntent.FLAG_NO_CREATE|PendingIntent.FLAG_IMMUTABLE);if(pi!=null){((AlarmManager)c.getSystemService(Context.ALARM_SERVICE)).cancel(pi);pi.cancel();}call.resolve();}catch(Exception e){call.reject("Alarm cancellation failed: "+e.getMessage(),e);}
               }
           }
           JAVA
@@ -191,6 +172,131 @@ jobs:
               if permission not in s:
                   s = s.replace('<application', permission + '\n    <application', 1)
           p.write_text(s)
+          PY
+
+      - name: Add persistent native prayer alarm service and lock-screen controls
+        run: |
+          cat > android/app/src/main/java/com/mywazaif/app/NamazAlarmReceiver.java <<'JAVA'
+          package com.mywazaif.app;
+          import android.app.*;
+          import android.content.*;
+          import android.os.Build;
+          public class NamazAlarmReceiver extends BroadcastReceiver {
+              public static final String ACTION_ALARM="com.mywazaif.app.NAMAZ_ALARM";
+              public static final String ACTION_STOP="com.mywazaif.app.NAMAZ_STOP";
+              public static final String ACTION_SNOOZE="com.mywazaif.app.NAMAZ_SNOOZE";
+              @Override public void onReceive(Context c,Intent in){
+                  if(in==null)return;int id=in.getIntExtra("alarmId",-1);if(id<0)return;String action=in.getAction();
+                  if(ACTION_STOP.equals(action)){c.stopService(new Intent(c,NamazAlarmService.class));((NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(id);return;}
+                  if(ACTION_SNOOZE.equals(action)){
+                    c.stopService(new Intent(c,NamazAlarmService.class));((NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(id);
+                    Intent snooze=new Intent(c,NamazAlarmReceiver.class).setAction(ACTION_ALARM).putExtra("alarmId",id).putExtra("snooze",true);
+                    PendingIntent pi=PendingIntent.getBroadcast(c,id+50000,snooze,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+                    AlarmManager am=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);long at=System.currentTimeMillis()+5*60*1000L;
+                    if(Build.VERSION.SDK_INT>=23)am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pi);else am.setExact(AlarmManager.RTC_WAKEUP,at,pi);return;
+                  }
+                  if(!in.getBooleanExtra("snooze",false))scheduleNextDay(c,id);
+                  Intent service=new Intent(c,NamazAlarmService.class).setAction(NamazAlarmService.ACTION_START).putExtra("alarmId",id).putExtra("snooze",in.getBooleanExtra("snooze",false));
+                  if(Build.VERSION.SDK_INT>=26)c.startForegroundService(service);else c.startService(service);
+              }
+              private void scheduleNextDay(Context c,int id){
+                android.content.SharedPreferences p=c.getSharedPreferences(NamazAlarmService.PREFS,Context.MODE_PRIVATE);
+                // Keep each enabled prayer alarm daily using its saved hour/minute.
+                String key="time_"+id;String t=p.getString(key,"");if(t.isEmpty())return;
+                try{String[] a=t.split(":");java.util.Calendar cal=java.util.Calendar.getInstance();cal.add(java.util.Calendar.DAY_OF_YEAR,1);cal.set(java.util.Calendar.HOUR_OF_DAY,Integer.parseInt(a[0]));cal.set(java.util.Calendar.MINUTE,Integer.parseInt(a[1]));cal.set(java.util.Calendar.SECOND,0);cal.set(java.util.Calendar.MILLISECOND,0);
+                  Intent i=new Intent(c,NamazAlarmReceiver.class).setAction(ACTION_ALARM).putExtra("alarmId",id);PendingIntent pi=PendingIntent.getBroadcast(c,id,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);AlarmManager am=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);if(Build.VERSION.SDK_INT>=23)am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,cal.getTimeInMillis(),pi);else am.setExact(AlarmManager.RTC_WAKEUP,cal.getTimeInMillis(),pi);
+                }catch(Exception ignored){}
+              }
+          }
+          JAVA
+          cat > android/app/src/main/java/com/mywazaif/app/NamazAlarmService.java <<'JAVA'
+          package com.mywazaif.app;
+          import android.app.*;
+          import android.content.*;
+          import android.media.*;
+          import android.net.Uri;
+          import android.os.*;
+          import androidx.core.app.NotificationCompat;
+          public class NamazAlarmService extends Service {
+              public static final String PREFS="my_wazaif_namaz_alarms",ACTION_START="START",ACTION_STOP="STOP";
+              private static final String CHANNEL="namaz-native-looping-alarm";
+              private MediaPlayer player;private int alarmId=7101;
+              @Override public void onCreate(){super.onCreate();createChannel();}
+              @Override public int onStartCommand(Intent intent,int flags,int startId){
+                if(intent!=null&&ACTION_STOP.equals(intent.getAction())){stopAlarm();return START_NOT_STICKY;}
+                if(intent!=null)alarmId=intent.getIntExtra("alarmId",7101);
+                startForeground(alarmId,buildNotification());
+                startSound();return START_STICKY;
+              }
+              private void createChannel(){if(Build.VERSION.SDK_INT>=26){NotificationManager nm=(NotificationManager)getSystemService(NOTIFICATION_SERVICE);if(nm.getNotificationChannel(CHANNEL)==null){NotificationChannel ch=new NotificationChannel(CHANNEL,"مسلسل نماز الارم",NotificationManager.IMPORTANCE_HIGH);ch.setDescription("نماز کے الارم کی مسلسل آواز اور کنٹرول");ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);ch.enableVibration(true);nm.createNotificationChannel(ch);}}}
+              private PendingIntent action(String a,int request){Intent i=new Intent(this,NamazAlarmReceiver.class).setAction(a).putExtra("alarmId",alarmId);return PendingIntent.getBroadcast(this,request,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);}
+              private Notification buildNotification(){
+                String label=getSharedPreferences(PREFS,MODE_PRIVATE).getString("label_"+alarmId,"نماز");
+                Intent full=new Intent(this,NamazAlarmActivity.class).putExtra("alarmId",alarmId).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                PendingIntent fullPi=PendingIntent.getActivity(this,alarmId,full,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+                Notification.Builder b=Build.VERSION.SDK_INT>=26?new Notification.Builder(this,CHANNEL):new Notification.Builder(this);
+                b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle("نماز کا وقت — "+label).setContentText("الارم بند کرنے یا 5 منٹ ملتوی کرنے کے لیے بٹن دبائیں۔")
+                 .setCategory(Notification.CATEGORY_ALARM).setPriority(Notification.PRIORITY_MAX).setVisibility(Notification.VISIBILITY_PUBLIC)
+                 .setOngoing(true).setAutoCancel(false).setContentIntent(fullPi).setFullScreenIntent(fullPi,true)
+                 .addAction(new Notification.Action.Builder(android.R.drawable.ic_media_pause,"بند کریں (Stop)",action(NamazAlarmReceiver.ACTION_STOP,alarmId+100000)).build())
+                 .addAction(new Notification.Action.Builder(android.R.drawable.ic_lock_idle_alarm,"5 منٹ بعد (Snooze)",action(NamazAlarmReceiver.ACTION_SNOOZE,alarmId+200000)).build());
+                return b.build();
+              }
+              private void startSound(){
+                releasePlayer();try{
+                  player=new MediaPlayer();AudioAttributes attrs=new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build();player.setAudioAttributes(attrs);
+                  String uri=getSharedPreferences(PREFS,MODE_PRIVATE).getString("sound_"+alarmId,"");
+                  if(uri!=null&&!uri.isEmpty())player.setDataSource(this,Uri.parse(uri));else player.setDataSource(this,android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM));
+                  player.setLooping(true);player.setOnPreparedListener(MediaPlayer::start);player.setOnErrorListener((mp,what,extra)->{try{mp.reset();mp.setAudioAttributes(attrs);mp.setDataSource(this,android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM));mp.setLooping(true);mp.prepareAsync();}catch(Exception ignored){}return true;});player.prepareAsync();
+                }catch(Exception e){android.util.Log.e("NamazAlarm","Could not start alarm audio",e);releasePlayer();}
+              }
+              private void releasePlayer(){if(player!=null){try{if(player.isPlaying())player.stop();}catch(Exception ignored){}try{player.release();}catch(Exception ignored){}player=null;}}
+              private void stopAlarm(){releasePlayer();stopForeground(true);((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).cancel(alarmId);stopSelf();}
+              @Override public void onDestroy(){releasePlayer();super.onDestroy();}
+              @Override public android.os.IBinder onBind(Intent intent){return null;}
+          }
+          JAVA
+          cat > android/app/src/main/java/com/mywazaif/app/NamazAlarmActivity.java <<'JAVA'
+          package com.mywazaif.app;
+          import android.app.*;
+          import android.os.*;
+          import android.content.*;
+          import android.graphics.Color;
+          import android.view.*;
+          import android.widget.*;
+          public class NamazAlarmActivity extends Activity {
+              private int id;
+              @Override protected void onCreate(Bundle b){super.onCreate(b);if(Build.VERSION.SDK_INT>=27){setShowWhenLocked(true);setTurnScreenOn(true);}getWindow().addFlags( WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON|WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED|WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+                id=getIntent().getIntExtra("alarmId",7101);String label=getSharedPreferences(NamazAlarmService.PREFS,MODE_PRIVATE).getString("label_"+id,"نماز");
+                LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setGravity(Gravity.CENTER);root.setPadding(28,36,28,36);root.setBackgroundColor(Color.rgb(7,24,91));
+                TextView title=new TextView(this);title.setText("نماز کا وقت — "+label);title.setTextColor(Color.WHITE);title.setTextSize(27);title.setGravity(Gravity.CENTER);root.addView(title);
+                Button stop=new Button(this);stop.setText("بند کریں (Stop)");root.addView(stop);stop.setOnClickListener(v->act(NamazAlarmReceiver.ACTION_STOP));
+                Button snooze=new Button(this);snooze.setText("5 منٹ بعد (Snooze)");root.addView(snooze);snooze.setOnClickListener(v->act(NamazAlarmReceiver.ACTION_SNOOZE));setContentView(root);
+              }
+              private void act(String action){Intent i=new Intent(this,NamazAlarmReceiver.class).setAction(action).putExtra("alarmId",id);sendBroadcast(i);finish();}
+          }
+          JAVA
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("android/app/src/main/AndroidManifest.xml")
+          s=p.read_text()
+          perms=[
+            '    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />',
+            '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />',
+            '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />',
+            '    <uses-permission android:name="android.permission.WAKE_LOCK" />',
+            '    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />',
+            '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />'
+          ]
+          for x in perms:
+            if x.strip() not in s:s=s.replace('<application',x+'\n    <application',1)
+          app='''    <receiver android:name=".NamazAlarmReceiver" android:exported="false" />
+              <service android:name=".NamazAlarmService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+              <activity android:name=".NamazAlarmActivity" android:exported="false" android:showWhenLocked="true" android:turnScreenOn="true" android:excludeFromRecents="true" android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+          '''
+          if 'NamazAlarmReceiver' not in s:s=s.replace('<application', '<application',1).replace('>', '>\n'+app,1) if False else s.replace('</application>',app+'</application>',1)
+          p.write_text(s)
+          print("Native alarm receiver, foreground media service and full-screen controls registered.")
           PY
 
       - name: Create final Mere Wazaif launcher icon
