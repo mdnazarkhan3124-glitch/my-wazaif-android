@@ -1315,7 +1315,29 @@
     #view-ramadan .ramadan-print-area .ramadan-card-content{position:relative;z-index:1;color:#FFFFFF}
     #view-ramadan .ramadan-print-area table{position:relative;z-index:1}
     @media print{#view-ramadan .ramadan-print-area{page-break-after:always;break-after:page;box-shadow:none!important;margin:0!important;border-radius:0!important}#view-ramadan .ramadan-print-area:last-child{page-break-after:auto;break-after:auto}}
-</style>
+
+    /* Four targeted visibility and location fixes */
+    #view-home .home-date-card > :not(.home-date-divider),
+    #view-home .home-date-card > :not(.home-date-divider) * {
+      background: transparent !important;
+    }
+    #view-home .home-date-card { color:#FFFFFF !important; }
+    #view-home .home-date-card small,
+    #view-home .home-date-card strong { color:#E7C96F !important; }
+    #view-home .home-date-card span { color:#FFFFFF !important; }
+    .section-block[data-section="morning"] .section-title,
+    .section-block[data-section="evening"] .section-title,
+    .section-block[data-section="morning"] .card-title,
+    .section-block[data-section="evening"] .card-title {
+      color:#E7C96F !important;
+    }
+    .wazifa-card .badge {
+      background:rgba(231,201,111,0.18) !important;
+      color:#E7C96F !important;
+      border:1px solid rgba(231,201,111,0.45) !important;
+    }
+
+  </style>
 </head>
 <body>
   <div class="app-watermark" aria-hidden="true">
@@ -3391,6 +3413,7 @@
         sections.forEach(sec => {
           const block = document.createElement('div');
           block.className = 'section-block';
+          block.dataset.section = sec.key;
           const isExpanded = expandedSections[sec.key] !== false;
           const head = document.createElement('div');
           head.className = 'section-head';
@@ -4230,11 +4253,11 @@
             permission = await nativeGeo.requestPermissions();
           }
           if (permission.location !== 'granted' && permission.coarseLocation !== 'granted') throw new Error('LOCATION_PERMISSION_DENIED');
-          const position = await nativeGeo.getCurrentPosition({ enableHighAccuracy:true, timeout:7000, maximumAge:0 });
+          const position = await nativeGeo.getCurrentPosition({ enableHighAccuracy:true, timeout:12000, maximumAge:0 });
           return position.coords;
         }
         if (!navigator.geolocation) throw new Error('GEOLOCATION_UNAVAILABLE');
-        const position = await new Promise((resolve,reject) => navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:7000,maximumAge:0}));
+        const position = await new Promise((resolve,reject) => navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:12000,maximumAge:0}));
         return position.coords;
       }
       async function loadPrayerTimesForCoords(coords, locationLabel) {
@@ -4262,7 +4285,7 @@
         const refreshButtons = [document.getElementById('qazaRefreshLocation'),document.getElementById('headerPrayerRefresh')].filter(Boolean);
         const setStatus = message => { if(status) status.textContent=message; if(headerStatus) headerStatus.textContent=message; };
         refreshButtons.forEach(button => { button.disabled=true; button.textContent='حاصل ہو رہا ہے…'; });
-        setStatus('فون کی موجودہ لوکیشن حاصل کی جا رہی ہے…');
+        setStatus('لوکیشن تلاش کی جا رہی ہے...');
         try {
           const coords = await getCoordsFromPhone();
           setStatus('لوکیشن مل گئی؛ گاؤں / شہر کا نام اور نمازوں کے اوقات حاصل ہو رہے ہیں…');
@@ -4272,7 +4295,7 @@
           console.error('Prayer location update failed:',err);
           let message='لوکیشن یا نماز کے اوقات حاصل نہیں ہو سکے۔ Location اور انٹرنیٹ آن کرکے دوبارہ کوشش کریں۔';
           if(err.message==='LOCATION_PERMISSION_DENIED'||err.code===1) message='My Wazaif کو فون Settings میں Location کی اجازت دیں، پھر دوبارہ کوشش کریں۔';
-          else if(err.message==='GEOLOCATION_UNAVAILABLE'||err.code===2) message='فون کی Location بند یا دستیاب نہیں۔ موبائل کی Location آن کریں، پھر دوبارہ کوشش کریں۔';
+          else if(err.message==='GEOLOCATION_UNAVAILABLE'||err.code===2) message='فون کی لوکیشن/GPS بند یا دستیاب نہیں۔ موبائل کی لوکیشن آن کریں، یا شہر تلاش سے اپنا شہر منتخب کریں۔';
           else if(err.code===3) message='لوکیشن حاصل کرنے میں وقت لگ گیا۔ دوبارہ کوشش کریں۔';
           else if(err.message==='PRAYER_API_FAILED'||err.message==='INVALID_PRAYER_DATA') message='لوکیشن مل گئی، مگر نمازوں کے سرور سے جواب نہیں ملا۔ انٹرنیٹ چیک کریں۔';
           setStatus(message);
