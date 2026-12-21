@@ -1505,6 +1505,70 @@
 #view-qaza .qaza-tabs,
 #view-qaza .qaza-tab { background:#123326 !important; color:#FFFFFF !important; border-color:rgba(231,201,111,.55) !important; }
 #view-qaza .qaza-tab.active { color:#E7C96F !important; border-color:#E7C96F !important; }
+
+/* Home date weekday: keep the date area transparent and legible. */
+#view-home .home-date-action,
+#view-home .home-date-action #homeWeekday {
+  background: transparent !important;
+}
+#view-home #homeGregorianDate,
+#view-home #homeWeekday {
+  color: #E7C96F !important;
+  -webkit-text-fill-color: #E7C96F !important;
+  opacity: 1 !important;
+}
+#view-home #homeWeekday { display:block !important; }
+
+/* Full-screen Quran list and reader: fit the visible WebView, no half-height pane. */
+#view-quran {
+  width:100% !important;
+  height:100vh !important;
+  min-height:100vh !important;
+  box-sizing:border-box !important;
+}
+#view-quran #quranListView,
+#view-quran #quranReaderView {
+  width:100% !important;
+  height:100vh !important;
+  min-height:100vh !important;
+  box-sizing:border-box !important;
+}
+body.quran-reading #view-quran {
+  position:fixed !important;
+  inset:0 !important;
+  z-index:9999 !important;
+  display:flex !important;
+  flex-direction:column !important;
+  width:100vw !important;
+  height:100dvh !important;
+  min-height:100dvh !important;
+  overflow:hidden !important;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom) !important;
+  margin:0 !important;
+}
+body.quran-reading #view-quran #quranHeader {
+  position:relative !important;
+  top:auto !important;
+  flex:0 0 auto !important;
+}
+body.quran-reading #view-quran #quranListView {
+  flex:1 1 auto !important;
+  width:100% !important;
+  height:auto !important;
+  min-height:0 !important;
+  max-height:none !important;
+  overflow-y:auto !important;
+  -webkit-overflow-scrolling:touch !important;
+  padding-bottom:calc(100px + env(safe-area-inset-bottom)) !important;
+}
+body.quran-reading #view-quran #quranReaderView {
+  position:absolute !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100% !important;
+  min-height:100% !important;
+  overflow:hidden !important;
+}
 </style>
   <link rel="stylesheet" href="./style.css" />
 </head>
