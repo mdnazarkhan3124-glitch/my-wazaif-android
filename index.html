@@ -3965,11 +3965,12 @@
       }
 
       function returnToHomeFromBack() {
+        if (window.__myWazaifQuranIsReading && window.__myWazaifQuranIsReading()) { history.back(); return true; }
         if (currentView !== 'home') { switchView('home'); return true; }
         return false;
       }
       window.__myWazaifHandleBack = returnToHomeFromBack;
-      window.addEventListener('popstate', () => { if (currentView !== 'home') switchView('home'); });
+      window.addEventListener('popstate', () => { if (window.__myWazaifQuranHandleBack && window.__myWazaifQuranHandleBack()) return; if (currentView !== 'home') switchView('home'); });
       document.addEventListener('backbutton', e => { if (returnToHomeFromBack()) { e.preventDefault?.(); } });
       document.addEventListener('keydown', e => {
         if ((e.key === 'Escape' || e.key === 'BrowserBack') && currentView !== 'home') {
@@ -4172,7 +4173,7 @@
       }
       const ramadanExportActions=document.getElementById('ramadanExportActions');
       const ramadanBrandText='میرے وظائف - My Wazaif';
-      const ramadanAppLink='https://github.com/mdnazarkhan3124-glitch/my-wazaif-android';
+      const ramadanAppLink='';
       const ramadanEscapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       const ramadanDateKey=date=>date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
       const ramadanFormatDate=date=>String(date.getDate()).padStart(2,'0')+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+date.getFullYear();
@@ -4190,11 +4191,10 @@
       }
       async function captureRamadanCards(){
         const html2canvas=await loadRamadanCanvasLibrary();
-        const cards=Array.from(document.querySelectorAll('#ramadanCardOutput .ramadan-print-area'));
-        if(cards.length!==2)throw new Error('دونوں رمضان کارڈ پہلے تیار کریں۔');
-        const images=[];
-        for(const card of cards){const canvas=await html2canvas(card,{scale:2,backgroundColor:'#081A13',useCORS:true,logging:false});images.push(canvas.toDataURL('image/png'));}
-        return images;
+        const card=document.querySelector('#ramadanCardOutput .ramadan-print-area');
+        if(!card)throw new Error('پہلے رمضان ٹائم ٹیبل تیار کریں۔');
+        const canvas=await html2canvas(card,{scale:2,backgroundColor:'#081A13',useCORS:true,logging:false});
+        return [canvas.toDataURL('image/png')];
       }
       document.getElementById('ramadanGenerateBtn')?.addEventListener('click', async () => {
         const city=ramadanCityInput.value.trim(),startValue=document.getElementById('ramadanStartDate').value;
@@ -4203,7 +4203,7 @@
         if(!ramadanSelectedCoords){status.textContent='اپنی موجودہ لوکیشن استعمال کریں یا سرچ کی فہرست سے شہر منتخب کریں۔';return;}
         const startDate=new Date(startValue+'T12:00:00');
         if(Number.isNaN(startDate.getTime())){status.textContent='درست تاریخ منتخب کریں۔';return;}
-        status.textContent='منتخب مقام کے اگلے 30 دنوں کے اوقات حاصل کیے جا رہے ہیں…';out.innerHTML='';ramadanExportActions.style.display='none';
+        status.textContent='منتخب مقام کے 30 دنوں کے اوقات حاصل کیے جا رہے ہیں…';out.innerHTML='';ramadanExportActions.style.display='none';
         try{
           const rows=[];
           for(let offset=0;offset<30;offset++){
@@ -4216,33 +4216,50 @@
           }
           const safeCity=ramadanEscapeHtml(city||ramadanSelectedLabel||'منتخب شہر');
           const startLabel=new Intl.DateTimeFormat('ur-PK',{day:'numeric',month:'long',year:'numeric'}).format(startDate);
-          const makeCard=(pageRows,pageNo)=>'<article class="ramadan-print-area" style="direction:rtl;position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;color:#FFFFFF;background:#081A13;border:1.5px solid #E7C96F;border-radius:16px;padding:16px;margin:14px 0 22px;page-break-after:always;break-after:page;min-height:520px;">'+
-            '<div class="ramadan-watermark" aria-hidden="true" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;opacity:.08;transform:rotate(-22deg);color:#E7C96F;z-index:0;font-weight:900;font-size:clamp(26px,7vw,48px);line-height:1.8;text-align:center;white-space:nowrap;"><span>میرے وظائف</span><span>My Wazaif</span><span>محمد حماد قاسمی</span></div>'+
-            '<div class="ramadan-card-content" style="position:relative;z-index:1;color:#FFFFFF;">'+
-            '<div style="text-align:center;border-bottom:1px solid rgba(231,201,111,.45);padding-bottom:9px;margin-bottom:10px;"><div style="font-weight:900;font-size:1.12rem;color:#E7C96F;">میرے وظائف | My Wazaif</div><h2 style="font-size:1.25rem;color:#E7C96F;margin:5px 0;">🌙 رمضان المبارک</h2><h3 style="font-size:1.05rem;color:#FFFFFF;margin:3px 0;">'+safeCity+'</h3><p style="font-size:.78rem;color:#FFFFFF;margin:3px 0;">آغاز: '+startLabel+' • صفحہ '+pageNo+' از 2</p></div>'+
-            '<table style="position:relative;z-index:1;width:100%;border-collapse:collapse;table-layout:fixed;font-size:.82rem;color:#FFFFFF;background:rgba(29,67,50,.92);"><thead><tr>'+['روزہ','تاریخ','دن','سحری','افطار'].map(x=>'<th style="background:#1D4332;color:#E7C96F;border:1px solid rgba(231,201,111,.7);padding:8px 3px;text-align:center;">'+x+'</th>').join('')+'</tr></thead><tbody>'+
-            pageRows.map(r=>'<tr>'+[r.roza,r.date,r.weekday,r.suhoor,r.iftar].map((v,i)=>'<td style="background:rgba(29,67,50,.92);color:'+(i===0?'#E7C96F':'#FFFFFF')+';border:1px solid rgba(231,201,111,.38);padding:8px 3px;text-align:center;font-weight:'+(i===0?'800':'600')+';">'+v+'</td>').join('')+'</tr>').join('')+
-            '</tbody></table><p style="font-size:.7rem;color:#FFFFFF;text-align:center;margin:10px 0 0;">سحری کا وقت فجر کے آغاز پر ختم ہوتا ہے اور افطار مغرب کے وقت ہے۔ مقامی مسجد کے اعلان سے اوقات کی تصدیق کرلیں۔</p></div></article>';
-          out.innerHTML=makeCard(rows.slice(0,15),1)+makeCard(rows.slice(15,30),2);
-          status.textContent='30 دنوں کے دونوں رمضان کارڈ تیار ہوگئے۔';
+          const tableFor=items=>'<table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:clamp(9px,2.5vw,12px);color:#FFFFFF;background:#123326;"><thead><tr>'+['روزہ','تاریخ','دن','سحری','افطار'].map(x=>'<th style="background:#1D4332;color:#E7C96F;border:1px solid #B58B35;padding:5px 1px;text-align:center;">'+x+'</th>').join('')+'</tr></thead><tbody>'+items.map(r=>'<tr>'+[r.roza,r.date,r.weekday,r.suhoor,r.iftar].map((v,i)=>'<td style="background:#123326;color:'+(i===0?'#E7C96F':'#FFFFFF')+';border:1px solid rgba(231,201,111,.45);padding:5px 1px;text-align:center;font-weight:'+(i===0?'800':'600')+';overflow-wrap:anywhere;">'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+          const left=tableFor(rows.slice(0,15)),right=tableFor(rows.slice(15,30));
+          const poster='<article class="ramadan-print-area" style="direction:rtl;position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;width:100%;color:#FFFFFF;background:#081A13;border:2px solid #E7C96F;border-radius:18px;padding:12px;margin:14px 0 22px;break-inside:avoid;">'+
+            '<div aria-hidden="true" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:.07;color:#E7C96F;font-weight:900;font-size:clamp(30px,9vw,58px);transform:rotate(-22deg);white-space:nowrap;">میرے وظائف • My Wazaif</div>'+
+            '<div style="position:relative;z-index:1;color:#FFFFFF;">'+
+            '<header style="text-align:center;border-bottom:1px solid rgba(231,201,111,.55);padding:4px 0 9px;margin-bottom:8px;">'+
+            '<div style="font-weight:900;font-size:1rem;color:#E7C96F;">میرے وظائف | My Wazaif</div>'+
+            '<h2 style="font-size:1.28rem;color:#E7C96F;margin:4px 0;">🌙 رمضان کریم ٹائم ٹیبل</h2>'+
+            '<h3 style="font-size:1rem;color:#FFFFFF;margin:3px 0;">'+safeCity+'</h3>'+
+            '<p style="font-size:.72rem;color:#FFFFFF;margin:3px 0;">آغازِ رمضان: '+startLabel+' • 30 روزے</p></header>'+
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 10px;">'+
+            '<div style="background:#123326;border:1px solid #E7C96F;border-radius:8px;padding:6px;text-align:center;"><strong style="color:#E7C96F;font-size:.75rem;">دعائے سحری (عمومی دعا)</strong><div style="font-size:1rem;line-height:1.7;color:#FFFFFF;">رَبَّنَا تَقَبَّلْ مِنَّا إِنَّكَ أَنْتَ السَّمِيعُ الْعَلِيمُ</div></div>'+
+            '<div style="background:#123326;border:1px solid #E7C96F;border-radius:8px;padding:6px;text-align:center;"><strong style="color:#E7C96F;font-size:.75rem;">دعائے افطار</strong><div style="font-size:.95rem;line-height:1.7;color:#FFFFFF;">ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ</div><small style="color:#E7C96F;">سنن ابی داؤد: 2357</small></div></div>'+
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:start;">'+
+            '<section><h3 style="font-size:.78rem;text-align:center;color:#E7C96F;background:#123326;border:1px solid #B58B35;border-radius:7px;padding:5px;margin:0 0 5px;">رمضان 1 تا 15</h3>'+left+'</section>'+
+            '<section><h3 style="font-size:.78rem;text-align:center;color:#E7C96F;background:#123326;border:1px solid #B58B35;border-radius:7px;padding:5px;margin:0 0 5px;">رمضان 16 تا 30</h3>'+right+'</section></div>'+
+            '<p style="font-size:.65rem;color:#FFFFFF;text-align:center;margin:8px 0 0;">سحری کا وقت فجر کے آغاز پر ختم ہوتا ہے اور افطار مغرب کے وقت ہے۔ مقامی مسجد کے اعلان سے اوقات کی تصدیق کرلیں۔</p></div></article>';
+          out.innerHTML=poster;
+          status.textContent='30 دنوں کا ایک ہی دو کالم والا رمضان پوسٹر تیار ہوگیا۔';
           ramadanExportActions.style.display='flex';
         }catch(error){status.textContent=error.message||'اوقات حاصل نہیں ہو سکے؛ انٹرنیٹ چیک کریں۔';}
       });
       document.getElementById('ramadanDownloadBtn')?.addEventListener('click',async()=>{
         const button=document.getElementById('ramadanDownloadBtn');
         try{
-          button.disabled=true;button.textContent='فائل تیار ہو رہی ہے…';
+          button.disabled=true;button.textContent='PDF محفوظ ہو رہی ہے…';
           const images=await captureRamadanCards();
-          try{
-            const JsPDF=await loadRamadanPdfLibrary(),pdf=new JsPDF({orientation:'portrait',unit:'mm',format:'a4'});
-            for(let i=0;i<images.length;i++){if(i)pdf.addPage();pdf.addImage(images[i],'PNG',5,5,200,287);}
+          const JsPDF=await loadRamadanPdfLibrary(),pdf=new JsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+          pdf.addImage(images[0],'PNG',4,4,202,289);
+          const dataUri=pdf.output('datauristring'),base64=dataUri.split(',')[1];
+          const fs=window.AppFilesystem&&window.AppFilesystem.Filesystem;
+          const dir=window.AppFilesystem&&window.AppFilesystem.Directory;
+          if(fs&&dir&&dir.Documents){
+            const saved=await fs.writeFile({path:'My-Wazaif-Ramadan-Timetable.pdf',data:base64,directory:dir.Documents,recursive:true});
+            showToast('PDF فون کے Documents فولڈر میں محفوظ ہوگئی۔');
+            const shareApi=window.AppShare;
+            if(shareApi&&shareApi.Share&&saved.uri){
+              try{await shareApi.Share.share({title:'میرے وظائف — رمضان ٹائم ٹیبل',text:'میرے وظائف ایپ کا رمضان کریم ٹائم ٹیبل۔',files:[saved.uri],dialogTitle:'رمضان ٹائم ٹیبل شیئر کریں'});}catch(shareError){if(shareError&&shareError.name!=='AbortError')console.warn('Saved PDF share skipped',shareError);}
+            }
+          }else{
             pdf.save('My-Wazaif-Ramadan-Timetable.pdf');
-            showToast('دو صفحات پر مشتمل PDF محفوظ ہوگئی۔');
-          }catch(pdfError){
-            images.forEach((data,index)=>{const a=document.createElement('a');a.href=data;a.download='My-Wazaif-Ramadan-Page-'+(index+1)+'.png';document.body.appendChild(a);a.click();a.remove();});
-            showToast('دونوں رمضان کارڈ تصویروں کی صورت میں محفوظ ہوگئے۔');
+            showToast('PDF ڈاؤنلوڈ شروع ہوگیا۔');
           }
-        }catch(error){showToast(error.message||'کارڈ محفوظ نہیں ہوسکا۔');}
+        }catch(error){showToast(error.message||'PDF محفوظ نہیں ہوسکی۔');}
         finally{button.disabled=false;button.textContent='📥 کارڈ / PDF ڈاؤنلوڈ کریں';}
       });
       document.getElementById('ramadanShareBtn')?.addEventListener('click',async()=>{
@@ -4250,12 +4267,28 @@
         try{
           button.disabled=true;button.textContent='شیئر کے لیے تیار ہو رہا ہے…';
           const images=await captureRamadanCards();
-          const files=images.map((data,index)=>{const binary=atob(data.split(',')[1]),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);return new File([bytes],'My-Wazaif-Ramadan-Page-'+(index+1)+'.png',{type:'image/png'});});
-          const shareText=ramadanBrandText+'\n'+ramadanAppLink;
-          if(navigator.share&&navigator.canShare&&navigator.canShare({files})){await navigator.share({title:ramadanBrandText,text:shareText,url:ramadanAppLink,files});}
-          else if(navigator.share){await navigator.share({title:ramadanBrandText,text:shareText+'\nدونوں رمضان کارڈ ایپ میں تیار کیے گئے ہیں۔'});}
-          else if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(shareText);showToast('ایپ کا نام اور لنک کاپی ہوگیا؛ دونوں کارڈ الگ سے ڈاؤنلوڈ کرلیں۔');}
-          else{window.prompt('اس متن کو کاپی کرکے شیئر کریں:',shareText);}
+          const binary=atob(images[0].split(',')[1]),bytes=new Uint8Array(binary.length);
+          for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+          const file=new File([bytes],'My-Wazaif-Ramadan-Poster.png',{type:'image/png'});
+          const shareText='میرے وظائف (My Wazaif) — رمضان کریم ٹائم ٹیبل۔ اس خوبصورت رمضان پوسٹر کو ملاحظہ کریں اور اپنے اہلِ خانہ کے ساتھ شیئر کریں۔';
+          const shareApi=window.AppShare;
+          if(shareApi&&shareApi.Share&&shareApi.Share.share){
+            const fs=window.AppFilesystem&&window.AppFilesystem.Filesystem,dir=window.AppFilesystem&&window.AppFilesystem.Directory;
+            if(fs&&dir&&dir.Cache){
+              const saved=await fs.writeFile({path:'My-Wazaif-Ramadan-Poster.png',data:images[0].split(',')[1],directory:dir.Cache,recursive:true});
+              await shareApi.Share.share({title:'میرے وظائف — رمضان ٹائم ٹیبل',text:shareText,files:[saved.uri],dialogTitle:'رمضان پوسٹر شیئر کریں'});
+            }else if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+              await navigator.share({title:'میرے وظائف — رمضان ٹائم ٹیبل',text:shareText,files:[file]});
+            }else{
+              await shareApi.Share.share({title:'میرے وظائف — رمضان ٹائم ٹیبل',text:shareText});
+            }
+          }else if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+            await navigator.share({title:'میرے وظائف — رمضان ٹائم ٹیبل',text:shareText,files:[file]});
+          }else if(navigator.share){
+            await navigator.share({title:'میرے وظائف — رمضان ٹائم ٹیبل',text:shareText});
+          }else if(navigator.clipboard&&navigator.clipboard.writeText){
+            await navigator.clipboard.writeText(shareText);showToast('دعوتی پیغام کاپی ہوگیا۔');
+          }else{window.prompt('اس دعوتی پیغام کو کاپی کرکے شیئر کریں:',shareText);}
         }catch(error){if(error&&error.name!=='AbortError')showToast(error.message||'شیئر نہیں ہوسکا۔');}
         finally{button.disabled=false;button.textContent='📤 شیئر کریں (Share)';}
       });
