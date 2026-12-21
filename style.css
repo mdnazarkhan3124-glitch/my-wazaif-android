@@ -129,3 +129,39 @@
 #view-home .home-date-card .home-date-action span {
   color: #FFFFFF !important;
 }
+
+/* Requested Quran reader/list exclusive states and calendar white-day badges. */
+#view-quran.quran-reader-open #quranHeader,
+#view-quran.quran-reader-open #quranListView { display:none !important; }
+#view-quran.quran-reader-open #quranReaderView { display:block !important; }
+#view-quran:not(.quran-reader-open) #quranReaderView { display:none !important; }
+#view-quran:not(.quran-reader-open) #quranHeader { display:block !important; }
+#view-quran:not(.quran-reader-open) #quranListView { display:flex !important; }
+#view-quran.view-pane,
+#view-quran #quranListView {
+  overflow-y:auto !important;
+  -webkit-overflow-scrolling:touch;
+  max-height:calc(100vh - 180px);
+  padding-bottom:100px !important;
+}
+#view-quran #quranReaderView { max-height:100dvh; }
+#view-calendar #monthCalendarGrid > button { min-height:58px; }
+#view-calendar #monthCalendarGrid > button small { max-width:100%; }
+#view-calendar #monthCalendarGrid > button:has(small[style*="border:1px solid #E7C96F"]) {
+  border:1px solid #E7C96F !important;
+}
+#view-calendar .calendar-event-card,
+#view-calendar #monthCalendarGrid > button,
+#view-calendar #monthCalendarGrid > div {
+  background:#123326 !important;
+  color:#FFFFFF !important;
+  border-color:rgba(231,201,111,.55) !important;
+}
+#view-calendar .calendar-event-card strong,
+#view-calendar #monthCalendarGrid > button strong { color:#E7C96F !important; }
+#view-personal .section-head,
+#view-personal .section-head * { color:#E7C96F !important; }
+#view-personal .section-head { background:#123326 !important; border-color:rgba(231,201,111,.55) !important; }
+#view-qaza .qaza-tabs,
+#view-qaza .qaza-tab { background:#123326 !important; color:#FFFFFF !important; border-color:rgba(231,201,111,.55) !important; }
+#view-qaza .qaza-tab.active { color:#E7C96F !important; border-color:#E7C96F !important; }
