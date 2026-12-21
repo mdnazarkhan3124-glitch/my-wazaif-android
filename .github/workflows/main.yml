@@ -45,19 +45,20 @@ jobs:
           cp node_modules/pdfjs-dist/build/pdf.min.js www/pdf.min.js
           cp node_modules/pdfjs-dist/build/pdf.worker.min.js www/pdf.worker.min.js
 
-      - name: Include complete IndoPak 15-line Quran inside the app
+      - name: Download 635-page IndoPak Quran PDF from Google Drive
         run: |
+          python3 -m pip install --quiet --break-system-packages gdown
           mkdir -p www/assets
-          curl --location --fail --retry 3 --retry-delay 5 \
-            "https://mydeenguide.com/quran/file/indopak15-pdf?download=1" \
-            --output www/assets/quran.pdf
+          gdown --id "1tiLjVnG3kccJr0QdZ__-L5qrYMwjiawS" --output www/assets/quran.pdf
           python3 - <<'PY'
           from pathlib import Path
           p = Path("www/assets/quran.pdf")
+          if not p.is_file() or p.stat().st_size < 100_000_000:
+              raise SystemExit("Google Drive Quran download is missing or unexpectedly small")
           with p.open("rb") as f:
               if f.read(5) != b"%PDF-":
-                  raise SystemExit("Quran download did not return a valid PDF")
-          print(f"Bundled Quran PDF: {p.stat().st_size:,} bytes")
+                  raise SystemExit("Google Drive download did not return a valid PDF")
+          print(f"Bundled Google Drive Quran PDF: {p.stat().st_size:,} bytes")
           PY
 
       - name: Copy Quran reader into Android web assets
