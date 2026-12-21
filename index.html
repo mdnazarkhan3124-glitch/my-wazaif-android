@@ -1338,6 +1338,7 @@
     }
 
   </style>
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
   <div class="app-watermark" aria-hidden="true">
@@ -1444,7 +1445,7 @@
     </div>
     <input id="quranSearch" type="text" placeholder="سورت یا پارہ تلاش کریں..." style="width:100%;margin-top:8px;padding:8px 10px;border-radius:8px;border:1px solid rgba(231,201,111,.35);background:rgba(29,67,50,.7);color:#fff;font-weight:700;box-sizing:border-box;" />
   </div>
-  <div id="quranListView" style="padding:10px;display:flex;flex-direction:column;gap:8px;"></div>
+  <div id="quranListView" class="quran-list-scroll" aria-live="polite" style="padding:10px;display:flex;flex-direction:column;gap:8px;"></div>
   <div id="quranReaderView" style="display:none;position:relative;height:100vh;background:#081A13;">
     <div id="quranReaderBar" style="position:fixed;top:0;left:0;right:0;z-index:30;background:rgba(8,26,19,.96);border-bottom:1px solid rgba(231,201,111,.35);padding:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
       <button id="quranBackToList" type="button" style="background:rgba(29,67,50,.9);color:#E7C96F;border:1px solid #E7C96F;border-radius:6px;padding:5px 10px;font-weight:800;">‹ فہرست</button>
