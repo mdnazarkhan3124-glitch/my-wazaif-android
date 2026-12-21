@@ -1,0 +1,111 @@
+/* Focused fixes for Quran list scrolling and dark-green UI panels. */
+#view-quran.view-pane {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  max-height: calc(100vh - 180px);
+  min-height: 0 !important;
+  padding-bottom: 100px !important;
+}
+#quranListView.quran-list-scroll {
+  display: flex !important;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  max-height: calc(100vh - 180px);
+  min-height: 0;
+  padding: 10px 10px 100px !important;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+}
+#quranListView.quran-list-scroll > button {
+  flex: 0 0 auto;
+}
+
+/* Calendar: remove pale date/result boxes and white seams. */
+#view-calendar > .form-card,
+#view-calendar .form-card,
+#view-calendar #appCalendarResult,
+#view-calendar #appCalendarDate,
+#view-calendar #monthCalendarGrid > div,
+#view-calendar #monthCalendarGrid > button,
+#view-calendar .calendar-event-card,
+#view-calendar .calendar-hijri-adjust {
+  background: #123326 !important;
+  color: #FFFFFF !important;
+  border-color: rgba(231, 201, 111, .55) !important;
+}
+#view-calendar h2,
+#view-calendar h3,
+#view-calendar #monthCalendarTitle,
+#view-calendar #hijriDateOffsetLabel {
+  color: #E7C96F !important;
+}
+#view-calendar label,
+#view-calendar p,
+#view-calendar .calendar-hijri-adjust p {
+  color: #FFFFFF !important;
+}
+#view-calendar #monthCalendarGrid > div {
+  color: #E7C96F !important;
+}
+#view-calendar #monthCalendarGrid > button strong {
+  color: #E7C96F !important;
+}
+#view-calendar .home-date-divider,
+#view-home .home-date-divider {
+  background: #E7C96F !important;
+}
+
+/* Personal Wazaif: dark-green heading/header and empty-state panel. */
+#view-personal .section-head {
+  background: #123326 !important;
+  border: 1px solid rgba(231, 201, 111, .55) !important;
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+#view-personal .section-title,
+#view-personal .section-count {
+  color: #E7C96F !important;
+}
+#view-personal .section-count {
+  background: #123326 !important;
+  border: 1px solid rgba(231, 201, 111, .55) !important;
+}
+#view-personal .empty-box {
+  background: #123326 !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(231, 201, 111, .55) !important;
+}
+
+/* Qaza total counter tab and cards. */
+#view-qaza .qaza-tabs {
+  background: #123326 !important;
+  border: 1px solid rgba(231, 201, 111, .55) !important;
+}
+#view-qaza .qaza-tab {
+  background: #123326 !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(231, 201, 111, .35) !important;
+}
+#view-qaza .qaza-tab.active {
+  background: #123326 !important;
+  color: #E7C96F !important;
+  border-color: #E7C96F !important;
+  box-shadow: inset 0 0 0 1px rgba(231, 201, 111, .2) !important;
+}
+#view-qaza .qaza-counter-card,
+#view-qaza .qaza-panel-note {
+  background: #123326 !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(231, 201, 111, .45) !important;
+}
+#view-qaza .qaza-prayer-name,
+#view-qaza .qaza-counter-value {
+  color: #E7C96F !important;
+}
+#view-qaza .qaza-counter-controls button {
+  background: #123326 !important;
+  color: #E7C96F !important;
+  border: 1px solid #E7C96F !important;
+}
