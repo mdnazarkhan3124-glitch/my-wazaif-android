@@ -1678,7 +1678,7 @@ body.quran-reading #view-quran #quranReaderView {
     <input id="quranSearch" type="text" placeholder="سورت یا پارہ تلاش کریں..." style="width:100%;margin-top:8px;padding:8px 10px;border-radius:8px;border:1px solid rgba(231,201,111,.35);background:rgba(29,67,50,.7);color:#fff;font-weight:700;box-sizing:border-box;" />
   </div>
   <div id="quranListView" class="quran-list-scroll" aria-live="polite" style="padding:10px;display:flex;flex-direction:column;gap:8px;"></div>
-  <div id="quranReaderView" style="display:none;position:relative;height:100vh;background:#081A13;">
+  <div id="quranReaderView" class="quran-reader-screen" style="display:none;background:#081A13;">
     <div id="quranReaderBar" style="position:fixed;top:0;left:0;right:0;z-index:30;background:rgba(8,26,19,.96);border-bottom:1px solid rgba(231,201,111,.35);padding:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
       <button id="quranBackToList" type="button" style="background:rgba(29,67,50,.9);color:#E7C96F;border:1px solid #E7C96F;border-radius:6px;padding:5px 10px;font-weight:800;">‹ فہرست</button>
       <span id="quranPageLabel" style="color:#E7C96F;font-weight:800;font-size:13px;">صفحہ 4</span>
@@ -1688,7 +1688,7 @@ body.quran-reading #view-quran #quranReaderView {
         <button id="quranThemeBtn" type="button" style="padding:5px 9px;border-radius:6px;border:1px solid #E7C96F;background:#E7C96F;color:#081A13;font-weight:800;">موڈ</button>
       </div>
     </div>
-    <div id="quranScrollWrap" style="position:absolute;top:52px;bottom:0;left:0;right:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px;box-sizing:border-box;"></div>
+    <div id="quranScrollWrap" class="quran-scroll-wrap" style="display:flex;flex-direction:column;align-items:center;gap:8px;box-sizing:border-box;"></div>
   </div>
 </section>
       <section id="view-quran-goal" class="view-pane">
