@@ -1469,7 +1469,43 @@
   color: #FFFFFF !important;
 }
 
-  </style>
+  
+/* Requested Quran reader/list exclusive states and calendar white-day badges. */
+#view-quran.quran-reader-open #quranHeader,
+#view-quran.quran-reader-open #quranListView { display:none !important; }
+#view-quran.quran-reader-open #quranReaderView { display:block !important; }
+#view-quran:not(.quran-reader-open) #quranReaderView { display:none !important; }
+#view-quran:not(.quran-reader-open) #quranHeader { display:block !important; }
+#view-quran:not(.quran-reader-open) #quranListView { display:flex !important; }
+#view-quran.view-pane,
+#view-quran #quranListView {
+  overflow-y:auto !important;
+  -webkit-overflow-scrolling:touch;
+  max-height:calc(100vh - 180px);
+  padding-bottom:100px !important;
+}
+#view-quran #quranReaderView { max-height:100dvh; }
+#view-calendar #monthCalendarGrid > button { min-height:58px; }
+#view-calendar #monthCalendarGrid > button small { max-width:100%; }
+#view-calendar #monthCalendarGrid > button:has(small[style*="border:1px solid #E7C96F"]) {
+  border:1px solid #E7C96F !important;
+}
+#view-calendar .calendar-event-card,
+#view-calendar #monthCalendarGrid > button,
+#view-calendar #monthCalendarGrid > div {
+  background:#123326 !important;
+  color:#FFFFFF !important;
+  border-color:rgba(231,201,111,.55) !important;
+}
+#view-calendar .calendar-event-card strong,
+#view-calendar #monthCalendarGrid > button strong { color:#E7C96F !important; }
+#view-personal .section-head,
+#view-personal .section-head * { color:#E7C96F !important; }
+#view-personal .section-head { background:#123326 !important; border-color:rgba(231,201,111,.55) !important; }
+#view-qaza .qaza-tabs,
+#view-qaza .qaza-tab { background:#123326 !important; color:#FFFFFF !important; border-color:rgba(231,201,111,.55) !important; }
+#view-qaza .qaza-tab.active { color:#E7C96F !important; border-color:#E7C96F !important; }
+</style>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -4021,7 +4057,7 @@
             cell.style.cssText='min-width:0;min-height:66px;padding:5px 2px;border:1px solid rgba(231,201,111,.35);border-radius:8px;background:rgba(29,67,50,.85);color:#FFFFFF;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px';
             const main=document.createElement('strong');main.textContent=mode==='gregorian'?String(n):String(h.day);main.style.cssText='font-weight:800;font-size:1.08rem;color:#E7C96F';
             cell.append(main);
-            const dayLabels=dayEvents(d);if(dayLabels.length){const sub=document.createElement('small');sub.textContent=dayLabels.join('، ');sub.style.cssText='font-size:.56rem;line-height:1.25;color:#FFFFFF;text-align:center';cell.append(sub);}cell.title=new Intl.DateTimeFormat('ur-PK',{dateStyle:'full'}).format(d)+' — '+formatHijri(d);
+            const dayLabels=dayEvents(d);if(dayLabels.length){const whiteDay=[13,14,15].includes(h.day)&&mode==='hijri';const visibleLabels=whiteDay?dayLabels.filter(label=>label!=='ایامِ بیض (13، 14، 15 قمری)'):dayLabels;if(whiteDay){const badge=document.createElement('small');badge.textContent='ایامِ بیض';badge.style.cssText='font-size:.48rem;line-height:1.1;padding:2px 4px;border:1px solid #E7C96F;border-radius:999px;color:#E7C96F;white-space:nowrap';cell.append(badge);}if(visibleLabels.length){const sub=document.createElement('small');sub.textContent=visibleLabels.join('، ');sub.style.cssText='font-size:.56rem;line-height:1.25;color:#FFFFFF;text-align:center';cell.append(sub);}}cell.title=new Intl.DateTimeFormat('ur-PK',{dateStyle:'full'}).format(d)+' — '+formatHijri(d);
             cell.addEventListener('click',()=>updateSelected(d));
             if(dayEvents(d).length)cell.style.boxShadow='inset 0 -3px 0 #C49A36';
             grid.appendChild(cell);
