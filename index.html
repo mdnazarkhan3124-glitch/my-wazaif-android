@@ -1805,7 +1805,8 @@ body.quran-reading #view-quran #quranReaderView {
           <div id="ramadanCardStatus" class="empty-box">شہر اور آغاز کی تاریخ منتخب کرکے کارڈ تیار کریں۔</div>
           <div id="ramadanCardOutput"></div>
           <div id="ramadanExportActions" style="display:none;gap:8px;flex-direction:column;margin-top:12px;">
-            <button type="button" class="btn-primary" id="ramadanDownloadBtn">📥 کارڈ / PDF ڈاؤنلوڈ کریں</button>
+            <button type="button" class="btn-primary" id="ramadanDownloadBtn">📥 PDF ڈاؤنلوڈ کریں (Landscape)</button>
+            <button type="button" class="btn-outline-sm" id="ramadanDownloadImageBtn">🖼️ HD تصویر ڈاؤنلوڈ کریں</button>
             <button type="button" class="btn-outline-sm" id="ramadanShareBtn">📤 شیئر کریں (Share)</button>
           </div>
         </div>
@@ -2093,6 +2094,7 @@ body.quran-reading #view-quran #quranReaderView {
             <input id="prayerCitySearch" type="search" placeholder="دوسرے شہر کا نام لکھیں، مثلاً دہلی یا مکہ" aria-label="شہر تلاش کریں" style="min-width:0;flex:1;padding:11px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);">
             <button type="button" id="prayerCitySearchBtn" class="btn-outline-sm" style="white-space:nowrap;">شہر تلاش کریں</button>
           </div>
+          <button type="button" id="citySearchGpsBtn" class="btn-outline-sm" style="width:100%;justify-content:center;margin-top:8px;">📍 موجودہ لوکیشن اپڈیٹ کریں</button>
           <div id="prayerCitySuggestions" role="listbox" style="display:none;margin-top:8px;padding:6px;border:1px solid var(--border);border-radius:12px;background:var(--card-bg);max-height:230px;overflow:auto;"></div>
           <div style="font-size:.72rem;color:var(--text-muted);margin-top:8px;">شہر یا گاؤں لکھیں؛ نیچے آنے والی تجویز منتخب کریں۔ اپنی GPS لوکیشن کے لیے اپڈیٹ بٹن دبائیں۔</div>
           <div style="font-size:.72rem;color:var(--text-muted);margin-top:8px;">درست اوقات کے لیے لوکیشن کی اجازت اور انٹرنیٹ ضروری ہے۔ آف لائن ہونے پر آخری محفوظ اوقات دکھائے جائیں گے۔</div>
@@ -4114,7 +4116,7 @@ body.quran-reading #view-quran #quranReaderView {
           const y=cursor.getFullYear(),m=cursor.getMonth(),first=new Date(y,m,1),last=new Date(y,m+1,0);
           title.textContent=mode==='gregorian'?new Intl.DateTimeFormat('ur-PK',{month:'long',year:'numeric'}).format(first):formatHijri(first);
           grid.innerHTML='';
-          weekNames.forEach(n=>{const e=document.createElement('div');e.textContent=n.slice(0,2);e.style.cssText='font-size:.68rem;text-align:center;font-weight:800;color:#174C3B;padding:7px 0;background:#E7F2EC;border-radius:6px';grid.appendChild(e);});
+          weekNames.forEach(n=>{const e=document.createElement('div');e.textContent=n;e.style.cssText='font-size:clamp(.48rem,1.15vw,.72rem);white-space:nowrap;text-align:center;font-weight:800;color:#174C3B;padding:7px 1px;background:#E7F2EC;border-radius:6px';grid.appendChild(e);});
           for(let i=0;i<first.getDay();i++){const blank=document.createElement('div');grid.appendChild(blank);}
           for(let n=1;n<=last.getDate();n++){
             const d=new Date(y,m,n,12),h=hijriParts(d),cell=document.createElement('button');cell.type='button';
@@ -4257,7 +4259,7 @@ body.quran-reading #view-quran #quranReaderView {
         const html2canvas=await loadRamadanCanvasLibrary();
         const card=document.querySelector('#ramadanCardOutput .ramadan-print-area');
         if(!card)throw new Error('پہلے رمضان ٹائم ٹیبل تیار کریں۔');
-        const canvas=await html2canvas(card,{scale:2,backgroundColor:'#081A13',useCORS:true,logging:false});
+        const canvas=await html2canvas(card,{scale:3,backgroundColor:'#f8f4e8',useCORS:true,logging:false});
         return [canvas.toDataURL('image/png')];
       }
       document.getElementById('ramadanGenerateBtn')?.addEventListener('click', async () => {
@@ -4280,24 +4282,26 @@ body.quran-reading #view-quran #quranReaderView {
           }
           const safeCity=ramadanEscapeHtml(city||ramadanSelectedLabel||'منتخب شہر');
           const startLabel=new Intl.DateTimeFormat('ur-PK',{day:'numeric',month:'long',year:'numeric'}).format(startDate);
-          const tableFor=items=>'<table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:clamp(9px,2.5vw,12px);color:#FFFFFF;background:#123326;"><thead><tr>'+['روزہ','تاریخ','دن','سحری','افطار'].map(x=>'<th style="background:#1D4332;color:#E7C96F;border:1px solid #B58B35;padding:5px 1px;text-align:center;">'+x+'</th>').join('')+'</tr></thead><tbody>'+items.map(r=>'<tr>'+[r.roza,r.date,r.weekday,r.suhoor,r.iftar].map((v,i)=>'<td style="background:#123326;color:'+(i===0?'#E7C96F':'#FFFFFF')+';border:1px solid rgba(231,201,111,.45);padding:5px 1px;text-align:center;font-weight:'+(i===0?'800':'600')+';overflow-wrap:anywhere;">'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+
+          const tableFor=items=>'<table style="width:100%;border-collapse:collapse;table-layout:fixed;background:#fff;color:#081A13;font-size:16px;text-align:center;"><thead><tr>'+['روزہ','تاریخ','دن','سحری','افطار'].map(x=>'<th style="padding:9px 5px;border:1px solid #C9A24B;background:#0B2E22;color:#E7C96F;font-weight:900;">'+x+'</th>').join('')+'</tr></thead><tbody>'+items.map(r=>'<tr>'+[r.roza,r.date,r.weekday,r.suhoor,r.iftar].map((v,i)=>'<td style="padding:8px 5px;border:1px solid #C9A24B;background:'+(i%2?'#F8F4E8':'#FFFFFF')+';color:#081A13;font-weight:'+(i===0?'900':'700')+';white-space:nowrap;">'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
           const left=tableFor(rows.slice(0,15)),right=tableFor(rows.slice(15,30));
-          const poster='<article class="ramadan-print-area" style="direction:rtl;position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;width:100%;color:#FFFFFF;background:#081A13;border:2px solid #E7C96F;border-radius:18px;padding:12px;margin:14px 0 22px;break-inside:avoid;">'+
-            '<div aria-hidden="true" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:.07;color:#E7C96F;font-weight:900;font-size:clamp(30px,9vw,58px);transform:rotate(-22deg);white-space:nowrap;">میرے وظائف • My Wazaif</div>'+
-            '<div style="position:relative;z-index:1;color:#FFFFFF;">'+
-            '<header style="text-align:center;border-bottom:1px solid rgba(231,201,111,.55);padding:4px 0 9px;margin-bottom:8px;">'+
-            '<div style="font-weight:900;font-size:1rem;color:#E7C96F;">میرے وظائف | My Wazaif</div>'+
-            '<h2 style="font-size:1.28rem;color:#E7C96F;margin:4px 0;">🌙 رمضان کریم ٹائم ٹیبل</h2>'+
-            '<h3 style="font-size:1rem;color:#FFFFFF;margin:3px 0;">'+safeCity+'</h3>'+
-            '<p style="font-size:.72rem;color:#FFFFFF;margin:3px 0;">آغازِ رمضان: '+startLabel+' • 30 روزے</p></header>'+
-            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 10px;">'+
-            '<div style="background:#123326;border:1px solid #E7C96F;border-radius:8px;padding:6px;text-align:center;"><strong style="color:#E7C96F;font-size:.75rem;">دعائے سحری (عمومی دعا)</strong><div style="font-size:1rem;line-height:1.7;color:#FFFFFF;">رَبَّنَا تَقَبَّلْ مِنَّا إِنَّكَ أَنْتَ السَّمِيعُ الْعَلِيمُ</div></div>'+
-            '<div style="background:#123326;border:1px solid #E7C96F;border-radius:8px;padding:6px;text-align:center;"><strong style="color:#E7C96F;font-size:.75rem;">دعائے افطار</strong><div style="font-size:.95rem;line-height:1.7;color:#FFFFFF;">ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ</div><small style="color:#E7C96F;">سنن ابی داؤد: 2357</small></div></div>'+
-            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:start;">'+
-            '<section><h3 style="font-size:.78rem;text-align:center;color:#E7C96F;background:#123326;border:1px solid #B58B35;border-radius:7px;padding:5px;margin:0 0 5px;">رمضان 1 تا 15</h3>'+left+'</section>'+
-            '<section><h3 style="font-size:.78rem;text-align:center;color:#E7C96F;background:#123326;border:1px solid #B58B35;border-radius:7px;padding:5px;margin:0 0 5px;">رمضان 16 تا 30</h3>'+right+'</section></div>'+
-            '<p style="font-size:.65rem;color:#FFFFFF;text-align:center;margin:8px 0 0;">سحری کا وقت فجر کے آغاز پر ختم ہوتا ہے اور افطار مغرب کے وقت ہے۔ مقامی مسجد کے اعلان سے اوقات کی تصدیق کرلیں۔</p></div></article>';
-          out.innerHTML=poster;
+          const poster='<article class="ramadan-print-area" style="width:1200px;max-width:none;box-sizing:border-box;direction:rtl;background:#f8f4e8;color:#081A13;border:8px solid #0B2E22;border-radius:16px;padding:20px;font-family:sans-serif;overflow:hidden;">'+
+            '<header style="text-align:center;border-bottom:3px solid #C9A24B;padding-bottom:12px;margin-bottom:14px;">'+
+            '<h1 style="margin:0;color:#0B2E22;font-size:32px;font-weight:800;">رَمَضَانُ الْمُبَارَك ٹائم ٹیبل</h1>'+
+            '<div style="color:#7A1C1C;font-size:20px;font-weight:800;margin-top:4px;">'+safeCity+'</div>'+
+            '<div style="color:#526861;font-size:15px;font-weight:700;margin-top:3px;">آغازِ رمضان: '+startLabel+' • 30 روزے</div></header>'+
+            '<div style="display:flex;direction:ltr;gap:14px;margin-bottom:14px;align-items:stretch;">'+
+            '<section dir="rtl" style="flex:1;min-width:0;background:#0B2E22;color:#fff;border:2px solid #C9A24B;border-radius:10px;padding:12px;text-align:center;">'+
+            '<div style="color:#E7C96F;font-size:16px;font-weight:800;margin-bottom:5px;">سحری کی دعا (روزہ کی نیت)</div>'+
+            '<div style="font-size:25px;font-weight:700;line-height:1.7;">نَوَيْتُ صَوْمَ غَدٍ مِنْ شَهْرِ رَمَضَان</div></section>'+
+            '<section dir="rtl" style="flex:1;min-width:0;background:#0B2E22;color:#fff;border:2px solid #C9A24B;border-radius:10px;padding:12px;text-align:center;">'+
+            '<div style="color:#E7C96F;font-size:16px;font-weight:800;margin-bottom:5px;">افطار کی دعا</div>'+
+            '<div style="font-size:23px;font-weight:700;line-height:1.7;">اللَّهُمَّ لَكَ صُمْتُ وَبِكَ آمَنْتُ وَعَلَيْكَ تَوَكَّلْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ</div></section></div>'+
+            '<div style="display:flex;direction:ltr;gap:16px;align-items:flex-start;">'+
+            '<section dir="rtl" style="flex:1;min-width:0;"><h2 style="font-size:18px;text-align:center;color:#E7C96F;background:#0B2E22;border:1px solid #C9A24B;border-radius:7px;padding:7px;margin:0 0 6px;">رمضان 1 تا 15</h2>'+left+'</section>'+
+            '<section dir="rtl" style="flex:1;min-width:0;"><h2 style="font-size:18px;text-align:center;color:#E7C96F;background:#0B2E22;border:1px solid #C9A24B;border-radius:7px;padding:7px;margin:0 0 6px;">رمضان 16 تا 30</h2>'+right+'</section></div>'+
+            '<div style="text-align:center;color:#0B2E22;font-size:14px;font-weight:800;margin-top:12px;">نوٹ: احتیاطاً سحری ختم ہونے سے 2 منٹ پہلے کھانا پینا بند کریں۔ — میرے وظائف ایپ</div></article>';
+          out.innerHTML='<div style="width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px;">'+poster+'</div>';
           status.textContent='30 دنوں کا ایک ہی دو کالم والا رمضان پوسٹر تیار ہوگیا۔';
           ramadanExportActions.style.display='flex';
         }catch(error){status.textContent=error.message||'اوقات حاصل نہیں ہو سکے؛ انٹرنیٹ چیک کریں۔';}
@@ -4307,8 +4311,10 @@ body.quran-reading #view-quran #quranReaderView {
         try{
           button.disabled=true;button.textContent='PDF محفوظ ہو رہی ہے…';
           const images=await captureRamadanCards();
-          const JsPDF=await loadRamadanPdfLibrary(),pdf=new JsPDF({orientation:'portrait',unit:'mm',format:'a4'});
-          pdf.addImage(images[0],'PNG',4,4,202,289);
+          const JsPDF=await loadRamadanPdfLibrary(),pdf=new JsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+          const pageW=pdf.internal.pageSize.getWidth(),pageH=pdf.internal.pageSize.getHeight(),img=pdf.getImageProperties(images[0]),margin=5;
+          const fit=Math.min((pageW-margin*2)/img.width,(pageH-margin*2)/img.height),imgW=img.width*fit,imgH=img.height*fit;
+          pdf.addImage(images[0],'PNG',(pageW-imgW)/2,(pageH-imgH)/2,imgW,imgH);
           const dataUri=pdf.output('datauristring'),base64=dataUri.split(',')[1];
           const fs=window.AppFilesystem&&window.AppFilesystem.Filesystem;
           const dir=window.AppFilesystem&&window.AppFilesystem.Directory;
@@ -4325,6 +4331,12 @@ body.quran-reading #view-quran #quranReaderView {
           }
         }catch(error){showToast(error.message||'PDF محفوظ نہیں ہوسکی۔');}
         finally{button.disabled=false;button.textContent='📥 کارڈ / PDF ڈاؤنلوڈ کریں';}
+      });
+      document.getElementById('ramadanDownloadImageBtn')?.addEventListener('click',async()=>{
+        const button=document.getElementById('ramadanDownloadImageBtn');
+        try{button.disabled=true;const images=await captureRamadanCards();const link=document.createElement('a');link.href=images[0];link.download='My-Wazaif-Ramadan-Timetable-HD.png';document.body.appendChild(link);link.click();link.remove();showToast('HD تصویر ڈاؤنلوڈ شروع ہوگیا۔');}
+        catch(error){showToast(error.message||'تصویر محفوظ نہیں ہوسکی۔');}
+        finally{button.disabled=false;}
       });
       document.getElementById('ramadanShareBtn')?.addEventListener('click',async()=>{
         const button=document.getElementById('ramadanShareBtn');
@@ -4476,7 +4488,7 @@ body.quran-reading #view-quran #quranReaderView {
         const saved = state.qaza && state.qaza.lastTimings;
         const dateNow = new Date();
         const greg = new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',year:'numeric'}).format(dateNow);
-        const weekday = new Intl.DateTimeFormat('en-US',{weekday:'long'}).format(dateNow);
+        const weekday = new Intl.DateTimeFormat('ur-PK',{weekday:'long'}).format(dateNow);
         const apiHijri = state.qaza && state.qaza.lastTimings && state.qaza.lastTimings.dateInfo && state.qaza.lastTimings.dateInfo.hijri;
         const hijriMonths = { 'Muharram':'محرم','Safar':'صفر','Rabi al-Awwal':'ربیع الاول','Rabi al-Thani':'ربیع الثانی','Jumada al-Ula':'جمادی الاولی','Jumada al-Akhirah':'جمادی الآخرہ','Rajab':'رجب','Shaʻban':'شعبان','Ramadan':'رمضان','Shawwal':'شوال','Dhu al-Qadah':'ذوالقعدہ','Dhu al-Hijjah':'ذوالحجہ' };
         const hijriDate = new Date(dateNow.getTime() + (Number(state.settings.hijriDateOffset)||0)*86400000);
@@ -4606,6 +4618,7 @@ body.quran-reading #view-quran #quranReaderView {
       }
       async function searchPrayerCity(){const input=document.getElementById('prayerCitySearch');await showPrayerCitySuggestions((input.value||'').trim());}
       document.getElementById('prayerCitySearch').addEventListener('input',e=>{clearTimeout(citySuggestTimer);citySuggestTimer=setTimeout(()=>showPrayerCitySuggestions(e.target.value.trim()),250);});
+      document.getElementById('citySearchGpsBtn')?.addEventListener('click',refreshPrayerTimes);
       document.getElementById('prayerCitySuggestions').addEventListener('click',e=>{const b=e.target.closest('[data-city-index]');if(b){const p=citySuggestResults[Number(b.dataset.cityIndex)];if(p)selectPrayerCity(p);}});
       document.getElementById('qazaDailyDate').addEventListener('change', renderQaza);
       document.getElementById('qazaDailyPanel').addEventListener('click',e=>{
