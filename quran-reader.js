@@ -104,128 +104,33 @@
   }
 
 
-  function status(message){const el=$('quranStatus');if(el)el.textContent=message;}
-  function openDB(){
-    return new Promise((resolve,reject)=>{
-      const request=indexedDB.open(DB,1);
-      request.onupgradeneeded=()=>request.result.createObjectStore(STORE);
-      request.onsuccess=()=>resolve(request.result);
-      request.onerror=()=>reject(request.error);
-    });
+const QURAN_OFFSET=3;
+const PARA_PAGES=[1,22,42,62,82,102,122,142,162,182,202,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
+const SURAH_LIST=[
+{n:1,ar:"الفاتحة",ur:"الفاتحہ",p:1},{n:2,ar:"البقرة",ur:"البقرہ",p:2},{n:3,ar:"آل عمران",ur:"آلِ عمران",p:50},{n:4,ar:"النساء",ur:"النساء",p:77},{n:5,ar:"المائدة",ur:"المائدہ",p:106},{n:6,ar:"الأنعام",ur:"الانعام",p:128},{n:7,ar:"الأعراف",ur:"الاعراف",p:151},{n:8,ar:"الأنفال",ur:"الانفال",p:177},{n:9,ar:"التوبة",ur:"التوبہ",p:187},{n:10,ar:"يونس",ur:"یونس",p:208},{n:11,ar:"هود",ur:"ہود",p:221},{n:12,ar:"يوسف",ur:"یوسف",p:235},{n:13,ar:"الرعد",ur:"الرعد",p:249},{n:14,ar:"إبراهيم",ur:"ابراہیم",p:255},{n:15,ar:"الحجر",ur:"الحجر",p:262},{n:16,ar:"النحل",ur:"النحل",p:267},{n:17,ar:"الإسراء",ur:"الاسراء",p:282},{n:18,ar:"الكهف",ur:"الکہف",p:293},{n:19,ar:"مريم",ur:"مریم",p:305},{n:20,ar:"طه",ur:"طٰہٰ",p:312},{n:21,ar:"الأنبياء",ur:"الانبیاء",p:322},{n:22,ar:"الحج",ur:"الحج",p:332},{n:23,ar:"المؤمنون",ur:"المومنون",p:342},{n:24,ar:"النور",ur:"النور",p:350},{n:25,ar:"الفرقان",ur:"الفرقان",p:359},{n:26,ar:"الشعراء",ur:"الشعراء",p:367},{n:27,ar:"النمل",ur:"النمل",p:377},{n:28,ar:"القصص",ur:"القصص",p:385},{n:29,ar:"العنكبوت",ur:"العنکبوت",p:396},{n:30,ar:"الروم",ur:"الروم",p:404},{n:31,ar:"لقمان",ur:"لقمان",p:411},{n:32,ar:"السجدة",ur:"السجدہ",p:415},{n:33,ar:"الأحزاب",ur:"الاحزاب",p:418},{n:34,ar:"سبأ",ur:"سبا",p:428},{n:35,ar:"فاطر",ur:"فاطر",p:434},{n:36,ar:"يس",ur:"یٰسٓ",p:440},{n:37,ar:"الصافات",ur:"الصافات",p:446},{n:38,ar:"ص",ur:"ص",p:453},{n:39,ar:"الزمر",ur:"الزمر",p:458},{n:40,ar:"غافر",ur:"غافر",p:467},{n:41,ar:"فصلت",ur:"فصلت",p:477},{n:42,ar:"الشورى",ur:"الشوریٰ",p:483},{n:43,ar:"الزخرف",ur:"الزخرف",p:489},{n:44,ar:"الدخان",ur:"الدخان",p:496},{n:45,ar:"الجاثية",ur:"الجاثیہ",p:499},{n:46,ar:"الأحقاف",ur:"الاحقاف",p:502},{n:47,ar:"محمد",ur:"محمد",p:507},{n:48,ar:"الفتح",ur:"الفتح",p:511},{n:49,ar:"الحجرات",ur:"الحجرات",p:515},{n:50,ar:"ق",ur:"ق",p:518},{n:51,ar:"الذاريات",ur:"الذاریات",p:520},{n:52,ar:"الطور",ur:"الطور",p:523},{n:53,ar:"النجم",ur:"النجم",p:526},{n:54,ar:"القمر",ur:"القمر",p:528},{n:55,ar:"الرحمن",ur:"الرحمٰن",p:531},{n:56,ar:"الواقعة",ur:"الواقعہ",p:534},{n:57,ar:"الحديد",ur:"الحدید",p:537},{n:58,ar:"المجادلة",ur:"المجادلہ",p:542},{n:59,ar:"الحشر",ur:"الحشر",p:545},{n:60,ar:"الممتحنة",ur:"الممتحنہ",p:549},{n:61,ar:"الصف",ur:"الصف",p:551},{n:62,ar:"الجمعة",ur:"الجمعہ",p:553},{n:63,ar:"المنافقون",ur:"المنافقون",p:554},{n:64,ar:"التغابن",ur:"التغابن",p:556},{n:65,ar:"الطلاق",ur:"الطلاق",p:558},{n:66,ar:"التحريم",ur:"التحریم",p:560},{n:67,ar:"الملك",ur:"الملک",p:562},{n:68,ar:"القلم",ur:"القلم",p:564},{n:69,ar:"الحاقة",ur:"الحاقہ",p:566},{n:70,ar:"المعارج",ur:"المعارج",p:568},{n:71,ar:"نوح",ur:"نوح",p:570},{n:72,ar:"الجن",ur:"الجن",p:572},{n:73,ar:"المزمل",ur:"المزمل",p:574},{n:74,ar:"المدثر",ur:"المدثر",p:575},{n:75,ar:"القيامة",ur:"القیامہ",p:577},{n:76,ar:"الإنسان",ur:"الدہر",p:578},{n:77,ar:"المرسلات",ur:"المرسلات",p:580},{n:78,ar:"النبأ",ur:"النبا",p:582},{n:79,ar:"النازعات",ur:"النازعات",p:583},{n:80,ar:"عبس",ur:"عبس",p:585},{n:81,ar:"التكوير",ur:"التکویر",p:586},{n:82,ar:"الانفطار",ur:"الانفطار",p:587},{n:83,ar:"المطففين",ur:"المطففین",p:587},{n:84,ar:"الانشقاق",ur:"الانشقاق",p:589},{n:85,ar:"البروج",ur:"البروج",p:590},{n:86,ar:"الطارق",ur:"الطارق",p:591},{n:87,ar:"الأعلى",ur:"الاعلیٰ",p:591},{n:88,ar:"الغاشية",ur:"الغاشیہ",p:592},{n:89,ar:"الفجر",ur:"الفجر",p:593},{n:90,ar:"البلد",ur:"البلد",p:594},{n:91,ar:"الشمس",ur:"الشمس",p:595},{n:92,ar:"الليل",ur:"اللیل",p:595},{n:93,ar:"الضحى",ur:"الضحیٰ",p:596},{n:94,ar:"الشرح",ur:"الم نشرح",p:596},{n:95,ar:"التين",ur:"التین",p:597},{n:96,ar:"العلق",ur:"العلق",p:597},{n:97,ar:"القدر",ur:"القدر",p:598},{n:98,ar:"البينة",ur:"البینہ",p:598},{n:99,ar:"الزلزلة",ur:"الزلزلہ",p:599},{n:100,ar:"العاديات",ur:"العادیات",p:599},{n:101,ar:"القارعة",ur:"القارعہ",p:600},{n:102,ar:"التكاثر",ur:"التکاثر",p:600},{n:103,ar:"العصر",ur:"العصر",p:601},{n:104,ar:"الهمزة",ur:"الہمزہ",p:601},{n:105,ar:"الفيل",ur:"الفیل",p:601},{n:106,ar:"قريش",ur:"قریش",p:602},{n:107,ar:"الماعون",ur:"الماعون",p:602},{n:108,ar:"الكوثر",ur:"الکوثر",p:602},{n:109,ar:"الكافرون",ur:"الکافرون",p:603},{n:110,ar:"النصر",ur:"النصر",p:603},{n:111,ar:"المسد",ur:"اللہب",p:603},{n:112,ar:"الإخلاص",ur:"الاخلاص",p:604},{n:113,ar:"الفلق",ur:"الفلق",p:604},{n:114,ar:"الناس",ur:"الناس",p:604}];
+
+  const PDF_PATH='./assets/quran.pdf',LAST_PAGE_KEY='quranLastPage',FAV_KEY='quranFavoritesV1',THEME_KEY='quranReadingTheme';
+  let pdfDoc=null,currentZoom=1,readingTheme=localStorage.getItem(THEME_KEY)||'night',activeTab='surah',loadedThrough=0,loadingBatch=false,pageObserver=null,bottomObserver=null;
+  const readerEl=id=>document.getElementById(id);
+  function savedPage(){return Math.max(1,Number(localStorage.getItem(LAST_PAGE_KEY)||localStorage.getItem(PAGE_KEY))||1);}
+  function saveCurrentPage(n){page=Math.max(1,Math.min(Number(n)||1,pdfDoc?pdfDoc.numPages:9999));localStorage.setItem(PAGE_KEY,String(page));localStorage.setItem(LAST_PAGE_KEY,String(page));$('quranPageLabel').textContent='صفحہ '+page+(pdfDoc?' / '+pdfDoc.numPages:'');updateGoalUI();}
+  function getFavs(){try{return JSON.parse(localStorage.getItem(FAV_KEY)||'[]');}catch(e){return [];}}
+  function toggleFav(n){const f=getFavs(),i=f.indexOf(n);if(i>=0)f.splice(i,1);else f.push(n);localStorage.setItem(FAV_KEY,JSON.stringify(f));renderList();}
+  function applyTheme(){const w=$('quranScrollWrap');if(!w)return;const styles={night:['#081A13','#fff'],sepia:['#f1e6cc','#352b1e'],day:['#fff','#222']};const c=styles[readingTheme]||styles.night;w.style.background=c[0];w.style.color=c[1];$('quranReaderView').style.background=c[0];$('quranThemeBtn').textContent=readingTheme==='night'?'Night':readingTheme==='sepia'?'Sepia':'Day';localStorage.setItem(THEME_KEY,readingTheme);}
+  function cardButton(label,detail,action,star){const b=document.createElement('button');b.type='button';b.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px;border:1px solid rgba(231,201,111,.35);border-radius:10px;background:#1D4332;color:#fff;text-align:right;font-weight:700;';const t=document.createElement('span');t.textContent=label+(detail?' — '+detail:'');const s=document.createElement('span');s.textContent=star?'★':'›';s.style.color='#E7C96F';b.append(t,s);b.addEventListener('click',action);return b;}
+  function renderList(){const list=$('quranListView'),q=($('quranSearch').value||'').trim().toLowerCase();list.innerHTML='';let rows=[];
+    if(activeTab==='surah')rows=SURAH_LIST.filter(x=>(x.ur+' '+x.ar+' '+x.n).toLowerCase().includes(q)).map(x=>({label:x.n+'. '+x.ur+' ('+x.ar+')',detail:'صفحہ '+(x.p+QURAN_OFFSET),run:()=>openPage(x.p+QURAN_OFFSET),star:x.n}));
+    else if(activeTab==='para')rows=PARA_PAGES.map((p,i)=>({label:'پارہ '+(i+1),detail:'صفحہ '+(p+QURAN_OFFSET),run:()=>openPage(p+QURAN_OFFSET)})).filter(x=>(x.label+' '+x.detail).includes(q));
+    else rows=SURAH_LIST.filter(x=>getFavs().includes(x.n)).map(x=>({label:x.n+'. '+x.ur+' ('+x.ar+')',detail:'صفحہ '+(x.p+QURAN_OFFSET),run:()=>openPage(x.p+QURAN_OFFSET),star:x.n}));
+    if(!rows.length){const p=document.createElement('p');p.textContent='کوئی نتیجہ نہیں ملا۔';list.append(p);}
+    rows.forEach(x=>{const b=cardButton(x.label,x.detail, x.run,activeTab==='surah'&&getFavs().includes(x.star));if(activeTab==='surah'||activeTab==='fav'){b.addEventListener('contextmenu',e=>{e.preventDefault();toggleFav(x.star);});const fav=document.createElement('button');fav.type='button';fav.textContent=getFavs().includes(x.star)?'★':'☆';fav.style.cssText='background:transparent;border:0;color:#E7C96F;font-size:20px;padding:4px 8px;';fav.addEventListener('click',e=>{e.stopPropagation();toggleFav(x.star);});b.append(fav);}list.append(b);});
   }
-  async function saveFile(file){
-    const db=await openDB();
-    await new Promise((resolve,reject)=>{
-      const tx=db.transaction(STORE,'readwrite');
-      tx.objectStore(STORE).put(file,KEY);
-      tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
-    });
-    db.close();
-  }
-  async function loadFile(){
-    const db=await openDB();
-    const value=await new Promise((resolve,reject)=>{
-      const request=db.transaction(STORE).objectStore(STORE).get(KEY);
-      request.onsuccess=()=>resolve(request.result);
-      request.onerror=()=>reject(request.error);
-    });
-    db.close();return value;
-  }
-  async function removeFile(){
-    const db=await openDB();
-    await new Promise((resolve,reject)=>{
-      const tx=db.transaction(STORE,'readwrite');
-      tx.objectStore(STORE).delete(KEY);
-      tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
-    });
-    db.close();
-  }
-  function syncReadingMode(){
-    const pane=$('view-quran');
-    document.body.classList.toggle('quran-reading',!!pane&&pane.classList.contains('active'));
-  }
-  async function render(){
-    if(!pdf)return;
-    if(rendering){pending=true;return;}
-    rendering=true;
-    try{
-      const pdfPage=await pdf.getPage(page);
-      const base=pdfPage.getViewport({scale:1});
-      const dpr=Math.min(window.devicePixelRatio||1,2);
-      const canvas=$('quranCanvas'),wrap=$('quranCanvasWrap');
-      const availableWidth=Math.max(240,(wrap&&wrap.clientWidth?wrap.clientWidth:window.innerWidth));
-      const fitScale=availableWidth/base.width;
-      const cssScale=fitScale*zoomFactor;
-      const viewport=pdfPage.getViewport({scale:cssScale*dpr});
-      const ctx=canvas.getContext('2d');
-      canvas.width=Math.floor(viewport.width);
-      canvas.height=Math.floor(viewport.height);
-      canvas.style.width=Math.round(base.width*cssScale)+'px';
-      canvas.style.height=Math.round(base.height*cssScale)+'px';
-      await pdfPage.render({canvasContext:ctx,viewport}).promise;
-      $('quranPageLabel').textContent=page+' / '+pdf.numPages;
-      $('quranPrev').disabled=page<=1;
-      $('quranNext').disabled=page>=pdf.numPages;
-      localStorage.setItem(PAGE_KEY,String(page));
-      updateGoalUI();
-    }catch(error){status('صفحہ کھولنے میں مسئلہ: '+error.message);}
-    finally{rendering=false;if(pending){pending=false;render();}}
-  }
-  function showPdf(documentRef){
-    pdf=documentRef;
-    page=Math.max(1,Math.min(Number(localStorage.getItem(PAGE_KEY))||1,pdf.numPages));
-    $('quranControls').style.display='flex';
-    $('quranCanvasWrap').style.display='block';
-    $('quranDeleteBtn').style.display='none';
-    status('15 سطری حافظی قرآن تیار ہے۔ کل صفحات: '+pdf.numPages+' — اب آف لائن بھی دستیاب ہے۔');
-    render();
-  }
-  async function loadBundledQuran(){
-    status('15 سطری حافظی قرآن کھل رہا ہے…');
-    const task=pdfjsLib.getDocument({url:'./assets/quran.pdf',disableAutoFetch:false,disableStream:false});
-    const documentRef=await task.promise;
-    showPdf(documentRef);
-  }
-  async function useSavedQuran(){
-    const saved=await loadFile();
-    if(!saved)return false;
-    const bytes=await saved.arrayBuffer();
-    const documentRef=await pdfjsLib.getDocument({data:bytes}).promise;
-    showPdf(documentRef);
-    $('quranDeleteBtn').style.display='block';
-    return true;
-  }
-  function bindControls(){
-    $('quranPrev').addEventListener('click',()=>{if(page>1){page--;render();}});
-    $('quranNext').addEventListener('click',()=>{if(pdf&&page<pdf.numPages){page++;render();}});
-    $('quranZoomIn').addEventListener('click',()=>{zoomFactor=Math.min(2.4,zoomFactor+.2);render();});
-    $('quranZoomOut').addEventListener('click',()=>{zoomFactor=Math.max(.7,zoomFactor-.2);render();});
-    $('quranZoomReset').addEventListener('click',()=>{zoomFactor=1;render();});
-    $('quranDeleteBtn').addEventListener('click',async()=>{
-      try{await removeFile();pdf=null;$('quranControls').style.display='none';$('quranCanvasWrap').style.display='none';$('quranDeleteBtn').style.display='none';status('محفوظ PDF ہٹا دی گئی ہے۔');}
-      catch(error){status('فائل ہٹانے میں مسئلہ: '+error.message);}
-    });
-    let touchStartX=0;
-    $('quranCanvasWrap').addEventListener('touchstart',event=>{touchStartX=event.changedTouches[0].clientX;},{passive:true});
-    $('quranCanvasWrap').addEventListener('touchend',event=>{
-      const delta=event.changedTouches[0].clientX-touchStartX;
-      if(Math.abs(delta)>65){if(delta<0&&page<pdf.numPages)page++;else if(delta>0&&page>1)page--;render();}
-    },{passive:true});
-    window.addEventListener('resize',()=>{if(pdf)render();});
-  }
-  document.addEventListener('DOMContentLoaded',async()=>{
-    if(!$('quranCanvas')||!window.pdfjsLib)return;
-    bindControls();
-    bindGoalControls();
-    syncReadingMode();
-    const pane=$('view-quran');
-    if(pane)new MutationObserver(syncReadingMode).observe(pane,{attributes:true,attributeFilter:['class']});
-    try{await loadBundledQuran();}
-    catch(error){
-      console.error('Bundled Hafizi Quran failed:',error);
-      try{if(await useSavedQuran())return;}
-      catch(savedError){console.error('Saved Quran fallback failed:',savedError);}
-      status('قرآن فائل APK میں نہیں ملی۔ براہِ کرم نئی APK بننے کے بعد انسٹال کریں۔');
-    }
-  });
+  async function ensurePdf(){if(pdfDoc)return pdfDoc;if(!window.pdfjsLib)throw new Error('PDF.js دستیاب نہیں');pdfjsLib.GlobalWorkerOptions.workerSrc='./pdf.worker.min.js';const task=pdfjsLib.getDocument({url:PDF_PATH,disableAutoFetch:false,disableStream:false});pdfDoc=await task.promise;return pdfDoc;}
+  function renderPage(n){return pdfDoc.getPage(n).then(async pg=>{const base=pg.getViewport({scale:1}),available=Math.max(260,Math.min(window.innerWidth-16,900)),fit=available/base.width,scale=fit*currentZoom,dpr=Math.min(window.devicePixelRatio||1,2),vp=pg.getViewport({scale:scale*dpr});const canvas=document.createElement('canvas');canvas.dataset.page=String(n);canvas.style.cssText='display:block;max-width:100%;height:auto;background:white;box-shadow:0 2px 12px #0005;border-radius:2px;';canvas.width=Math.floor(vp.width);canvas.height=Math.floor(vp.height);canvas.style.width=Math.round(base.width*scale)+'px';canvas.style.height=Math.round(base.height*scale)+'px';canvas.setAttribute('aria-label','قرآن صفحہ '+n);await pg.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;const holder=document.createElement('div');holder.dataset.page=String(n);holder.style.cssText='width:100%;display:flex;justify-content:center;';holder.append(canvas);return holder;});}
+  async function loadMorePages(){if(loadingBatch||!pdfDoc||loadedThrough>=pdfDoc.numPages)return;loadingBatch=true;const wrap=$('quranScrollWrap'),sentinel=$('quranLoadMore');if(sentinel)sentinel.remove();const start=loadedThrough+1,end=Math.min(pdfDoc.numPages,loadedThrough+5);try{for(let n=start;n<=end;n++){const node=await renderPage(n);wrap.append(node);loadedThrough=n;}observePageNodes();}catch(e){console.error('Quran page render failed',e);const err=document.createElement('p');err.textContent='صفحہ لوڈ نہیں ہو سکا: '+e.message;wrap.append(err);}finally{const s=document.createElement('div');s.id='quranLoadMore';s.style.height='8px';wrap.append(s);loadingBatch=false;if(bottomObserver)bottomObserver.observe(s);}}
+  function observePageNodes(){if(pageObserver)pageObserver.disconnect();const wrap=$('quranScrollWrap');pageObserver=new IntersectionObserver(entries=>{const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio);if(visible.length){const n=Number(visible[0].target.dataset.page);if(n)saveCurrentPage(n);}}, {root:wrap,threshold:[.25,.5,.75]});wrap.querySelectorAll('[data-page]').forEach(el=>pageObserver.observe(el));}
+  async function openPage(startPage){await ensurePdf();$('quranHeader').style.display='none';$('quranListView').style.display='none';$('quranReaderView').style.display='block';const wrap=$('quranScrollWrap');wrap.innerHTML='';loadedThrough=0;saveCurrentPage(Math.max(1,Math.min(Number(startPage)||savedPage(),pdfDoc.numPages)));if(bottomObserver)bottomObserver.disconnect();bottomObserver=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))loadMorePages();},{root:wrap,rootMargin:'500px 0px',threshold:0});await loadMorePages();applyTheme();wrap.scrollTop=0;}
+  function backToList(){if(pageObserver)pageObserver.disconnect();if(bottomObserver)bottomObserver.disconnect();$('quranReaderView').style.display='none';$('quranHeader').style.display='block';$('quranListView').style.display='flex';renderList();}
+  function initQuranUI(){document.querySelectorAll('#quranTabs [data-qtab]').forEach(btn=>btn.addEventListener('click',()=>{activeTab=btn.dataset.qtab;document.querySelectorAll('#quranTabs [data-qtab]').forEach(x=>{const on=x===btn;x.style.background=on?'#E7C96F':'rgba(29,67,50,.85)';x.style.color=on?'#081A13':'#fff';});renderList();}));$('quranSearch').addEventListener('input',renderList);$('quranResumeBtn').addEventListener('click',()=>openPage(savedPage()).catch(e=>alert(e.message)));$('quranBackToList').addEventListener('click',backToList);$('quranZoomIn').addEventListener('click',async()=>{currentZoom=Math.min(2.2,currentZoom+.15);const p=savedPage();await openPage(p);});$('quranZoomOut').addEventListener('click',async()=>{currentZoom=Math.max(.65,currentZoom-.15);const p=savedPage();await openPage(p);});$('quranThemeBtn').addEventListener('click',()=>{readingTheme=readingTheme==='night'?'sepia':readingTheme==='sepia'?'day':'night';applyTheme();});$('quranScrollWrap').addEventListener('scroll',()=>{const wrap=$('quranScrollWrap'),items=[...wrap.querySelectorAll('[data-page]')];if(!items.length)return;const mid=wrap.getBoundingClientRect().top+wrap.clientHeight*.35;let best=items[0],dist=Infinity;items.forEach(el=>{const r=el.getBoundingClientRect(),d=Math.abs((r.top+r.bottom)/2-mid);if(d<dist){dist=d;best=el;}});saveCurrentPage(Number(best.dataset.page));if(wrap.scrollTop+wrap.clientHeight>=wrap.scrollHeight-900)loadMorePages();},{passive:true});renderList();applyTheme();}
+  document.addEventListener('DOMContentLoaded',async()=>{if(!$('quranScrollWrap')||!window.pdfjsLib)return;bindGoalControls();initQuranUI();syncReadingMode();const pane=$('view-quran');if(pane)new MutationObserver(syncReadingMode).observe(pane,{attributes:true,attributeFilter:['class']});try{await ensurePdf();const last=savedPage();$('quranPageLabel').textContent='صفحہ '+last+' / '+pdfDoc.numPages;}catch(error){console.error('Bundled Quran load failed',error);$('quranListView').textContent='قرآن فائل APK میں دستیاب نہیں۔ نئی APK انسٹال کریں۔';}});
 })();

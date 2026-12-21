@@ -1409,29 +1409,33 @@
       </div>
 
       <!-- OFFLINE QURAN READER -->
-      <section id="view-quran" class="view-pane quran-fullscreen">
-        <div class="form-card" style="padding:16px;">
-          <h2 style="margin:0 0 8px;color:var(--emerald-900);text-align:center;">📖 قرآن مجید — 15 سطری</h2>
-          <p style="margin:0 0 12px;text-align:center;color:var(--text-muted);">مکمل 15 سطری قرآن ایپ کے اندر شامل ہے؛ پہلی بار کھلنے کے بعد ہمیشہ آف لائن پڑھیں۔</p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
-            <span style="font-size:.82rem;color:var(--text-muted);">مکمل قرآن ایپ کے اندر محفوظ ہے۔</span>
-          </div>
-          
-          <p id="quranStatus" role="status" style="text-align:center;font-size:.85rem;color:var(--text-muted);margin:10px 0;"></p>
-          <div id="quranControls" style="display:none;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0;">
-            <button class="btn-outline-sm" id="quranPrev">پچھلا صفحہ</button>
-            <span id="quranPageLabel" style="font-family:Arial,sans-serif;font-weight:700;">1 / 1</span>
-            <button class="btn-outline-sm" id="quranNext">اگلا صفحہ</button>
-            <button class="btn-outline-sm" id="quranZoomOut">−</button>
-            <button class="btn-outline-sm" id="quranZoomIn">＋</button>
-            <button class="btn-outline-sm" id="quranZoomReset">اصل سائز</button>
-          </div>
-          <div id="quranCanvasWrap" style="display:none;overflow:auto;background:#e9e4d8;border:1px solid #c9c1ad;border-radius:10px;text-align:center;padding:8px;max-height:70vh;">
-            <canvas id="quranCanvas" style="display:block;margin:auto;max-width:100%;height:auto;background:white;box-shadow:0 2px 12px #0002;"></canvas>
-          </div>
-          <button id="quranDeleteBtn" class="btn-outline-sm" type="button" style="display:none;margin:12px auto 0;">محفوظ PDF ہٹائیں</button>
-        </div>
-      </section>
+      <section id="view-quran" class="view-pane" style="padding:0;background:#081A13;color:#fff;min-height:100vh;">
+  <div id="quranHeader" style="position:sticky;top:0;z-index:20;background:rgba(8,26,19,.96);border-bottom:1px solid rgba(231,201,111,.35);padding:10px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+      <h2 style="margin:0;color:#E7C96F;font-size:18px;font-weight:800;">📖 قرآن مجید (15 سطری)</h2>
+      <button id="quranResumeBtn" type="button" style="background:#E7C96F;color:#081A13;border:0;border-radius:8px;padding:6px 10px;font-weight:800;font-size:12px;">تلاوت جاری رکھیں</button>
+    </div>
+    <div id="quranTabs" style="display:flex;gap:6px;">
+      <button type="button" data-qtab="surah" class="qtab active" style="flex:1;padding:8px;border-radius:8px;border:1px solid #E7C96F;background:#E7C96F;color:#081A13;font-weight:800;">سورتیں (114)</button>
+      <button type="button" data-qtab="para" class="qtab" style="flex:1;padding:8px;border-radius:8px;border:1px solid rgba(231,201,111,.4);background:rgba(29,67,50,.85);color:#fff;font-weight:700;">پارے (30)</button>
+      <button type="button" data-qtab="fav" class="qtab" style="flex:1;padding:8px;border-radius:8px;border:1px solid rgba(231,201,111,.4);background:rgba(29,67,50,.85);color:#fff;font-weight:700;">پسندیدہ ★</button>
+    </div>
+    <input id="quranSearch" type="text" placeholder="سورت یا پارہ تلاش کریں..." style="width:100%;margin-top:8px;padding:8px 10px;border-radius:8px;border:1px solid rgba(231,201,111,.35);background:rgba(29,67,50,.7);color:#fff;font-weight:700;box-sizing:border-box;" />
+  </div>
+  <div id="quranListView" style="padding:10px;display:flex;flex-direction:column;gap:8px;"></div>
+  <div id="quranReaderView" style="display:none;position:relative;height:100vh;background:#081A13;">
+    <div id="quranReaderBar" style="position:fixed;top:0;left:0;right:0;z-index:30;background:rgba(8,26,19,.96);border-bottom:1px solid rgba(231,201,111,.35);padding:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+      <button id="quranBackToList" type="button" style="background:rgba(29,67,50,.9);color:#E7C96F;border:1px solid #E7C96F;border-radius:6px;padding:5px 10px;font-weight:800;">‹ فہرست</button>
+      <span id="quranPageLabel" style="color:#E7C96F;font-weight:800;font-size:13px;">صفحہ 4</span>
+      <div style="display:flex;gap:4px;">
+        <button id="quranZoomOut" type="button" style="padding:5px 9px;border-radius:6px;border:1px solid #E7C96F;background:#1D4332;color:#fff;font-weight:800;">−</button>
+        <button id="quranZoomIn" type="button" style="padding:5px 9px;border-radius:6px;border:1px solid #E7C96F;background:#1D4332;color:#fff;font-weight:800;">+</button>
+        <button id="quranThemeBtn" type="button" style="padding:5px 9px;border-radius:6px;border:1px solid #E7C96F;background:#E7C96F;color:#081A13;font-weight:800;">موڈ</button>
+      </div>
+    </div>
+    <div id="quranScrollWrap" style="position:absolute;top:52px;bottom:0;left:0;right:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px;box-sizing:border-box;"></div>
+  </div>
+</section>
       <section id="view-quran-goal" class="view-pane">
         <div class="form-card">
           <h2 style="margin:0 0 8px;color:var(--emerald-900);">🎯 قرآن پڑھنے کا روزانہ ہدف</h2>
