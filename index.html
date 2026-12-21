@@ -4450,12 +4450,11 @@
         const capacitor = window.Capacitor;
         const nativeGeo = window.AppGeolocation || (capacitor && capacitor.Plugins && capacitor.Plugins.Geolocation);
         if (capacitor && typeof capacitor.isNativePlatform === 'function' && capacitor.isNativePlatform() && nativeGeo) {
-          let permission = await nativeGeo.checkPermissions();
-          if (permission.location !== 'granted' && permission.coarseLocation !== 'granted') {
-            permission = await nativeGeo.requestPermissions();
-          }
-          if (permission.location !== 'granted' && permission.coarseLocation !== 'granted') throw new Error('LOCATION_PERMISSION_DENIED');
-          const position = await nativeGeo.getCurrentPosition({ enableHighAccuracy:true, timeout:12000, maximumAge:0 });
+          let permission;
+          try { permission = await nativeGeo.requestPermissions(); }
+          catch (permissionError) { permission = await nativeGeo.checkPermissions(); }
+          if (!permission || (permission.location !== 'granted' && permission.coarseLocation !== 'granted')) throw new Error('LOCATION_PERMISSION_DENIED');
+          const position = await nativeGeo.getCurrentPosition({ enableHighAccuracy:true, timeout:20000, maximumAge:0 });
           return position.coords;
         }
         if (!navigator.geolocation) throw new Error('GEOLOCATION_UNAVAILABLE');
