@@ -230,3 +230,70 @@ body.quran-reading #view-quran #quranReaderView {
   min-height:100% !important;
   overflow:hidden !important;
 }
+
+
+/* FINAL OVERRIDE: Quran reader escapes every app parent and occupies the full WebView. */
+#view-quran,
+#view-quran.view-pane,
+#view-quran #quranListView {
+  width:100% !important;
+  min-height:100dvh !important;
+  max-height:none !important;
+  height:auto !important;
+  margin:0 !important;
+  padding:0 !important;
+  box-sizing:border-box !important;
+}
+#view-quran #quranListView {
+  overflow-y:auto !important;
+  -webkit-overflow-scrolling:touch !important;
+}
+#quranReaderView,
+#view-quran #quranReaderView,
+body.quran-reading #quranReaderView {
+  position:fixed !important;
+  inset:0 !important;
+  width:100vw !important;
+  height:100vh !important;
+  height:100dvh !important;
+  min-height:100dvh !important;
+  max-height:none !important;
+  z-index:9999 !important;
+  margin:0 !important;
+  padding:0 !important;
+  overflow:hidden !important;
+  background:#081A13 !important;
+  box-sizing:border-box !important;
+}
+#quranScrollWrap,
+#quranReaderView #quranScrollWrap {
+  position:absolute !important;
+  top:52px !important;
+  bottom:0 !important;
+  left:0 !important;
+  right:0 !important;
+  width:100% !important;
+  height:calc(100vh - 52px) !important;
+  height:calc(100dvh - 52px) !important;
+  max-height:none !important;
+  overflow-y:auto !important;
+  -webkit-overflow-scrolling:touch !important;
+  margin:0 !important;
+  padding:0 0 24px 0 !important;
+  box-sizing:border-box !important;
+}
+#quranScrollWrap canvas {
+  width:100% !important;
+  max-width:100% !important;
+  height:auto !important;
+  display:block !important;
+}
+body.quran-reading {
+  overflow:hidden !important;
+}
+body.quran-reading .bottom-nav {
+  display:none !important;
+}
+body.quran-reading .app-header {
+  display:none !important;
+}
