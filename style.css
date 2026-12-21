@@ -297,3 +297,14 @@ body.quran-reading .bottom-nav {
 body.quran-reading .app-header {
   display:none !important;
 }
+
+
+/* Landscape Ramadan poster and requested Quran viewport fixes. */
+#ramadanCardOutput { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+#ramadanCardOutput .ramadan-print-area { width:1200px !important; max-width:none !important; }
+#quranListView, #quranListView.quran-list-scroll, #view-quran #quranListView { padding-bottom:110px !important; }
+#quranReaderView, #view-quran #quranReaderView, body.quran-reading #quranReaderView {
+ position:fixed !important; inset:0 !important; width:100vw !important; height:100dvh !important;
+ min-height:100dvh !important; max-height:none !important; z-index:9999 !important;
+ margin:0 !important; overflow:hidden !important; box-sizing:border-box !important;
+}
