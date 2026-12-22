@@ -308,3 +308,25 @@ body.quran-reading .app-header {
  min-height:100dvh !important; max-height:none !important; z-index:9999 !important;
  margin:0 !important; overflow:hidden !important; box-sizing:border-box !important;
 }
+
+
+/* Quran reader: one-page-at-a-time scrolling and functional horizontal zoom. */
+body.quran-reading #quranScrollWrap,
+#quranReaderView #quranScrollWrap {
+  overflow-x:auto !important;
+  overflow-y:auto !important;
+  align-items:flex-start !important;
+  justify-content:flex-start !important;
+  touch-action:pan-x pan-y !important;
+}
+#quranScrollWrap > [data-page] {
+  width:max-content !important;
+  min-width:100% !important;
+  flex:0 0 auto !important;
+}
+#quranScrollWrap canvas {
+  width:var(--quran-render-width) !important;
+  max-width:none !important;
+  height:auto !important;
+  flex:0 0 auto !important;
+}
