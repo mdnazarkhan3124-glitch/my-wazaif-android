@@ -1569,6 +1569,37 @@ body.quran-reading #view-quran #quranReaderView {
   min-height:100% !important;
   overflow:hidden !important;
 }
+
+
+/* Quran list and PDF reader scroll fixes — isolated CSS override */
+/* 1. قرآن فہرست: 114 سورتیں اور 30 پارے پورے اسکرول ہوں اور نیچے سے نہ کٹیں */
+#quran-list,
+.quran-list,
+.surah-list,
+.parah-list,
+.view-pane .list-container {
+  display: block;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  max-height: calc(100vh - 180px) !important;
+  height: auto !important;
+  padding-bottom: 140px !important;
+  box-sizing: border-box;
+}
+
+/* 2. PDF ریڈر: پوری اسکرین اور رواں اسکرولنگ */
+#pdf-viewer-container,
+.pdf-viewer-container,
+#quran-pdf-container {
+  width: 100% !important;
+  height: calc(100vh - 70px) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  padding-bottom: 100px !important;
+  box-sizing: border-box;
+}
+
 </style>
   <link rel="stylesheet" href="./style.css" />
 </head>
