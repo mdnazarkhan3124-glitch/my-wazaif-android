@@ -1625,7 +1625,7 @@ body.quran-reading #view-quran #quranReaderView {
 
 
 /* Quran-only layout repair: stable list viewport and a genuinely scrollable full-screen reader. */
-#view-quran:not(.quran-reader-open){display:flex;flex-direction:column;width:100%!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important;padding:0 0 env(safe-area-inset-bottom)!important;}
+#view-quran:not(.quran-reader-open){flex-direction:column;width:100%!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important;padding:0 0 env(safe-area-inset-bottom)!important;}
 #view-quran:not(.quran-reader-open) #quranHeader{position:relative!important;inset:auto!important;flex:0 0 auto!important;width:100%!important;}
 #view-quran:not(.quran-reader-open) #quranListView{display:flex!important;flex:1 1 auto!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;padding:10px 10px calc(24px + env(safe-area-inset-bottom))!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain;}
 #view-quran #quranListView>div{flex:0 0 auto;min-width:0;}
