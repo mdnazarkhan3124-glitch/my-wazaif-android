@@ -330,3 +330,15 @@ body.quran-reading #quranScrollWrap,
   height:auto !important;
   flex:0 0 auto !important;
 }
+
+
+/* Quran reader: smooth native touch scrolling. */
+body.quran-reading #quranScrollWrap,
+#quranReaderView #quranScrollWrap {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  scroll-behavior: smooth !important;
+  overscroll-behavior-y: contain !important;
+  touch-action: pan-y pan-x !important;
+  will-change: scroll-position;
+}
