@@ -1310,6 +1310,26 @@
     #view-calendar h2, #view-calendar h3 { color:#E7C96F !important; }
 
     /* Ramadan timetable cards: forest green and gold, isolated to Ramadan view */
+    /* Ramadan card: fit the phone width and show two 15-day tables side by side. */
+    #ramadan-card-container {
+      width: 100% !important; max-width: 100% !important; box-sizing: border-box !important;
+      overflow-x: hidden !important; padding: 8px !important; background-color: #0f2b20;
+      border-radius: 12px;
+    }
+    #ramadan-card-container .ramadan-tables-grid {
+      display: grid !important; grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important;
+      gap: 6px !important; width: 100% !important; box-sizing: border-box !important;
+    }
+    #ramadan-card-container .ramadan-tables-grid > section { min-width: 0 !important; overflow: hidden !important; }
+    #ramadan-card-container .ramadan-tables-grid table {
+      width: 100% !important; max-width: 100% !important; border-collapse: collapse !important;
+      font-size: 9.5px !important; table-layout: fixed !important;
+    }
+    #ramadan-card-container .ramadan-tables-grid th,
+    #ramadan-card-container .ramadan-tables-grid td {
+      padding: 3px 1px !important; text-align: center !important;
+      white-space: nowrap !important; overflow: hidden !important; text-overflow: clip !important;
+    }
     #view-ramadan > .form-card > h2{color:#E7C96F!important}
     #view-ramadan .ramadan-print-area{position:relative;isolation:isolate;background:#081A13!important;border:1.5px solid #E7C96F!important;color:#FFFFFF!important;overflow:hidden}
     #view-ramadan .ramadan-print-area .ramadan-card-content{position:relative;z-index:1;color:#FFFFFF}
@@ -4290,7 +4310,7 @@ body.quran-reading #view-quran #quranReaderView {
         const html2canvas=await loadRamadanCanvasLibrary();
         const card=document.querySelector('#ramadanCardOutput .ramadan-print-area');
         if(!card)throw new Error('پہلے رمضان ٹائم ٹیبل تیار کریں۔');
-        const canvas=await html2canvas(card,{scale:3,backgroundColor:'#f8f4e8',useCORS:true,logging:false});
+        const canvas=await html2canvas(card,{scale:1.5,backgroundColor:'#f8f4e8',useCORS:true,logging:false});
         return [canvas.toDataURL('image/png')];
       }
       document.getElementById('ramadanGenerateBtn')?.addEventListener('click', async () => {
@@ -4316,7 +4336,7 @@ body.quran-reading #view-quran #quranReaderView {
 
           const tableFor=items=>'<table style="width:100%;border-collapse:collapse;table-layout:fixed;background:#fff;color:#081A13;font-size:16px;text-align:center;"><thead><tr>'+['روزہ','تاریخ','دن','سحری','افطار'].map(x=>'<th style="padding:9px 5px;border:1px solid #C9A24B;background:#0B2E22;color:#E7C96F;font-weight:900;">'+x+'</th>').join('')+'</tr></thead><tbody>'+items.map(r=>'<tr>'+[r.roza,r.date,r.weekday,r.suhoor,r.iftar].map((v,i)=>'<td style="padding:8px 5px;border:1px solid #C9A24B;background:'+(i%2?'#F8F4E8':'#FFFFFF')+';color:#081A13;font-weight:'+(i===0?'900':'700')+';white-space:nowrap;">'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
           const left=tableFor(rows.slice(0,15)),right=tableFor(rows.slice(15,30));
-          const poster='<article class="ramadan-print-area" style="width:1200px;max-width:none;box-sizing:border-box;direction:rtl;background:#f8f4e8;color:#081A13;border:8px solid #0B2E22;border-radius:16px;padding:20px;font-family:sans-serif;overflow:hidden;">'+
+          const poster='<article id="ramadan-card-container" class="ramadan-print-area" style="width:100%;max-width:100%;box-sizing:border-box;direction:rtl;background:#f8f4e8;color:#081A13;border:8px solid #0B2E22;border-radius:16px;padding:20px;font-family:sans-serif;overflow:hidden;">'+
             '<header style="text-align:center;border-bottom:3px solid #C9A24B;padding-bottom:12px;margin-bottom:14px;">'+
             '<h1 style="margin:0;color:#0B2E22;font-size:32px;font-weight:800;">رَمَضَانُ الْمُبَارَك ٹائم ٹیبل</h1>'+
             '<div style="color:#7A1C1C;font-size:20px;font-weight:800;margin-top:4px;">'+safeCity+'</div>'+
@@ -4328,11 +4348,11 @@ body.quran-reading #view-quran #quranReaderView {
             '<section dir="rtl" style="flex:1;min-width:0;background:#0B2E22;color:#fff;border:2px solid #C9A24B;border-radius:10px;padding:12px;text-align:center;">'+
             '<div style="color:#E7C96F;font-size:16px;font-weight:800;margin-bottom:5px;">افطار کی دعا</div>'+
             '<div style="font-size:23px;font-weight:700;line-height:1.7;">اللَّهُمَّ لَكَ صُمْتُ وَبِكَ آمَنْتُ وَعَلَيْكَ تَوَكَّلْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ</div></section></div>'+
-            '<div style="display:flex;direction:ltr;gap:16px;align-items:flex-start;">'+
-            '<section dir="rtl" style="flex:1;min-width:0;"><h2 style="font-size:18px;text-align:center;color:#E7C96F;background:#0B2E22;border:1px solid #C9A24B;border-radius:7px;padding:7px;margin:0 0 6px;">رمضان 1 تا 15</h2>'+left+'</section>'+
-            '<section dir="rtl" style="flex:1;min-width:0;"><h2 style="font-size:18px;text-align:center;color:#E7C96F;background:#0B2E22;border:1px solid #C9A24B;border-radius:7px;padding:7px;margin:0 0 6px;">رمضان 16 تا 30</h2>'+right+'</section></div>'+
+            '<div class="ramadan-tables-grid" style="direction:ltr;">'+
+            '<section dir="rtl"><h2 style="font-size:18px;text-align:center;color:#E7C96F;background:#0B2E22;border:1px solid #C9A24B;border-radius:7px;padding:7px;margin:0 0 6px;">رمضان 1 تا 15</h2>'+left+'</section>'+
+            '<section dir="rtl"><h2 style="font-size:18px;text-align:center;color:#E7C96F;background:#0B2E22;border:1px solid #C9A24B;border-radius:7px;padding:7px;margin:0 0 6px;">رمضان 16 تا 30</h2>'+right+'</section></div>'+
             '<div style="text-align:center;color:#0B2E22;font-size:14px;font-weight:800;margin-top:12px;">نوٹ: احتیاطاً سحری ختم ہونے سے 2 منٹ پہلے کھانا پینا بند کریں۔ — میرے وظائف ایپ</div></article>';
-          out.innerHTML='<div style="width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px;">'+poster+'</div>';
+          out.innerHTML='<div style="width:100%;max-width:100%;overflow-x:hidden;box-sizing:border-box;padding-bottom:8px;">'+poster+'</div>';
           status.textContent='30 دنوں کا ایک ہی دو کالم والا رمضان پوسٹر تیار ہوگیا۔';
           ramadanExportActions.style.display='flex';
         }catch(error){status.textContent=error.message||'اوقات حاصل نہیں ہو سکے؛ انٹرنیٹ چیک کریں۔';}
@@ -4347,10 +4367,11 @@ body.quran-reading #view-quran #quranReaderView {
           const fit=Math.min((pageW-margin*2)/img.width,(pageH-margin*2)/img.height),imgW=img.width*fit,imgH=img.height*fit;
           pdf.addImage(images[0],'PNG',(pageW-imgW)/2,(pageH-imgH)/2,imgW,imgH);
           const dataUri=pdf.output('datauristring'),base64=dataUri.split(',')[1];
-          const fs=window.AppFilesystem&&window.AppFilesystem.Filesystem;
-          const dir=window.AppFilesystem&&window.AppFilesystem.Directory;
-          if(fs&&dir&&dir.Documents){
-            const saved=await fs.writeFile({path:'My-Wazaif-Ramadan-Timetable.pdf',data:base64,directory:dir.Documents,recursive:true});
+          const capacitor=window.Capacitor;
+          const fs=(capacitor&&capacitor.Plugins&&capacitor.Plugins.Filesystem)||(window.AppFilesystem&&window.AppFilesystem.Filesystem);
+          const dir=(capacitor&&capacitor.Plugins&&capacitor.Plugins.Filesystem&&capacitor.Plugins.Filesystem.Directory)||(window.AppFilesystem&&window.AppFilesystem.Directory);
+          if(fs&&typeof fs.writeFile==='function'){
+            const saved=await fs.writeFile({path:'My-Wazaif-Ramadan-Timetable.pdf',data:base64,directory:(dir&&dir.Documents)||'DOCUMENTS',recursive:true});
             showToast('PDF فون کے Documents فولڈر میں محفوظ ہوگئی۔');
             const shareApi=window.AppShare;
             if(shareApi&&shareApi.Share&&saved.uri){
@@ -4365,9 +4386,22 @@ body.quran-reading #view-quran #quranReaderView {
       });
       document.getElementById('ramadanDownloadImageBtn')?.addEventListener('click',async()=>{
         const button=document.getElementById('ramadanDownloadImageBtn');
-        try{button.disabled=true;const images=await captureRamadanCards();const link=document.createElement('a');link.href=images[0];link.download='My-Wazaif-Ramadan-Timetable-HD.png';document.body.appendChild(link);link.click();link.remove();showToast('HD تصویر ڈاؤنلوڈ شروع ہوگیا۔');}
-        catch(error){showToast(error.message||'تصویر محفوظ نہیں ہوسکی۔');}
-        finally{button.disabled=false;}
+        try{
+          button.disabled=true;button.textContent='تصویر محفوظ ہو رہی ہے…';
+          const images=await captureRamadanCards(),base64=images[0].split(',')[1];
+          const fileName='My-Wazaif-Ramadan-Timetable-HD-'+Date.now()+'.png';
+          const capacitor=window.Capacitor;
+          const fs=(capacitor&&capacitor.Plugins&&capacitor.Plugins.Filesystem)||(window.AppFilesystem&&window.AppFilesystem.Filesystem);
+          const directory=(capacitor&&capacitor.Plugins&&capacitor.Plugins.Filesystem&&capacitor.Plugins.Filesystem.Directory)||(window.AppFilesystem&&window.AppFilesystem.Directory);
+          if(fs&&typeof fs.writeFile==='function'){
+            await fs.writeFile({path:fileName,data:base64,directory:(directory&&directory.Documents)||'DOCUMENTS',recursive:true});
+            showToast('رمضان کارڈ PNG فائل Documents فولڈر میں محفوظ ہوگئی۔');
+          }else{
+            const link=document.createElement('a');link.href=images[0];link.download=fileName;document.body.appendChild(link);link.click();link.remove();
+            showToast('PNG ڈاؤنلوڈ شروع ہوگیا؛ براؤزر میں محفوظ کرنے کی تصدیق کریں۔');
+          }
+        }catch(error){console.error('Ramadan image save error:',error);showToast(error.message||'تصویر محفوظ نہیں ہوسکی۔');}
+        finally{button.disabled=false;button.textContent='🖼️ HD تصویر ڈاؤنلوڈ کریں';}
       });
       document.getElementById('ramadanShareBtn')?.addEventListener('click',async()=>{
         const button=document.getElementById('ramadanShareBtn');
