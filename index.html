@@ -1623,6 +1623,19 @@ body.quran-reading #view-quran #quranReaderView {
   box-sizing: border-box;
 }
 
+
+/* Quran-only layout repair: stable list viewport and a genuinely scrollable full-screen reader. */
+#view-quran:not(.quran-reader-open){display:flex;flex-direction:column;width:100%!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important;padding:0 0 env(safe-area-inset-bottom)!important;}
+#view-quran:not(.quran-reader-open) #quranHeader{position:relative!important;inset:auto!important;flex:0 0 auto!important;width:100%!important;}
+#view-quran:not(.quran-reader-open) #quranListView{display:flex!important;flex:1 1 auto!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;padding:10px 10px calc(24px + env(safe-area-inset-bottom))!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain;}
+#view-quran #quranListView>div{flex:0 0 auto;min-width:0;}
+#view-quran.quran-reader-open{position:fixed!important;inset:0!important;z-index:99999!important;display:flex!important;flex-direction:column!important;width:100vw!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important;margin:0!important;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;background:#081A13!important;}
+#view-quran.quran-reader-open #quranReaderView{position:relative!important;inset:auto!important;display:flex!important;flex:1 1 auto!important;flex-direction:column!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;overflow:hidden!important;background:#081A13!important;}
+#view-quran.quran-reader-open #quranReaderBar{position:relative!important;inset:auto!important;flex:0 0 auto!important;width:100%!important;min-height:48px;padding:7px!important;box-sizing:border-box!important;}
+#view-quran.quran-reader-open #quranScrollWrap{position:relative!important;display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;padding:8px 5px calc(16px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain;scroll-behavior:auto;}
+#view-quran.quran-reader-open #quranScrollWrap>[data-page]{flex:0 0 auto!important;width:100%!important;min-height:0!important;margin:0 auto 8px!important;}
+#view-quran.quran-reader-open #quranScrollWrap canvas{display:block!important;max-width:100%!important;height:auto!important;margin:0 auto!important;}
+
 </style>
   <link rel="stylesheet" href="./style.css" />
 </head>
