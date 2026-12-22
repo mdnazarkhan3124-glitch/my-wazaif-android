@@ -118,13 +118,58 @@ const SURAH_LIST=[
   function toggleFav(n){const f=getFavs(),i=f.indexOf(n);if(i>=0)f.splice(i,1);else f.push(n);localStorage.setItem(FAV_KEY,JSON.stringify(f));renderList();}
   function applyTheme(){const w=$('quranScrollWrap');if(!w)return;const styles={night:['#081A13','#fff'],sepia:['#f1e6cc','#352b1e'],day:['#fff','#222']};const c=styles[readingTheme]||styles.night;w.style.background=c[0];w.style.color=c[1];$('quranReaderView').style.background=c[0];$('quranThemeBtn').textContent=readingTheme==='night'?'Night':readingTheme==='sepia'?'Sepia':'Day';localStorage.setItem(THEME_KEY,readingTheme);}
   function cardButton(label,detail,action,star){const b=document.createElement('button');b.type='button';b.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px;border:1px solid rgba(231,201,111,.35);border-radius:10px;background:#1D4332;color:#fff;text-align:right;font-weight:700;';const t=document.createElement('span');t.textContent=label+(detail?' — '+detail:'');const s=document.createElement('span');s.textContent=star?'★':'›';s.style.color='#E7C96F';b.append(t,s);b.addEventListener('click',action);return b;}
-  function renderList(){const list=$('quranListView'),q=($('quranSearch').value||'').trim().toLowerCase();list.innerHTML='';let rows=[];
-    if(activeTab==='surah')rows=SURAH_LIST.slice(0,114).filter(x=>(x.ur+' '+x.ar+' '+x.n).toLowerCase().includes(q)).map(x=>({label:x.n+'. '+x.ur+' ('+x.ar+')',detail:'صفحہ '+(x.p+QURAN_OFFSET),run:()=>openPage(x.p+QURAN_OFFSET),star:x.n}));
-    else if(activeTab==='para')rows=PARA_PAGES.slice(0,30).map((p,i)=>({label:'پارہ '+(i+1),detail:'صفحہ '+(p+QURAN_OFFSET),run:()=>openPage(p+QURAN_OFFSET)})).filter(x=>(x.label+' '+x.detail).includes(q));
-    else rows=SURAH_LIST.filter(x=>getFavs().includes(x.n)).map(x=>({label:x.n+'. '+x.ur+' ('+x.ar+')',detail:'صفحہ '+(x.p+QURAN_OFFSET),run:()=>openPage(x.p+QURAN_OFFSET),star:x.n}));
+  function normalizeQuranSearch(value){
+    return String(value||'').normalize('NFKC').toLowerCase()
+      .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'')
+      .replace(/\u0640/g,'')
+      .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+      .replace(/ک/g,'ك').replace(/ی/g,'ي')
+      .replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  }
+  function renderList(){
+    const list=$('quranListView');
+    if(!list)return;
+    const q=normalizeQuranSearch($('quranSearch')&&$('quranSearch').value);
+    list.replaceChildren();
+    let rows=[];
+    if(activeTab==='surah'){
+      rows=SURAH_LIST.filter(x=>!q||normalizeQuranSearch([x.ur,x.ar,x.n].join(' ')).includes(q))
+        .map(x=>({label:x.n+'. '+x.ur+' ('+x.ar+')',detail:'صفحہ '+(x.p+QURAN_OFFSET),run:()=>openPage(x.p+QURAN_OFFSET),star:x.n}));
+    }else if(activeTab==='para'){
+      rows=PARA_PAGES.map((p,i)=>({label:'پارہ '+(i+1),detail:'صفحہ '+(p+QURAN_OFFSET),run:()=>openPage(p+QURAN_OFFSET),search:'para '+(i+1)+' juz '+(i+1)+' '+(p+QURAN_OFFSET)}))
+        .filter(x=>!q||normalizeQuranSearch(x.label+' '+x.detail+' '+x.search).includes(q));
+    }else{
+      rows=SURAH_LIST.filter(x=>getFavs().includes(x.n))
+        .filter(x=>!q||normalizeQuranSearch([x.ur,x.ar,x.n].join(' ')).includes(q))
+        .map(x=>({label:x.n+'. '+x.ur+' ('+x.ar+')',detail:'صفحہ '+(x.p+QURAN_OFFSET),run:()=>openPage(x.p+QURAN_OFFSET),star:x.n}));
+    }
     list.dataset.renderedCount=String(rows.length);
-    if(!rows.length){const p=document.createElement('p');p.textContent='کوئی نتیجہ نہیں ملا۔';list.append(p);}
-    rows.forEach(x=>{const b=cardButton(x.label,x.detail, x.run,activeTab==='surah'&&getFavs().includes(x.star));if(activeTab==='surah'||activeTab==='fav'){b.addEventListener('contextmenu',e=>{e.preventDefault();toggleFav(x.star);});const fav=document.createElement('button');fav.type='button';fav.textContent=getFavs().includes(x.star)?'★':'☆';fav.style.cssText='background:transparent;border:0;color:#E7C96F;font-size:20px;padding:4px 8px;';fav.addEventListener('click',e=>{e.stopPropagation();toggleFav(x.star);});b.append(fav);}list.append(b);});
+    if(!rows.length){
+      const empty=document.createElement('p');
+      empty.textContent=q?'کوئی نتیجہ نہیں ملا۔':'ابھی کوئی سورت پسندیدہ میں محفوظ نہیں۔';
+      empty.style.cssText='margin:18px 8px;text-align:center;color:#E7C96F;font-weight:700;';
+      list.append(empty);
+      return;
+    }
+    rows.forEach(x=>{
+      const row=document.createElement('div');
+      row.style.cssText='display:flex;align-items:stretch;gap:6px;width:100%;flex:0 0 auto;';
+      const b=cardButton(x.label,x.detail,x.run,false);
+      b.style.flex='1 1 auto';
+      b.style.minWidth='0';
+      b.style.minHeight='48px';
+      row.append(b);
+      if(x.star){
+        const fav=document.createElement('button');
+        fav.type='button';
+        fav.setAttribute('aria-label',getFavs().includes(x.star)?'پسندیدہ سے ہٹائیں':'پسندیدہ میں شامل کریں');
+        fav.textContent=getFavs().includes(x.star)?'★':'☆';
+        fav.style.cssText='flex:0 0 46px;min-width:46px;border:1px solid rgba(231,201,111,.45);border-radius:10px;background:#1D4332;color:#E7C96F;font-size:22px;';
+        fav.addEventListener('click',()=>toggleFav(x.star));
+        row.append(fav);
+      }
+      list.append(row);
+    });
   }
   async function ensurePdf(){if(pdfDoc)return pdfDoc;if(!window.pdfjsLib)throw new Error('PDF.js دستیاب نہیں');pdfjsLib.GlobalWorkerOptions.workerSrc='./pdf.worker.min.js';const task=pdfjsLib.getDocument({url:PDF_PATH,disableAutoFetch:false,disableStream:false});pdfDoc=await task.promise;return pdfDoc;}
   function renderPage(n){return pdfDoc.getPage(n).then(async pg=>{const base=pg.getViewport({scale:1}),available=Math.max(260,Math.min(window.innerWidth-16,900)),fit=available/base.width,scale=fit*currentZoom,dpr=Math.min(window.devicePixelRatio||1,2),vp=pg.getViewport({scale:scale*dpr});const canvas=document.createElement('canvas');canvas.dataset.page=String(n);canvas.style.cssText='display:block;max-width:100%;height:auto;background:white;box-shadow:0 2px 12px #0005;border-radius:2px;';canvas.width=Math.floor(vp.width);canvas.height=Math.floor(vp.height);canvas.style.width=Math.round(base.width*scale)+'px';canvas.style.height=Math.round(base.height*scale)+'px';canvas.setAttribute('aria-label','قرآن صفحہ '+n);await pg.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;const holder=document.createElement('div');holder.dataset.page=String(n);holder.style.cssText='width:100%;display:flex;justify-content:center;';holder.append(canvas);return holder;});}
