@@ -1309,26 +1309,67 @@
     .app-shell{position:relative;z-index:1;isolation:isolate}
     #view-calendar h2, #view-calendar h3 { color:#E7C96F !important; }
 
-    /* Ramadan timetable cards: forest green and gold, isolated to Ramadan view */
-    /* Ramadan card: fit the phone width and show two 15-day tables side by side. */
+    /* Ramadan poster: isolated styling matching the approved dark-green/gold reference. */
     #ramadan-card-container {
-      width: 100% !important; max-width: 100% !important; box-sizing: border-box !important;
-      overflow-x: hidden !important; padding: 8px !important; background-color: #0f2b20;
-      border-radius: 12px;
+      width:100% !important; max-width:100% !important; box-sizing:border-box !important;
+      overflow:hidden !important; padding:12px !important; background:#061711 !important;
+      border:2px solid #E7C96F !important; border-radius:20px !important;
+      color:#fff !important;
     }
     #ramadan-card-container .ramadan-tables-grid {
-      display: grid !important; grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important;
-      gap: 6px !important; width: 100% !important; box-sizing: border-box !important;
+      display:grid !important; grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
+      direction:ltr !important; gap:8px !important; width:100% !important;
+      box-sizing:border-box !important; align-items:start !important;
     }
-    #ramadan-card-container .ramadan-tables-grid > section { min-width: 0 !important; overflow: hidden !important; }
+    #ramadan-card-container .ramadan-tables-grid > section {min-width:0 !important;overflow:hidden !important;}
     #ramadan-card-container .ramadan-tables-grid table {
-      width: 100% !important; max-width: 100% !important; border-collapse: collapse !important;
-      font-size: 9.5px !important; table-layout: fixed !important;
+      width:100% !important; max-width:100% !important; border-collapse:collapse !important;
+      font-size:clamp(7px,1.7vw,10px) !important; table-layout:fixed !important;
+      direction:rtl !important; background:#fff !important;
     }
     #ramadan-card-container .ramadan-tables-grid th,
     #ramadan-card-container .ramadan-tables-grid td {
-      padding: 3px 1px !important; text-align: center !important;
-      white-space: nowrap !important; overflow: hidden !important; text-overflow: clip !important;
+      padding:5px 1px !important; text-align:center !important;
+      white-space:nowrap !important; overflow:hidden !important; text-overflow:clip !important;
+      line-height:1.45 !important;
+    }
+    #ramadan-card-container .ramadan-tables-grid th {
+      background:#0B3023 !important; color:#E7C96F !important;
+      border:1px solid #C9A24B !important; font-weight:900 !important;
+    }
+    #ramadan-card-container .ramadan-tables-grid td {
+      background:#FFFDF5 !important; color:#10271D !important;
+      border:1px solid #C9A24B !important; font-weight:700 !important;
+    }
+    #ramadan-card-container .ramadan-duas-grid {
+      display:grid !important; grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
+      direction:ltr !important; gap:10px !important; margin:14px 0 16px !important;
+    }
+    #ramadan-card-container .ramadan-dua-box {
+      min-width:0 !important; background:#0B3023 !important; color:#fff !important;
+      border:2px solid #D1AC52 !important; border-radius:14px !important;
+      padding:10px 7px !important; text-align:center !important;
+    }
+    #ramadan-card-container .ramadan-dua-box .dua-title {
+      color:#E7C96F !important; font-size:clamp(11px,2.7vw,16px) !important;
+      font-weight:800 !important; line-height:1.7 !important;
+    }
+    #ramadan-card-container .ramadan-dua-box .dua-arabic {
+      color:#fff !important; font-family:serif !important;
+      font-size:clamp(16px,4.2vw,25px) !important; font-weight:700 !important;
+      line-height:1.9 !important; overflow-wrap:anywhere !important;
+    }
+    #ramadan-card-container .ramadan-table-heading {
+      color:#E7C96F !important; background:#0B3023 !important;
+      border:1.5px solid #D1AC52 !important; border-radius:9px !important;
+      padding:7px 3px !important; margin:0 0 7px !important;
+      font-size:clamp(12px,3vw,18px) !important; text-align:center !important;
+    }
+    @media(max-width:380px) {
+      #ramadan-card-container{padding:7px !important}
+      #ramadan-card-container .ramadan-tables-grid{gap:4px !important}
+      #ramadan-card-container .ramadan-tables-grid th,
+      #ramadan-card-container .ramadan-tables-grid td{padding:4px 0 !important}
     }
     #view-ramadan > .form-card > h2{color:#E7C96F!important}
     #view-ramadan .ramadan-print-area{position:relative;isolation:isolate;background:#081A13!important;border:1.5px solid #E7C96F!important;color:#FFFFFF!important;overflow:hidden}
@@ -4335,23 +4376,23 @@ body.quran-reading #view-quran #quranReaderView {
           const startLabel=new Intl.DateTimeFormat('ur-PK',{day:'numeric',month:'long',year:'numeric'}).format(startDate);
 
           const tableFor=items=>'<table style="width:100%;border-collapse:collapse;table-layout:fixed;background:#fff;color:#081A13;font-size:16px;text-align:center;"><thead><tr>'+['روزہ','تاریخ','دن','سحری','افطار'].map(x=>'<th style="padding:9px 5px;border:1px solid #C9A24B;background:#0B2E22;color:#E7C96F;font-weight:900;">'+x+'</th>').join('')+'</tr></thead><tbody>'+items.map(r=>'<tr>'+[r.roza,r.date,r.weekday,r.suhoor,r.iftar].map((v,i)=>'<td style="padding:8px 5px;border:1px solid #C9A24B;background:'+(i%2?'#F8F4E8':'#FFFFFF')+';color:#081A13;font-weight:'+(i===0?'900':'700')+';white-space:nowrap;">'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
-          const left=tableFor(rows.slice(0,15)),right=tableFor(rows.slice(15,30));
-          const poster='<article id="ramadan-card-container" class="ramadan-print-area" style="width:100%;max-width:100%;box-sizing:border-box;direction:rtl;background:#f8f4e8;color:#081A13;border:8px solid #0B2E22;border-radius:16px;padding:20px;font-family:sans-serif;overflow:hidden;">'+
-            '<header style="text-align:center;border-bottom:3px solid #C9A24B;padding-bottom:12px;margin-bottom:14px;">'+
-            '<h1 style="margin:0;color:#0B2E22;font-size:32px;font-weight:800;">رَمَضَانُ الْمُبَارَك ٹائم ٹیبل</h1>'+
-            '<div style="color:#7A1C1C;font-size:20px;font-weight:800;margin-top:4px;">'+safeCity+'</div>'+
-            '<div style="color:#526861;font-size:15px;font-weight:700;margin-top:3px;">آغازِ رمضان: '+startLabel+' • 30 روزے</div></header>'+
-            '<div style="display:flex;direction:ltr;gap:14px;margin-bottom:14px;align-items:stretch;">'+
-            '<section dir="rtl" style="flex:1;min-width:0;background:#0B2E22;color:#fff;border:2px solid #C9A24B;border-radius:10px;padding:12px;text-align:center;">'+
-            '<div style="color:#E7C96F;font-size:16px;font-weight:800;margin-bottom:5px;">سحری کی دعا (روزہ کی نیت)</div>'+
-            '<div style="font-size:25px;font-weight:700;line-height:1.7;">نَوَيْتُ صَوْمَ غَدٍ مِنْ شَهْرِ رَمَضَان</div></section>'+
-            '<section dir="rtl" style="flex:1;min-width:0;background:#0B2E22;color:#fff;border:2px solid #C9A24B;border-radius:10px;padding:12px;text-align:center;">'+
-            '<div style="color:#E7C96F;font-size:16px;font-weight:800;margin-bottom:5px;">افطار کی دعا</div>'+
-            '<div style="font-size:23px;font-weight:700;line-height:1.7;">اللَّهُمَّ لَكَ صُمْتُ وَبِكَ آمَنْتُ وَعَلَيْكَ تَوَكَّلْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ</div></section></div>'+
-            '<div class="ramadan-tables-grid" style="direction:ltr;">'+
-            '<section dir="rtl"><h2 style="font-size:18px;text-align:center;color:#E7C96F;background:#0B2E22;border:1px solid #C9A24B;border-radius:7px;padding:7px;margin:0 0 6px;">رمضان 1 تا 15</h2>'+left+'</section>'+
-            '<section dir="rtl"><h2 style="font-size:18px;text-align:center;color:#E7C96F;background:#0B2E22;border:1px solid #C9A24B;border-radius:7px;padding:7px;margin:0 0 6px;">رمضان 16 تا 30</h2>'+right+'</section></div>'+
-            '<div style="text-align:center;color:#0B2E22;font-size:14px;font-weight:800;margin-top:12px;">نوٹ: احتیاطاً سحری ختم ہونے سے 2 منٹ پہلے کھانا پینا بند کریں۔ — میرے وظائف ایپ</div></article>';
+          const firstHalf=tableFor(rows.slice(0,15)),secondHalf=tableFor(rows.slice(15,30));
+          const poster='<article id="ramadan-card-container" class="ramadan-print-area" style="width:100%;max-width:100%;box-sizing:border-box;direction:rtl;background:#061711;color:#FFFFFF;border:2px solid #E7C96F;border-radius:20px;padding:16px;font-family:serif;overflow:hidden;">'+
+            '<header style="text-align:center;padding:4px 2px 13px;margin-bottom:14px;border-bottom:3px solid #D1AC52;">'+
+            '<h1 style="margin:0;color:#E7C96F;font-size:clamp(23px,6vw,38px);font-weight:900;line-height:1.8;">رَمَضَانُ الْمُبَارَك ٹائم ٹیبل</h1>'+
+            '<div style="color:#A52A2A;font:800 clamp(16px,4.2vw,25px)/1.5 Arial,sans-serif;margin-top:3px;">'+safeCity+'</div>'+
+            '<div style="color:#B9C9BD;font-size:clamp(12px,3vw,17px);font-weight:700;margin-top:5px;">آغازِ رمضان: '+startLabel+' • کل 30 روزے</div></header>'+
+            '<div class="ramadan-duas-grid">'+
+            '<section class="ramadan-dua-box" dir="rtl"><div class="dua-title">سحری کی دعا (روزہ کی نیت)</div>'+
+            '<div class="dua-arabic">نَوَيْتُ صَوْمَ غَدٍ مِنْ شَهْرِ رَمَضَان</div></section>'+
+            '<section class="ramadan-dua-box" dir="rtl"><div class="dua-title">افطار کی دعا</div>'+
+            '<div class="dua-arabic">اللَّهُمَّ لَكَ صُمْتُ وَبِكَ آمَنْتُ وَعَلَيْكَ تَوَكَّلْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ</div></section></div>'+
+            '<div class="ramadan-tables-grid">'+
+            '<section dir="rtl"><h2 class="ramadan-table-heading">رمضان 16 تا 30</h2>'+secondHalf+'</section>'+
+            '<section dir="rtl"><h2 class="ramadan-table-heading">رمضان 1 تا 15</h2>'+firstHalf+'</section></div>'+
+            '<footer style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center;color:#E7C96F;font-size:clamp(12px,3vw,16px);font-weight:800;border-top:2px solid #D1AC52;margin-top:15px;padding:12px 3px 2px;">'+
+            '<span style="color:#E7C96F;font-size:clamp(18px,4vw,24px);">میرے وظائف ایپ</span>'+
+            '<span style="color:#FFFFFF;font-weight:600;">نوٹ: احتیاطاً سحری ختم ہونے سے 2 منٹ پہلے کھانا پینا بند کریں۔</span></footer></article>';
           out.innerHTML='<div style="width:100%;max-width:100%;overflow-x:hidden;box-sizing:border-box;padding-bottom:8px;">'+poster+'</div>';
           status.textContent='30 دنوں کا ایک ہی دو کالم والا رمضان پوسٹر تیار ہوگیا۔';
           ramadanExportActions.style.display='flex';
