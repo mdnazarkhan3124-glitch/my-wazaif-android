@@ -1333,6 +1333,38 @@
 #ramadan-card-container .ramadan-footer{position:relative;display:flex;align-items:center;justify-content:space-around;gap:8px;flex-wrap:wrap;text-align:center;margin:14px 0 0;padding:10px 8px;color:#FFF0B0;border:3px double #E8C45B;border-radius:22px 10px 22px 10px;background:linear-gradient(135deg,#06432E,#002719);font-size:clamp(11px,2.9vw,16px);font-weight:800;line-height:1.7}
 #ramadan-card-container .ramadan-footer .app-name{color:#FFE69A;font-size:clamp(17px,4.4vw,26px);font-weight:900;white-space:nowrap}
 @media(max-width:380px){#ramadan-card-container{padding:7px!important}#ramadan-card-container .ramadan-tables-grid{gap:4px!important}#ramadan-card-container .ramadan-tables-grid>section{padding:3px!important}#ramadan-card-container .ramadan-tables-grid table{font-size:9px!important}#ramadan-card-container .ramadan-tables-grid th,#ramadan-card-container .ramadan-tables-grid td{padding:4px 0!important}#ramadan-card-container .ramadan-dua-box{padding-left:4px!important;padding-right:4px!important}#ramadan-card-container .ramadan-dua-box .dua-arabic{font-size:16px!important}}
+
+/* Ramadan form controls: remove the white date strip and pale status strip. */
+#view-ramadan .form-label[for="ramadanStartDate"]{display:block!important;margin:14px 0 7px!important;color:#F5D98C!important;font-weight:800!important}
+#view-ramadan #ramadanSelectedLocation{color:#D6E6D9!important;line-height:1.7!important}
+#view-ramadan #ramadanStartDate.form-control{display:block!important;width:100%!important;min-height:54px!important;box-sizing:border-box!important;padding:12px 15px!important;color:#FFF0B8!important;background:linear-gradient(145deg,#073B2A,#00271B)!important;border:2px solid #DDB64F!important;border-radius:16px!important;color-scheme:dark!important;box-shadow:inset 0 0 0 2px rgba(232,196,91,.12),0 3px 9px rgba(0,0,0,.22)!important}
+#view-ramadan #ramadanStartDate::-webkit-calendar-picker-indicator{filter:invert(.82) sepia(.65) saturate(1.2) hue-rotate(5deg)!important;opacity:1!important}
+#view-ramadan #ramadanCardStatus.empty-box{display:flex!important;align-items:center!important;justify-content:center!important;min-height:44px!important;box-sizing:border-box!important;margin:11px 0 13px!important;padding:11px 14px!important;text-align:center!important;color:#F7E7B4!important;background:linear-gradient(145deg,#073B2A,#00271B)!important;border:1px solid #CDA64C!important;border-radius:15px!important;font-size:.9rem!important;font-weight:700!important;line-height:1.65!important;box-shadow:inset 0 0 0 1px rgba(232,196,91,.12),0 3px 8px rgba(0,0,0,.2)!important}
+#view-ramadan #ramadanCardStatus:empty{display:none!important}
+/* Compact 4:5 poster canvas: full mobile width without excessive vertical length. */
+#ramadan-card-container{aspect-ratio:4/5!important;display:flex!important;flex-direction:column!important;gap:0!important;padding:9px!important}
+#ramadan-card-container .ramadan-hero{flex:0 0 23%!important;min-height:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:space-evenly!important;padding:2px 4px 7px!important;margin:0 0 7px!important}
+#ramadan-card-container .ramadan-skyline{width:100%!important;height:48%!important;min-height:0!important;margin:0 auto -4px!important}
+#ramadan-card-container .ramadan-title{font-size:clamp(20px,4.8vw,38px)!important;line-height:1.25!important;padding:3px 14px 5px!important}
+#ramadan-card-container .ramadan-city{font-size:clamp(12px,2.9vw,20px)!important;line-height:1.3!important;margin:3px auto 1px!important;padding:3px 12px!important}
+#ramadan-card-container .ramadan-date{font-size:clamp(10px,2.3vw,15px)!important;line-height:1.3!important;margin:1px 0 0!important}
+#ramadan-card-container .ramadan-duas-grid{flex:0 0 18%!important;min-height:0!important;gap:7px!important;margin:5px 0 8px!important}
+#ramadan-card-container .ramadan-dua-box{min-height:0!important;display:flex!important;flex-direction:column!important;justify-content:center!important;padding:6px 5px!important;border-radius:17px 10px 17px 10px!important}
+#ramadan-card-container .ramadan-dua-box .dua-title{width:92%!important;margin:0 auto 5px!important;padding:3px 4px!important;font-size:clamp(10px,2.5vw,16px)!important;line-height:1.3!important}
+#ramadan-card-container .ramadan-dua-box .dua-arabic{font-size:clamp(13px,3.2vw,24px)!important;line-height:1.38!important}
+#ramadan-card-container .ramadan-tables-grid{flex:1 1 auto!important;min-height:0!important;gap:6px!important;align-items:stretch!important}
+#ramadan-card-container .ramadan-tables-grid>section{display:flex!important;flex-direction:column!important;min-height:0!important;padding:3px!important;border-radius:15px!important}
+#ramadan-card-container .ramadan-table-heading{flex:0 0 auto!important;margin:0 0 4px!important;padding:2px 1px!important;font-size:clamp(10px,2.5vw,16px)!important;line-height:1.3!important}
+#ramadan-card-container .ramadan-tables-grid table{flex:1 1 auto!important;height:100%!important;font-size:clamp(8px,1.35vw,12px)!important}
+#ramadan-card-container .ramadan-tables-grid th,#ramadan-card-container .ramadan-tables-grid td{padding:1px 0!important;line-height:1.12!important}
+#ramadan-card-container .ramadan-footer{flex:0 0 8%!important;min-height:0!important;box-sizing:border-box!important;margin:7px 0 0!important;padding:3px 5px!important;gap:3px!important;font-size:clamp(8px,1.9vw,13px)!important;line-height:1.35!important}
+#ramadan-card-container .ramadan-footer .app-name{font-size:clamp(13px,3vw,20px)!important}
+@media(max-width:380px){
+#ramadan-card-container{padding:6px!important}
+#ramadan-card-container .ramadan-dua-box .dua-arabic{font-size:12px!important}
+#ramadan-card-container .ramadan-tables-grid table{font-size:8px!important}
+#ramadan-card-container .ramadan-tables-grid th,#ramadan-card-container .ramadan-tables-grid td{padding:1px 0!important}
+}
     #view-ramadan > .form-card > h2{color:#E7C96F!important}
     #view-ramadan .ramadan-print-area{position:relative;isolation:isolate;background:#081A13!important;border:1.5px solid #E7C96F!important;color:#FFFFFF!important;overflow:hidden}
     #view-ramadan .ramadan-print-area .ramadan-card-content{position:relative;z-index:1;color:#FFFFFF}
@@ -4326,7 +4358,7 @@ body.quran-reading #view-quran #quranReaderView {
         const html2canvas=await loadRamadanCanvasLibrary();
         const card=document.querySelector('#ramadanCardOutput .ramadan-print-area');
         if(!card)throw new Error('پہلے رمضان ٹائم ٹیبل تیار کریں۔');
-        const canvas=await html2canvas(card,{scale:1.5,backgroundColor:'#f8f4e8',useCORS:true,logging:false});
+        const canvas=await html2canvas(card,{scale:2,backgroundColor:null,useCORS:true,logging:false,windowWidth:Math.max(document.documentElement.clientWidth,card.scrollWidth)});
         return [canvas.toDataURL('image/png')];
       }
       document.getElementById('ramadanGenerateBtn')?.addEventListener('click', async () => {
@@ -4389,10 +4421,9 @@ body.quran-reading #view-quran #quranReaderView {
         try{
           button.disabled=true;button.textContent='PDF محفوظ ہو رہی ہے…';
           const images=await captureRamadanCards();
-          const JsPDF=await loadRamadanPdfLibrary(),pdf=new JsPDF({orientation:'landscape',unit:'mm',format:'a4'});
-          const pageW=pdf.internal.pageSize.getWidth(),pageH=pdf.internal.pageSize.getHeight(),img=pdf.getImageProperties(images[0]),margin=5;
-          const fit=Math.min((pageW-margin*2)/img.width,(pageH-margin*2)/img.height),imgW=img.width*fit,imgH=img.height*fit;
-          pdf.addImage(images[0],'PNG',(pageW-imgW)/2,(pageH-imgH)/2,imgW,imgH);
+          const imgProbe=new Image();imgProbe.src=images[0];await new Promise((resolve,reject)=>{imgProbe.onload=resolve;imgProbe.onerror=reject;});
+          const JsPDF=await loadRamadanPdfLibrary(),pdf=new JsPDF({orientation:'portrait',unit:'px',format:[imgProbe.naturalWidth,imgProbe.naturalHeight],compress:true});
+          pdf.addImage(images[0],'PNG',0,0,imgProbe.naturalWidth,imgProbe.naturalHeight);
           const dataUri=pdf.output('datauristring'),base64=dataUri.split(',')[1];
           const capacitor=window.Capacitor;
           const fs=(capacitor&&capacitor.Plugins&&capacitor.Plugins.Filesystem)||(window.AppFilesystem&&window.AppFilesystem.Filesystem);
