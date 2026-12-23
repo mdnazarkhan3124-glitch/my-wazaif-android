@@ -927,6 +927,7 @@
                 isha: { on: false, time: '19:15' }
             }),
             alarmToneName: safeGet('mw2_alarmToneName', 'فون کی ڈیفالٹ ٹون'),
+            alarmToneUri: safeGet('mw2_alarmToneUri', ''),
 
             morningDuas: safeGet('mw2_morningDuas', [
                 { id: 'm1', name: 'صبح کا مسنون ذکر', arabic: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلّٰهِ وَالْحَمْدُ لِلّٰهِ', urdu: 'ہم نے اور سارے ملک نے اللہ کے لیے صبح کی اور تمام تعریف اللہ ہی کے لیے ہے۔', ref: 'صحیح مسلم', target: 1 },
@@ -1333,42 +1334,60 @@
             }
         }
 
-        // ==================== QURAN READING GOAL ====================
-        function openGoalModal() {
-            document.getElementById('goalAmountInput').value = state.goalAmount;
-            document.getElementById('goalUnitSelect').value = state.goalUnit;
-            document.getElementById('goalModalBookmarkBadge').textContent = `صفحہ ${state.goalBookmarkPage}`;
-            document.getElementById('goalNotifToggle').checked = state.goalNotifOn;
-            document.getElementById('goalNotifTime').value = state.goalNotifTime;
-            openModal('modal-goal');
+        const IS_NATIVE_ANDROID = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+        const localNotifications = () => IS_NATIVE_ANDROID && window.Capacitor.Plugins ? window.Capacitor.Plugins.LocalNotifications : null;
+        const alarmSoundPlugin = () => IS_NATIVE_ANDROID && window.Capacitor.Plugins ? window.Capacitor.Plugins.AlarmSound : null;
+        async function ensureNativeNotificationPermission() {
+            const p=localNotifications(); if(!p)return false;
+            try { let x=await p.checkPermissions(); if(x.display!=="granted")x=await p.requestPermissions(); return x.display==="granted"; }
+            catch(e){console.error(e);return false;}
         }
-        function saveGoalSettings() {
-            state.goalAmount = Math.max(1, parseInt(document.getElementById('goalAmountInput').value, 10) || 4);
-            state.goalUnit = document.getElementById('goalUnitSelect').value;
-            state.goalNotifOn = document.getElementById('goalNotifToggle').checked;
-            state.goalNotifTime = document.getElementById('goalNotifTime').value || '07:00';
-            safeSet('mw2_goalAmount', state.goalAmount);
-            safeSet('mw2_goalUnit', state.goalUnit);
-            safeSet('mw2_goalNotifOn', state.goalNotifOn);
-            safeSet('mw2_goalNotifTime', state.goalNotifTime);
-            toast(`ہدف محفوظ: روزانہ ${state.goalAmount} ${state.goalUnit} ✓`);
+        async function ensureQuranGoalChannel() {
+            const p=localNotifications(); if(!p)return;
+            try { await p.createChannel({id:"quran-goal-daily",name:"قرآن ہدف یاد دہانی",description:"روزانہ قرآن پڑھنے کے ہدف کی یاد دہانی",importance:5,sound:"default",vibration:true,visibility:1}); }
+            catch(e){console.warn("Notification channel",e);}
         }
-        function sendTestGoalNotification() {
-            const title = 'میرے وظائف — قرآن پڑھنے کا ہدف';
-            const body = `آج کا ہدف: ${state.goalAmount} ${state.goalUnit} (بک مارک: صفحہ ${state.goalBookmarkPage})`;
-            if (!('Notification' in window)) return toast(`${title}: ${body}`);
-            if (Notification.permission === 'granted') {
-                new Notification(title, { body });
-                toast('ٹیسٹ نوٹیفکیشن بھیج دیا گیا ✓');
-            } else {
-                Notification.requestPermission().then(p => {
-                    if (p === 'granted') { new Notification(title, { body }); toast('ٹیسٹ نوٹیفکیشن بھیج دیا گیا ✓'); }
-                    else toast('نوٹیفکیشن کی اجازت دیں');
-                });
+        function nextLocalTime(value) {
+            const hm=(value||"07:00").split(":").map(Number), d=new Date();
+            d.setHours(hm[0]||0,hm[1]||0,0,0); if(d.getTime()<=Date.now())d.setDate(d.getDate()+1); return d;
+        }
+        async function scheduleQuranGoalNotification() {
+            const p=localNotifications(); if(!p)return false;
+            if(!state.goalNotifOn){try{await p.cancel({notifications:[{id:8101}]});}catch(_){}return true;}
+            if(!(await ensureNativeNotificationPermission())){toast("قرآن ہدف کے نوٹیفکیشن کی اجازت دیں");return false;}
+            await ensureQuranGoalChannel();
+            try {
+                await p.cancel({notifications:[{id:8101}]});
+                await p.schedule({notifications:[{id:8101,title:"وظائف پلس — قرآن پڑھنے کا ہدف",body:"آج کا ہدف: "+state.goalAmount+" "+state.goalUnit+"۔ آخری محفوظ صفحہ: "+state.goalBookmarkPage,schedule:{at:nextLocalTime(state.goalNotifTime),repeats:true,every:"day",allowWhileIdle:true},channelId:"quran-goal-daily",smallIcon:"ic_launcher"}]});
+                return true;
+            } catch(e){console.error("Goal notification schedule",e);toast("نوٹیفکیشن شیڈول نہیں ہو سکا");return false;}
+        }
+        async function saveGoalSettings() {
+            state.goalAmount=Math.max(1,parseInt(document.getElementById("goalAmountInput").value,10)||4);
+            state.goalUnit=document.getElementById("goalUnitSelect").value;
+            state.goalNotifOn=document.getElementById("goalNotifToggle").checked;
+            state.goalNotifTime=document.getElementById("goalNotifTime").value||"07:00";
+            safeSet("mw2_goalAmount",state.goalAmount);safeSet("mw2_goalUnit",state.goalUnit);
+            safeSet("mw2_goalNotifOn",state.goalNotifOn);safeSet("mw2_goalNotifTime",state.goalNotifTime);
+            const ok=await scheduleQuranGoalNotification();
+            toast(ok?"ہدف محفوظ: روزانہ "+state.goalAmount+" "+state.goalUnit+" ✓":"ہدف محفوظ ہے؛ نوٹیفکیشن کی اجازت چیک کریں");
+        }
+        async function sendTestGoalNotification() {
+            const p=localNotifications(), title="وظائف پلس — قرآن پڑھنے کا ہدف";
+            const body="آج کا ہدف: "+state.goalAmount+" "+state.goalUnit+" (بک مارک: صفحہ "+state.goalBookmarkPage+")";
+            if(p){
+                if(!(await ensureNativeNotificationPermission())){toast("نوٹیفکیشن کی اجازت دیں");return;}
+                await ensureQuranGoalChannel();
+                try{await p.schedule({notifications:[{id:8102,title,body,schedule:{at:new Date(Date.now()+3000),allowWhileIdle:true},channelId:"quran-goal-daily",smallIcon:"ic_launcher"}]});toast("ٹیسٹ نوٹیفکیشن 3 سیکنڈ میں آئے گا ✓");}
+                catch(e){console.error(e);toast("ٹیسٹ نوٹیفکیشن نہیں بھیجا جا سکا");}
+                return;
             }
+            if(!("Notification" in window))return toast(title+": "+body);
+            const permission=Notification.permission==="granted"?"granted":await Notification.requestPermission();
+            if(permission==="granted"){new Notification(title,{body});toast("ٹیسٹ نوٹیفکیشن بھیج دیا گیا ✓");}else toast("نوٹیفکیشن کی اجازت دیں");
         }
 
-        // ==================== ISLAMIC & GREGORIAN CALENDAR ====================
+        // ==================== ISLAMIC & GREGORIAN CALENDAR ====================        // ==================== ISLAMIC & GREGORIAN CALENDAR ====================
         function openCalendarModal(tab = 'hijri') {
             state.calMode = tab;
             document.getElementById('calDatePicker').value = formatISODate(state.calViewDate);
@@ -1736,44 +1755,76 @@
             document.getElementById('selectedToneName').textContent = state.alarmToneName;
             openModal('modal-alarms');
         }
-        function onCustomTonePicked(e) {
-            const f = e.target.files[0];
-            if (f) { state.alarmToneName = f.name; safeSet('mw2_alarmToneName', f.name); document.getElementById('selectedToneName').textContent = f.name; toast('اپنی پسند کی ٹون منتخب ہو گئی ✓'); }
+        async function onCustomTonePicked(e) {
+            const f=e.target.files&&e.target.files[0]; if(!f)return;
+            const native=alarmSoundPlugin(); if(!native){toast("کسٹم ٹون کے لیے Android ایپ استعمال کریں");return;}
+            try {
+                const picked=await native.pickAudioFile();
+                state.alarmToneUri=picked.uri||"";state.alarmToneName=picked.title||f.name;
+                safeSet("mw2_alarmToneUri",state.alarmToneUri);safeSet("mw2_alarmToneName",state.alarmToneName);
+                document.getElementById("selectedToneName").textContent=state.alarmToneName;toast("اپنی پسند کی ٹون منتخب ہو گئی ✓");
+            } catch(err){console.error(err);toast("آڈیو فائل منتخب نہیں ہو سکی");}
         }
         function selectDefaultTone() {
-            state.alarmToneName = 'فون کی ڈیفالٹ ٹون'; safeSet('mw2_alarmToneName', state.alarmToneName);
-            document.getElementById('selectedToneName').textContent = state.alarmToneName; toast('ڈیفالٹ ٹون سیٹ ہو گئی ✓');
+            state.alarmToneName="فون کی ڈیفالٹ ٹون";state.alarmToneUri="";
+            safeSet("mw2_alarmToneName",state.alarmToneName);safeSet("mw2_alarmToneUri","");
+            document.getElementById("selectedToneName").textContent=state.alarmToneName;toast("ڈیفالٹ ٹون سیٹ ہو گئی ✓");
         }
-        function saveAlarmsSettings() {
-            ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(k => {
-                state.alarms[k] = { time: document.getElementById('alarmTime-' + k).value, on: document.getElementById('alarmOn-' + k).checked };
-            });
-            safeSet('mw2_alarms', state.alarms);
-            closeModal('modal-alarms');
-            toast('الارم سیٹ اور محفوظ کر دیے گئے ✓');
+        async function saveAlarmsSettings() {
+            const keys=["fajr","dhuhr","asr","maghrib","isha"];
+            const labels={fajr:"فجر",dhuhr:"ظہر",asr:"عصر",maghrib:"مغرب",isha:"عشاء"};
+            const ids={fajr:7101,dhuhr:7102,asr:7103,maghrib:7104,isha:7105};
+            const native=alarmSoundPlugin();
+            if(native){
+                const permission=await native.canScheduleExactAlarms();
+                if(!permission.granted){await native.requestExactAlarmPermission();toast("Exact Alarm اجازت آن کریں، پھر دوبارہ الارم محفوظ کریں");return;}
+            }
+            for(const k of keys){
+                state.alarms[k]={time:document.getElementById("alarmTime-"+k).value,on:document.getElementById("alarmOn-"+k).checked};
+                if(native){
+                    if(state.alarms[k].on){
+                        const hm=state.alarms[k].time.split(":").map(Number);
+                        await native.scheduleAlarm({id:ids[k],hour:hm[0],minute:hm[1],label:labels[k],soundUri:state.alarmToneUri||""});
+                    }else await native.cancelAlarm({id:ids[k]});
+                }
+            }
+            safeSet("mw2_alarms",state.alarms);closeModal("modal-alarms");toast("پانچوں نمازوں کے الارم محفوظ کر دیے گئے ✓");
         }
 
-        function openPermissionsModal() { updatePermUI(); openModal('modal-permissions'); }
-        function dismissPermissionsModal() { safeSet('mw2_permsDismissed', true); closeModal('modal-permissions'); }
-        function updatePermUI() {
-            const notifOk = ('Notification' in window && Notification.permission === 'granted');
-            document.getElementById('permNotifBtn').textContent = notifOk ? 'اجازت ملی ✓' : 'الاؤ کریں';
-            document.getElementById('permLocBtn').textContent = safeGet('mw2_permLoc', false) ? 'اجازت ملی ✓' : 'الاؤ کریں';
-            document.getElementById('permAlarmBtn').textContent = safeGet('mw2_permAlarm', false) ? 'اجازت ملی ✓' : 'الاؤ کریں';
+        function openPermissionsModal() { updatePermUI(); openModal("modal-permissions"); }
+        function dismissPermissionsModal() { safeSet("mw2_permsDismissed",true);closeModal("modal-permissions"); }
+        async function updatePermUI() {
+            let ok=("Notification" in window&&Notification.permission==="granted");
+            if(localNotifications()){try{const p=await localNotifications().checkPermissions();ok=p.display==="granted";}catch(_){}}
+            document.getElementById("permNotifBtn").textContent=ok?"اجازت ملی ✓":"الاؤ کریں";
+            document.getElementById("permLocBtn").textContent=safeGet("mw2_permLoc",false)?"اجازت ملی ✓":"الاؤ کریں";
+            document.getElementById("permAlarmBtn").textContent=safeGet("mw2_permAlarm",false)?"اجازت ملی ✓":"الاؤ کریں";
         }
-        function requestNotifPerm() {
-            if (!('Notification' in window)) return toast('اس براؤزر میں نوٹیفکیشن دستیاب نہیں');
-            Notification.requestPermission().then(p => { updatePermUI(); toast(p === 'granted' ? 'نوٹیفکیشن کی اجازت مل گئی ✓' : 'اجازت نہیں ملی'); });
+        async function requestNotifPerm() {
+            if(localNotifications()){
+                const ok=await ensureNativeNotificationPermission();if(ok)await ensureQuranGoalChannel();
+                await updatePermUI();toast(ok?"Native نوٹیفکیشن کی اجازت مل گئی ✓":"Android Settings میں نوٹیفکیشن کی اجازت دیں");return;
+            }
+            if(!("Notification" in window))return toast("اس براؤزر میں نوٹیفکیشن دستیاب نہیں");
+            Notification.requestPermission().then(p=>{updatePermUI();toast(p==="granted"?"نوٹیفکیشن کی اجازت مل گئی ✓":"اجازت نہیں ملی");});
         }
-        function requestLocPerm() { safeSet('mw2_permLoc', true); updatePermUI(); useGPSLocation(); }
-        function requestAlarmPerm() { safeSet('mw2_permAlarm', true); updatePermUI(); toast('اذان الارم کی اجازت محفوظ ہو گئی ✓'); }
+        function requestLocPerm(){safeSet("mw2_permLoc",true);updatePermUI();useGPSLocation();}
+        async function requestAlarmPerm(){
+            const native=alarmSoundPlugin();if(!native){toast("یہ اجازت Android ایپ میں دستیاب ہے");return;}
+            try{const r=await native.requestExactAlarmPermission();safeSet("mw2_permAlarm",!!r.granted);await updatePermUI();toast(r.granted?"Exact Alarm اجازت مل گئی ✓":"Alarms & reminders کی اجازت آن کریں");}
+            catch(e){console.error(e);toast("Exact Alarm اجازت نہیں کھل سکی");}
+        }
 
         // ==================== INIT ====================
-        document.addEventListener('DOMContentLoaded', () => {
-            renderHeaderAndPrayers();
-            fetchTimings(state.city, state.country);
-            ensureSurahsLoaded();
+        document.addEventListener("DOMContentLoaded",async()=>{
+            renderHeaderAndPrayers();fetchTimings(state.city,state.country);ensureSurahsLoaded();
+            if(IS_NATIVE_ANDROID){
+                await ensureNativeNotificationPermission();await ensureQuranGoalChannel();
+                const native=alarmSoundPlugin();
+                if(native){try{const p=await native.canScheduleExactAlarms();if(!p.granted)await native.requestExactAlarmPermission();}catch(e){console.warn(e);}}
+                if(state.goalNotifOn)await scheduleQuranGoalNotification();
+            }
         });
-    </script>
+    </script>    </script>
 </body>
 </html>
