@@ -306,7 +306,7 @@ jobs:
               }
               private void startSound(){
                 releasePlayer();try{
-                  player=new MediaPlayer();AudioAttributes attrs=new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build();player.setAudioAttributes(attrs);
+                  player=new MediaPlayer();player.setWakeMode(this,PowerManager.PARTIAL_WAKE_LOCK);AudioAttributes attrs=new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build();player.setAudioAttributes(attrs);
                   String uri=getSharedPreferences(PREFS,MODE_PRIVATE).getString("sound_"+alarmId,"");
                   if(uri!=null&&!uri.isEmpty())player.setDataSource(this,Uri.parse(uri));else player.setDataSource(this,android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM));
                   player.setLooping(true);player.setOnPreparedListener(MediaPlayer::start);player.setOnErrorListener((mp,what,extra)->{try{mp.reset();mp.setAudioAttributes(attrs);mp.setDataSource(this,android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM));mp.setLooping(true);mp.prepareAsync();}catch(Exception ignored){}return true;});player.prepareAsync();
