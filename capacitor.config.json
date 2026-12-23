@@ -1,6 +1,6 @@
 {
-  "appId": "com.mywazaif.app",
-  "appName": "میرے وظائف نئی ایپ",
+  "appId": "com.mywazaif.app.nayi",
+  "appName": "وظائف پلس",
   "webDir": "www",
   "bundledWebRuntime": false,
   "android": {
