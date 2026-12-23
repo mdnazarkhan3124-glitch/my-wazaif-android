@@ -161,11 +161,14 @@ jobs:
           JAVA
           python3 - <<'PY'
           from pathlib import Path
-          p=Path("android/app/src/main/java/com/mywazaif/app/MainActivity.java")
-          s=p.read_text()
+          candidates = list(Path("android/app/src/main").rglob("MainActivity.java"))
+          if not candidates:
+              raise SystemExit("MainActivity.java not found")
+          p = candidates[0]
+          s = p.read_text()
           if "registerPlugin(AlarmSoundPlugin.class)" not in s:
-              s=s.replace("package com.mywazaif.app;", "package com.mywazaif.app;\n\nimport com.mywazaif.app.AlarmSoundPlugin;")
-              s=s.replace("public class MainActivity extends BridgeActivity {", "public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(android.os.Bundle savedInstanceState) {\n        registerPlugin(AlarmSoundPlugin.class);\n        super.onCreate(savedInstanceState);\n    }")
+              s = s.replace("import com.getcapacitor.BridgeActivity;", "import com.getcapacitor.BridgeActivity;\nimport com.mywazaif.app.AlarmSoundPlugin;")
+              s = s.replace("public class MainActivity extends BridgeActivity {", "public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(android.os.Bundle savedInstanceState) {\n        registerPlugin(AlarmSoundPlugin.class);\n        super.onCreate(savedInstanceState);\n    }")
               p.write_text(s)
           print("Native ringtone picker registered.")
           PY
