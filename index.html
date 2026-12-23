@@ -1343,7 +1343,7 @@
         }
         async function ensureQuranGoalChannel() {
             const p=localNotifications(); if(!p)return;
-            try { await p.createChannel({id:"quran-goal-daily",name:"قرآن ہدف یاد دہانی",description:"روزانہ قرآن پڑھنے کے ہدف کی یاد دہانی",importance:5,sound:"default",vibration:true,visibility:1}); }
+            try { await p.createChannel({id:"quran-goal-daily",name:"قرآن ہدف یاد دہانی",description:"روزانہ قرآن پڑھنے کے ہدف کی یاد دہانی",importance:5,vibration:true,visibility:1}); }
             catch(e){console.warn("Notification channel",e);}
         }
         function nextLocalTime(value) {
