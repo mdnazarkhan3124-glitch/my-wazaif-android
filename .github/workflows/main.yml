@@ -139,6 +139,17 @@ jobs:
                   NotificationManager nm=(NotificationManager)getContext().getSystemService(Context.NOTIFICATION_SERVICE);
                   if(nm.getNotificationChannel(id)==null){NotificationChannel ch=new NotificationChannel(id,name,NotificationManager.IMPORTANCE_HIGH);ch.enableVibration(true);nm.createNotificationChannel(ch);}call.resolve();
               }
+              @PluginMethod public void requestExactAlarmPermission(PluginCall call) {
+                  if(Build.VERSION.SDK_INT<31){JSObject o=new JSObject();o.put("granted",true);call.resolve(o);return;}
+                  AlarmManager am=(AlarmManager)getContext().getSystemService(Context.ALARM_SERVICE);
+                  if(am.canScheduleExactAlarms()){JSObject o=new JSObject();o.put("granted",true);call.resolve(o);return;}
+                  try{Intent i=new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+getContext().getPackageName()));getActivity().startActivity(i);JSObject o=new JSObject();o.put("granted",false);o.put("openedSettings",true);call.resolve(o);}
+                  catch(Exception e){call.reject("Could not open exact alarm settings",e);}
+              }
+              @PluginMethod public void canScheduleExactAlarms(PluginCall call) {
+                  boolean ok=Build.VERSION.SDK_INT<31||((AlarmManager)getContext().getSystemService(Context.ALARM_SERVICE)).canScheduleExactAlarms();
+                  JSObject o=new JSObject();o.put("granted",ok);call.resolve(o);
+              }
               @PluginMethod public void scheduleAlarm(PluginCall call) {
                   try{
                     int id=call.getInt("id",-1),hour=call.getInt("hour",-1),minute=call.getInt("minute",-1);
@@ -348,6 +359,62 @@ jobs:
           if 'NamazAlarmReceiver' not in s:s=s.replace('<application', '<application',1).replace('>', '>\n'+app,1) if False else s.replace('</application>',app+'</application>',1)
           p.write_text(s)
           print("Native alarm receiver, foreground media service and full-screen controls registered.")
+          PY
+
+
+      - name: Restore prayer alarms after reboot and complete Android manifest
+        run: |
+          cat > android/app/src/main/java/com/mywazaif/app/NamazBootReceiver.java <<'JAVA'
+          package com.mywazaif.app;
+          import android.app.*;
+          import android.content.*;
+          import android.os.Build;
+          import java.util.Calendar;
+          public class NamazBootReceiver extends BroadcastReceiver {
+              private static final int[] IDS={7101,7102,7103,7104,7105};
+              @Override public void onReceive(Context c,Intent in) {
+                  if(in==null)return;
+                  String a=in.getAction();
+                  if(!Intent.ACTION_BOOT_COMPLETED.equals(a)&&!Intent.ACTION_MY_PACKAGE_REPLACED.equals(a))return;
+                  android.content.SharedPreferences p=c.getSharedPreferences(NamazAlarmService.PREFS,Context.MODE_PRIVATE);
+                  AlarmManager am=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);
+                  for(int id:IDS) {
+                      String t=p.getString("time_"+id,""); if(t.isEmpty())continue;
+                      try {
+                          String[] hm=t.split(":"); Calendar cal=Calendar.getInstance();
+                          cal.set(Calendar.HOUR_OF_DAY,Integer.parseInt(hm[0])); cal.set(Calendar.MINUTE,Integer.parseInt(hm[1]));
+                          cal.set(Calendar.SECOND,0);cal.set(Calendar.MILLISECOND,0);
+                          if(cal.getTimeInMillis()<=System.currentTimeMillis())cal.add(Calendar.DAY_OF_YEAR,1);
+                          Intent alarm=new Intent(c,NamazAlarmReceiver.class).setAction(NamazAlarmReceiver.ACTION_ALARM).putExtra("alarmId",id);
+                          PendingIntent pi=PendingIntent.getBroadcast(c,id,alarm,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+                          if(Build.VERSION.SDK_INT>=31&&!am.canScheduleExactAlarms())continue;
+                          if(Build.VERSION.SDK_INT>=23)am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,cal.getTimeInMillis(),pi);
+                          else am.setExact(AlarmManager.RTC_WAKEUP,cal.getTimeInMillis(),pi);
+                      } catch(Exception e){android.util.Log.e("NamazBoot","Restore failed for "+id,e);}
+                  }
+              }
+          }
+          JAVA
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("android/app/src/main/AndroidManifest.xml")
+          s=p.read_text()
+          permissions=["POST_NOTIFICATIONS","SCHEDULE_EXACT_ALARM","USE_EXACT_ALARM","RECEIVE_BOOT_COMPLETED","WAKE_LOCK","FOREGROUND_SERVICE","FOREGROUND_SERVICE_MEDIA_PLAYBACK","USE_FULL_SCREEN_INTENT"]
+          for perm in permissions:
+              line=f'    <uses-permission android:name="android.permission.{perm}" />'
+              if line not in s:s=s.replace("<application",line+"\\n    <application",1)
+          boot='''    <receiver android:name=".NamazBootReceiver" android:enabled="true" android:exported="true">
+                  <intent-filter>
+                      <action android:name="android.intent.action.BOOT_COMPLETED" />
+                      <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                  </intent-filter>
+              </receiver>
+          '''
+          if ".NamazBootReceiver" not in s:s=s.replace("</application>",boot+"</application>",1)
+          if 'android:name=".NamazAlarmReceiver"' not in s:
+              s=s.replace("</application>",'    <receiver android:name=".NamazAlarmReceiver" android:enabled="true" android:exported="false" />\\n</application>',1)
+          p.write_text(s)
+          print("Boot restore receiver and alarm permissions registered.")
           PY
 
       - name: Create final Mere Wazaif launcher icon
