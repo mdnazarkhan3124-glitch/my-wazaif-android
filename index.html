@@ -779,10 +779,9 @@
             <div class="bg-emDeep/85 border border-gold/35 rounded-xl p-3 space-y-2">
                 <div class="text-xs font-bold text-gold">الارم ٹون: <span id="selectedToneName" class="text-white">فون کی ڈیفالٹ ٹون</span></div>
                 <div class="grid grid-cols-2 gap-2">
-                    <label class="cursor-pointer bg-emCard border border-gold/50 text-gold py-2 px-2 rounded-xl text-[11px] font-bold text-center">
+                    <button type="button" onclick="onCustomTonePicked()" class="bg-emCard border border-gold/50 text-gold py-2 px-2 rounded-xl text-[11px] font-bold text-center">
                         اپنی پسند کی ٹون منتخب کریں
-                        <input type="file" accept="audio/*" class="hidden" onchange="onCustomTonePicked(event)">
-                    </label>
+                    </button>
                     <button onclick="selectDefaultTone()" class="bg-emCard border border-gold/50 text-white py-2 px-2 rounded-xl text-[11px] font-bold">ڈیفالٹ ٹون</button>
                 </div>
             </div>
@@ -1387,7 +1386,7 @@
             if(permission==="granted"){new Notification(title,{body});toast("ٹیسٹ نوٹیفکیشن بھیج دیا گیا ✓");}else toast("نوٹیفکیشن کی اجازت دیں");
         }
 
-        // ==================== ISLAMIC & GREGORIAN CALENDAR ====================        // ==================== ISLAMIC & GREGORIAN CALENDAR ====================
+        // ==================== ISLAMIC & GREGORIAN CALENDAR ====================
         function openCalendarModal(tab = 'hijri') {
             state.calMode = tab;
             document.getElementById('calDatePicker').value = formatISODate(state.calViewDate);
@@ -1755,14 +1754,17 @@
             document.getElementById('selectedToneName').textContent = state.alarmToneName;
             openModal('modal-alarms');
         }
-        async function onCustomTonePicked(e) {
-            const f=e.target.files&&e.target.files[0]; if(!f)return;
-            const native=alarmSoundPlugin(); if(!native){toast("کسٹم ٹون کے لیے Android ایپ استعمال کریں");return;}
+        async function onCustomTonePicked() {
+            const native=alarmSoundPlugin();
+            if(!native){toast("کسٹم ٹون کے لیے Android ایپ استعمال کریں");return;}
             try {
                 const picked=await native.pickAudioFile();
-                state.alarmToneUri=picked.uri||"";state.alarmToneName=picked.title||f.name;
-                safeSet("mw2_alarmToneUri",state.alarmToneUri);safeSet("mw2_alarmToneName",state.alarmToneName);
-                document.getElementById("selectedToneName").textContent=state.alarmToneName;toast("اپنی پسند کی ٹون منتخب ہو گئی ✓");
+                state.alarmToneUri=picked.uri||"";
+                state.alarmToneName=picked.title||"منتخب کردہ آڈیو";
+                safeSet("mw2_alarmToneUri",state.alarmToneUri);
+                safeSet("mw2_alarmToneName",state.alarmToneName);
+                document.getElementById("selectedToneName").textContent=state.alarmToneName;
+                toast("اپنی پسند کی ٹون منتخب ہو گئی ✓");
             } catch(err){console.error(err);toast("آڈیو فائل منتخب نہیں ہو سکی");}
         }
         function selectDefaultTone() {
@@ -1825,6 +1827,6 @@
                 if(state.goalNotifOn)await scheduleQuranGoalNotification();
             }
         });
-    </script>    </script>
+    </script>
 </body>
 </html>
