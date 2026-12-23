@@ -432,10 +432,7 @@ jobs:
           s, count = re.subn(r'versionName\s+"[^"]+"', 'versionName "1.1.1"', s, count=1)
           if count != 1:
               raise SystemExit("Could not set Android versionName")
-          # Keep this APK separate from the existing installed app.
-          s, count = re.subn(r'(debug\s*\{)', r'\1\n        applicationIdSuffix ".newapp"', s, count=1)
-          if count != 1:
-              raise SystemExit("Could not add separate applicationIdSuffix")
+          # The separate package ID is defined in capacitor.config.json.
           p.write_text(s)
           print("Android app version set to 1.0.9 (versionCode 11), separate app ID enabled.")
           PY
