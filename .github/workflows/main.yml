@@ -447,7 +447,17 @@ jobs:
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+          NEW_SIGNING_KEY_BASE64: ${{ secrets.NEW_SIGNING_KEY_BASE64 }}
+          NEW_SIGNING_KEY_ALIAS: ${{ secrets.NEW_SIGNING_KEY_ALIAS }}
+          NEW_SIGNING_STORE_PASSWORD: ${{ secrets.NEW_SIGNING_STORE_PASSWORD }}
+          NEW_SIGNING_KEY_PASSWORD: ${{ secrets.NEW_SIGNING_KEY_PASSWORD }}
         run: |
+          if [ "$GITHUB_REF_NAME" = "new-html-wazaif-app" ]; then
+            export SIGNING_KEY_BASE64="$NEW_SIGNING_KEY_BASE64"
+            export SIGNING_KEY_ALIAS="$NEW_SIGNING_KEY_ALIAS"
+            export SIGNING_STORE_PASSWORD="$NEW_SIGNING_STORE_PASSWORD"
+            export SIGNING_KEY_PASSWORD="$NEW_SIGNING_KEY_PASSWORD"
+          fi
           test -n "$SIGNING_KEY_BASE64"
           test -n "$SIGNING_KEY_ALIAS"
           test -n "$SIGNING_STORE_PASSWORD"
@@ -482,7 +492,17 @@ jobs:
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+          NEW_SIGNING_KEY_BASE64: ${{ secrets.NEW_SIGNING_KEY_BASE64 }}
+          NEW_SIGNING_KEY_ALIAS: ${{ secrets.NEW_SIGNING_KEY_ALIAS }}
+          NEW_SIGNING_STORE_PASSWORD: ${{ secrets.NEW_SIGNING_STORE_PASSWORD }}
+          NEW_SIGNING_KEY_PASSWORD: ${{ secrets.NEW_SIGNING_KEY_PASSWORD }}
         run: |
+          if [ "$GITHUB_REF_NAME" = "new-html-wazaif-app" ]; then
+            export SIGNING_KEY_BASE64="$NEW_SIGNING_KEY_BASE64"
+            export SIGNING_KEY_ALIAS="$NEW_SIGNING_KEY_ALIAS"
+            export SIGNING_STORE_PASSWORD="$NEW_SIGNING_STORE_PASSWORD"
+            export SIGNING_KEY_PASSWORD="$NEW_SIGNING_KEY_PASSWORD"
+          fi
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
