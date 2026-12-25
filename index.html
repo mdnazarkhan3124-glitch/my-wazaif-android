@@ -1867,6 +1867,7 @@ body.quran-reading #view-quran #quranReaderView {
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               <button type="button" id="monthCalendarPrev" class="btn-outline-sm" aria-label="پچھلا مہینہ">‹</button>
               <strong id="monthCalendarTitle" style="flex:1;text-align:center;">—</strong>
+              <button type="button" id="jumpCalendar2027" class="btn-outline-sm" aria-label="سن 2027 پر جائیں">2027</button>
               <button type="button" id="monthCalendarNext" class="btn-outline-sm" aria-label="اگلا مہینہ">›</button>
             </div>
             <div style="display:flex;gap:8px;margin:10px 0;">
@@ -1876,7 +1877,7 @@ body.quran-reading #view-quran #quranReaderView {
             <div id="monthCalendarGrid" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;"></div>
             <h3 style="font-size:.95rem;color:var(--emerald-900);margin:14px 0 6px;">اہم دن اور تقریبات</h3>
             <div id="monthCalendarEvents" style="display:flex;flex-direction:column;gap:7px;"></div>
-            <p style="font-size:.72rem;color:var(--text-muted);margin:10px 0 0;">اسلامی تاریخ مقامی قمری کیلنڈر کے حساب سے ہے؛ چاند نظر آنے اور مقامی رویتِ ہلال کے سبب ایک دن کا فرق ہو سکتا ہے۔ انگریزی تعطیلات میں یہاں بھارت کی اہم قومی تاریخیں درج ہیں۔</p>
+            <p style="font-size:.72rem;color:var(--text-muted);margin:10px 0 0;">اسلامی تاریخ مقامی قمری کیلنڈر کے حساب سے ہے؛ چاند نظر آنے اور مقامی رویتِ ہلال کے سبب ایک دن کا فرق ہو سکتا ہے۔ انگریزی کیلنڈر میں بھارت کی قومی تعطیلات اور مختلف مذاہب و علاقوں کے اہم تہوار درج ہیں؛ بعض تہواروں کی تاریخ مقامی پنچانگ یا سرکاری اعلان کے مطابق ایک دن مختلف ہو سکتی ہے۔</p>
             <div class="calendar-hijri-adjust">
               <h3>🌙 ہجری تاریخ کی درستگی</h3>
               <p>اپنے علاقے کی رؤیتِ ہلال کے مطابق اسلامی تاریخ ایک دن آگے یا پیچھے کریں۔</p>
@@ -4202,9 +4203,51 @@ body.quran-reading #view-quran #quranReaderView {
           const txt=formatHijri(d), m=txt.match(/(\d+)\s+(.+?)\s+(\d+)ھ?$/), month=hijriNames.indexOf(m&&m[2]);
           return m?{day:Number(m[1]),month:month+1,year:Number(m[3])}:{day:1,month:1,year:1};
         };
-        const fixedEvents={'1-1':'نیا سال','1-26':'یومِ جمہوریہ (بھارت)','8-15':'یومِ آزادی (بھارت)','10-2':'گاندھی جینتی (بھارت)','12-25':'کرسمس'};
+        const fixedEvents={'1-1':'نیا سال (New Year)','1-26':'یومِ جمہوریہ (Republic Day)','8-15':'یومِ آزادی (Independence Day)','10-2':'گاندھی جینتی (Gandhi Jayanti)','12-25':'کرسمس (Christmas)'};
+        // Major India-wide and regional observances for 2027. Lunar/religious dates can vary by region.
+        const indiaEvents2027={
+          '1-13':['🪔 لوہڑی (Lohri)'],
+          '1-14':['🌾 مکر سنکرانتی / ماگھ بیہو (Makar Sankranti / Magh Bihu)'],
+          '1-15':['🌾 پونگل (Pongal)','🎖️ گرو گوبند سنگھ جینتی (Guru Gobind Singh Jayanti)'],
+          '2-11':['📚 بسنت پنچمی (Vasant Panchami)'],
+          '3-6':['🔱 مہا شیوراتری (Maha Shivratri)'],
+          '3-10':['🌙 عیدالفطر (Eid-ul-Fitr — متوقع تاریخ)'],
+          '3-22':['🔥 ہولیکا دہن (Holika Dahan)'],
+          '3-23':['🎨 ہولی (Holi)'],
+          '3-26':['✝️ گڈ فرائیڈے (Good Friday)'],
+          '3-28':['✝️ ایسٹر (Easter Sunday)'],
+          '4-7':['🌸 اُگادی / گڑی پڑوا / چیٹی چند (Ugadi / Gudi Padwa / Cheti Chand)'],
+          '4-14':['🌾 بیساکھی / ویشو / تمل نیا سال (Baisakhi / Vishu / Tamil New Year)','🇮🇳 ڈاکٹر امبیڈکر جینتی (Ambedkar Jayanti)'],
+          '4-15':['🌾 بوہاگ بیہو (Bohag Bihu)','🙏 رام نومی (Ram Navami)'],
+          '4-19':['🙏 مہاویر جینتی (Mahavir Jayanti)'],
+          '5-17':['🌙 عیدالاضحیٰ / بقرعید (Eid-ul-Zuha — متوقع تاریخ)'],
+          '5-20':['☸️ بدھ پورنیما (Buddha Purnima)'],
+          '6-16':['🌙 محرم / عاشوراء (Muharram — متوقع تاریخ)'],
+          '7-5':['🛕 رتھ یاترا (Rath Yatra)'],
+          '8-15':['🇮🇳 یومِ آزادی (Independence Day)','🌙 عید میلادالنبی (Milad-un-Nabi — متوقع تاریخ)','🪔 پارسی نیا سال (Parsi New Year)'],
+          '8-17':['🧵 رکشا بندھن (Raksha Bandhan)'],
+          '8-25':['🦚 جنم اشٹمی (Janmashtami)'],
+          '9-4':['🐘 گنیش چترتھی (Ganesh Chaturthi)'],
+          '9-12':['🌼 اونم (Onam / Thiruvonam)'],
+          '9-30':['🌺 شرد نورتری کا آغاز (Sharad Navratri begins)'],
+          '10-6':['🌺 درگا پوجا — مہا سپتمی (Maha Saptami)'],
+          '10-7':['🌺 درگا پوجا — مہا اشٹمی (Maha Ashtami)'],
+          '10-8':['🌺 مہا نومی (Maha Navami)'],
+          '10-9':['🏹 دسہرا / وجے دشمی (Dussehra / Vijayadashami)'],
+          '10-15':['📖 مہارشی والمیکی جینتی (Valmiki Jayanti)'],
+          '10-18':['🌙 کروا چوتھ (Karwa Chauth)'],
+          '10-27':['🪔 دھن تیرس (Dhanteras)'],
+          '10-28':['🪔 نرک چتردشی / چھوٹی دیوالی (Naraka Chaturdashi)'],
+          '10-29':['🪔 دیوالی / دیپاولی (Diwali / Deepavali)'],
+          '10-30':['🌾 گووردھن پوجا (Govardhan Puja)'],
+          '10-31':['👫 بھائی دوج (Bhai Dooj)'],
+          '11-4':['☀️ چھٹھ پوجا (Chhath Puja)'],
+          '11-14':['🙏 گرو نانک جینتی (Guru Nanak Jayanti)'],
+          '11-24':['🕊️ گرو تیغ بہادر شہیدی دن (Guru Tegh Bahadur Martyrdom Day)'],
+          '12-12':['🌙 حضرت علیؓ کی ولادت (Hazrat Ali Birthday — متوقع تاریخ)']
+        };
         const islamicEvents={'1-1':'اسلامی نیا سال (یکم محرم)','1-9':'تاسوعاء','1-10':'یومِ عاشوراء','3-12':'ربیع الاول (تاریخِ ولادت کے طور پر معروف؛ مختلف آراء موجود ہیں)','7-27':'شبِ معراج کے طور پر معروف','8-15':'شبِ براءت کے طور پر معروف','9-1':'رمضان المبارک کا آغاز','9-17':'غزوۂ بدر کی یاد','9-27':'ستائیسویں شبِ رمضان','10-1':'عید الفطر','12-9':'یومِ عرفہ','12-10':'عید الاضحیٰ'};
-        const dayEvents=d=>{const h=hijriParts(d),out=[];if(mode==='hijri'){const he=islamicEvents[h.month+'-'+h.day];if(he)out.push('🌙 '+he);if([13,14,15].includes(h.day))out.push('ایامِ بیض (13، 14، 15 قمری)');}else{const ge=fixedEvents[(d.getMonth()+1)+'-'+d.getDate()];if(ge)out.push('📌 '+ge);}return out;};
+        const dayEvents=d=>{const h=hijriParts(d),out=[];if(mode==='hijri'){const he=islamicEvents[h.month+'-'+h.day];if(he)out.push('🌙 '+he);if([13,14,15].includes(h.day))out.push('ایامِ بیض (13، 14، 15 قمری)');}else{const key=(d.getMonth()+1)+'-'+d.getDate(),ge=fixedEvents[key];if(ge)out.push('📌 '+ge);if(d.getFullYear()===2027&&(indiaEvents2027[key]||[]).length)out.push(...indiaEvents2027[key]);}return out;};
         function updateSelected(d){
           if(!d||!calResult)return;
           if(calDate)calDate.value=localISO(d);
@@ -4235,6 +4278,7 @@ body.quran-reading #view-quran #quranReaderView {
         }
         document.getElementById('monthCalendarPrev').addEventListener('click',()=>{cursor.setMonth(cursor.getMonth()-1);render();});
         document.getElementById('monthCalendarNext').addEventListener('click',()=>{cursor.setMonth(cursor.getMonth()+1);render();});
+        document.getElementById('jumpCalendar2027')?.addEventListener('click',()=>{cursor=new Date(2027,cursor.getMonth(),1);mode='gregorian';render();document.getElementById('showGregorianMonth').className='btn-primary';document.getElementById('showHijriMonth').className='btn-outline-sm';});
         document.getElementById('showGregorianMonth').addEventListener('click',()=>{mode='gregorian';render();});
         document.getElementById('showHijriMonth').addEventListener('click',()=>{mode='hijri';render();});
         window.setMonthCalendarMode=(nextMode)=>{mode=nextMode==='hijri'?'hijri':'gregorian';render();};
